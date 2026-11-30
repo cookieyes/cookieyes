@@ -157,10 +157,13 @@
         "with the page entry here, and the entry is about 2.8 KB above it: the integration's own",
         "client code on top of vanilla's. With the inline head script and styles (about 2.3 KB)",
         "the initial figure is about 5.1 KB above vanilla's. The server code (middleware, styles",
-        "route) is not in the client bundle, and neither is the full stylesheet, which is not a script."
+        "route) is not in the client bundle, and neither is the full stylesheet, which is not a script.",
+        "`total` is set from CI, not from the local figure above: the Linux CI runner measured",
+        "the same code at about 22620 bytes, about 0.3 KB above a macOS build, because the",
+        "fixture installs its own dependencies without a lockfile and their chunking differs."
       ],
       "initial": 18900,
-      "total": 22500
+      "total": 22800
     },
     "devtools": {
       "$comment": [
