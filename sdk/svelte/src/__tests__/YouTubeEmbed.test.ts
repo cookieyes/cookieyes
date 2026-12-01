@@ -173,7 +173,7 @@ describe("YouTubeEmbed", () => {
     // The server is shared between visitors, so it must never decide to contact YouTube.
     expect(body).not.toContain("<iframe");
     expect(body).not.toMatch(/youtube(-nocookie)?\.com|ytimg\.com/);
-    expect(body).toContain("cy-youtube-content");
+    expect(body).toContain("cy-embed-content");
 
     document.cookie = header;
     const container = document.createElement("div");

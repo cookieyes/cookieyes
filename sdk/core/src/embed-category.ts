@@ -6,7 +6,7 @@ declare const process: { env: { NODE_ENV?: string } };
 
 /**
  * English text for a blocked embed, used when the active translations have no
- * `embedPlaceholder`. Shared by `blockIframes` and the adapters' YouTube embed.
+ * `embedPlaceholder`. Shared by `blockIframes` and the adapters' embed placeholder.
  */
 export const embedPlaceholderText = {
   message:

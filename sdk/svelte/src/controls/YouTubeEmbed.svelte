@@ -46,7 +46,7 @@ function allowCategory() {
 }
 </script>
 
-<div class={["cy-youtube", className]} {style}>
+<div class={["cy-embed", "cy-youtube", className]} {style}>
   <!-- The first four attributes are the ones of YouTube's own embed code. -->
   <GatedFrame
     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
@@ -62,10 +62,10 @@ function allowCategory() {
       <!-- Only an image the developer hosts: YouTube's own thumbnail would contact Google
            before consent. -->
       {#if poster}
-        <img class="cy-youtube-poster" src={poster} alt="" loading="lazy" />
+        <img class="cy-embed-poster" src={poster} alt="" loading="lazy" />
       {/if}
-      <div class="cy-youtube-content" role="group" aria-label={title}>
-        <svg class="cy-youtube-play" viewBox="0 0 48 48" aria-hidden="true">
+      <div class="cy-embed-content" role="group" aria-label={title}>
+        <svg class="cy-embed-icon" viewBox="0 0 48 48" aria-hidden="true">
           <circle cx="24" cy="24" r="24" fill="currentColor" opacity="0.25" />
           <path d="M19 15v18l15-9z" fill="currentColor" />
         </svg>

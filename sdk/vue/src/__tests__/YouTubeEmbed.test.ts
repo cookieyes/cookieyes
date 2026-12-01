@@ -174,7 +174,7 @@ describe("YouTubeEmbed", () => {
     // The server is shared between visitors, so it must never decide to contact YouTube.
     expect(html).not.toContain("<iframe");
     expect(html).not.toMatch(/youtube(-nocookie)?\.com|ytimg\.com/);
-    expect(html).toContain("cy-youtube-content");
+    expect(html).toContain("cy-embed-content");
 
     const warnings = spyWarn();
     const { container } = await hydrate(html, factory, cookieOnly("GDPR"));

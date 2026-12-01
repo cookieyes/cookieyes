@@ -76,7 +76,7 @@ export const YouTubeEmbed: PartComponent<
         template.replace("{provider}", "YouTube").replace("{category}", label);
       const privacyPolicy = fill(text.privacyPolicy);
 
-      return h("div", { class: ["cy-youtube", className], style }, [
+      return h("div", { class: ["cy-embed", "cy-youtube", className], style }, [
         h(
           GatedFrame,
           {
@@ -99,21 +99,17 @@ export const YouTubeEmbed: PartComponent<
               // before consent.
               props.poster
                 ? h("img", {
-                    class: "cy-youtube-poster",
+                    class: "cy-embed-poster",
                     src: props.poster,
                     alt: "",
                     loading: "lazy",
                   })
                 : null,
-              h("div", { class: "cy-youtube-content", role: "group", "aria-label": props.title }, [
-                h(
-                  "svg",
-                  { class: "cy-youtube-play", viewBox: "0 0 48 48", "aria-hidden": "true" },
-                  [
-                    h("circle", { cx: 24, cy: 24, r: 24, fill: "currentColor", opacity: 0.25 }),
-                    h("path", { d: "M19 15v18l15-9z", fill: "currentColor" }),
-                  ],
-                ),
+              h("div", { class: "cy-embed-content", role: "group", "aria-label": props.title }, [
+                h("svg", { class: "cy-embed-icon", viewBox: "0 0 48 48", "aria-hidden": "true" }, [
+                  h("circle", { cx: 24, cy: 24, r: 24, fill: "currentColor", opacity: 0.25 }),
+                  h("path", { d: "M19 15v18l15-9z", fill: "currentColor" }),
+                ]),
                 h("p", null, fill(text.message)),
                 h(
                   "button",
