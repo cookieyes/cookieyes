@@ -5,8 +5,12 @@ import { _scanGated } from "../client/gated.js";
 
 const CONFIG = { mode: "cookie-only", regulation: "GDPR" } as const;
 
-function frame(category = "analytics", attrs: Record<string, string> = { title: "Map" }): string {
-  const data = JSON.stringify({ src: "https://maps.example/", attrs }).replace(/"/g, "&quot;");
+function frame(
+  category = "analytics",
+  attrs: Record<string, string> = { title: "Map" },
+  src = "https://maps.example/",
+): string {
+  const data = JSON.stringify({ src, attrs }).replace(/"/g, "&quot;");
   return `<div class="cy-frame-placeholder" data-cy-gated-frame data-category="${category}" data-frame="${data}"><p>Needs <strong>x</strong></p><button data-cy-gated-open>Manage</button></div>`;
 }
 
@@ -69,5 +73,26 @@ describe("_scanGated", () => {
     expect(iframe.style.width).toBe("10px");
     expect(iframe.getAttribute("title")).toBe("Map");
     expect(setAttribute.mock.calls.map(([name]) => name)).not.toContain("style");
+  });
+
+  it("never builds the iframe for a src that is not http: or https:", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const runtime = initCookieYes(CONFIG);
+    document.body.innerHTML = frame("analytics", { title: "Map" }, "javascript:alert(1)");
+    _scanGated(runtime, CONFIG, () => undefined);
+    runtime.consentManager.acceptAll();
+    expect(document.querySelector("iframe")).toBeNull();
+    expect(document.querySelector("[data-cy-gated-frame]")).not.toBeNull();
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining("needs an http: or https: src"));
+  });
+
+  it("resolves a relative src against the page", () => {
+    const runtime = initCookieYes(CONFIG);
+    document.body.innerHTML = frame("analytics", { title: "Map" }, "/embed/map");
+    _scanGated(runtime, CONFIG, () => undefined);
+    runtime.consentManager.acceptAll();
+    expect(document.querySelector("iframe")?.getAttribute("src")).toBe(
+      new URL("/embed/map", document.baseURI).href,
+    );
   });
 });

@@ -10,6 +10,21 @@ const seen = new WeakSet<Element>();
 /** Frames on the page and how to stop following consent, dropped once they leave the page. */
 const frames = new Map<Element, { current: () => Element; stop: () => void }>();
 
+/**
+ * The frame's URL, resolved against the page, or `undefined` when it is not `http:` or `https:`.
+ * The value is read back from the page's own markup, so a `javascript:` URL passed to `src`
+ * would run in the site's origin once the category is granted; React refuses one the same way.
+ */
+function frameUrl(src: string): string | undefined {
+  try {
+    const url = new URL(src, document.baseURI);
+    if (url.protocol === "https:" || url.protocol === "http:") return url.href;
+  } catch {
+    // An unparseable `src` is refused like any other.
+  }
+  return undefined;
+}
+
 function wireFrame(
   placeholder: HTMLElement,
   runtime: ConsentRuntime,
@@ -39,6 +54,15 @@ function wireFrame(
   const dark = globalThis.matchMedia?.("(prefers-color-scheme: dark)").matches ?? false;
   applyTheme(placeholder, config.theme, config.colorScheme ?? "system", dark);
 
+  const url = frameUrl(src);
+  if (url === undefined) {
+    // The placeholder stays and never turns into the iframe, whatever the visitor chooses.
+    if (import.meta.env.DEV) {
+      console.warn(`[cookieyes] <GatedFrame /> needs an http: or https: src; got "${src}".`);
+    }
+    return;
+  }
+
   let frame: HTMLIFrameElement | undefined;
   // Follows the saved choice in both directions, as React's `GatedFrame` does: withdrawing the
   // category swaps the iframe back to the placeholder, which unloads the embed at once.
@@ -52,7 +76,7 @@ function wireFrame(
           if (name === "style") frame.style.cssText = value;
           else frame.setAttribute(name, value);
         }
-        frame.src = src;
+        frame.src = url;
         placeholder.replaceWith(frame);
       } else if (categories[category] !== true && frame) {
         frame.replaceWith(placeholder);
