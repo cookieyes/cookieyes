@@ -36,8 +36,8 @@ Keep the address out of `src`. The browser starts loading `src` as soon as it re
 | --- | --- | --- |
 | `data-cy-src` | Required | The iframe's address, loaded only after consent |
 | `data-cy-category` | Required | The category the visitor must grant, such as `advertisement` |
-| `data-cy-provider` | Optional | The provider's name in the [placeholder](#the-placeholder). Not needed for YouTube and Vimeo |
-| `data-cy-privacy-url` | Optional | A link to the provider's privacy policy in the placeholder. Not needed for YouTube and Vimeo |
+| `data-cy-provider` | Optional | The provider's name in the [placeholder](#the-placeholder). Not needed for YouTube, Vimeo and Google Maps |
+| `data-cy-privacy-url` | Optional | A link to the provider's privacy policy in the placeholder. Not needed for YouTube, Vimeo and Google Maps |
 
 ### 2. Start the blocker
 
@@ -189,17 +189,17 @@ Each marked iframe loads once its category is granted, and is emptied again if t
 
 While an iframe is blocked, it shows at its own size: who hosts the content, the category it needs, a button that allows that category, and a link to the provider's privacy policy. The button grants that one category for the whole site and keeps the visitor's other choices.
 
-YouTube and Vimeo are recognised from the address, so they need nothing more. For any other provider, you can add the two optional attributes. Google Maps below is only an example; use your own embed's address and its provider's details:
+YouTube, Vimeo and Google Maps are recognised from the address, so they need nothing more. For any other provider, you can add the two optional attributes. The booking calendar below is only an example; use your own embed's address and its provider's details:
 
 ```html
 <iframe
-  data-cy-src="https://www.google.com/maps/embed?pb=YOUR_MAP"
+  data-cy-src="https://bookings.example.com/embed/YOUR_CALENDAR"
   data-cy-category="functional"
-  data-cy-provider="Google Maps"
-  data-cy-privacy-url="https://policies.google.com/privacy"
-  width="600"
-  height="450"
-  title="Our office"
+  data-cy-provider="Example Bookings"
+  data-cy-privacy-url="https://bookings.example.com/privacy"
+  width="100%"
+  height="700"
+  title="Book an intro call"
 ></iframe>
 ```
 
@@ -248,6 +248,49 @@ The placeholder is drawn inside the iframe, so your page's CSS cannot restyle it
 <Framework when="core">
 
 `youTubeEmbedUrl({ videoId: "VIDEO_ID" })` from `@cookieyes/core` returns this address, for a video, a Short or a playlist.
+
+</Framework>
+
+## Google Maps
+
+```html
+<iframe
+  data-cy-src="https://www.google.com/maps/embed?pb=YOUR_MAP"
+  data-cy-category="functional"
+  width="600"
+  height="450"
+  title="Map of our office"
+  allowfullscreen
+  loading="lazy"
+  referrerpolicy="strict-origin-when-cross-origin"
+></iframe>
+```
+
+- Use the address from Google Maps: open the place, choose Share, then Embed a map, and copy the `src` from the HTML Google shows. It needs no API key.
+- Use the `functional` category: a map is a feature of your page, not an advertising tool, but it contacts Google as soon as it loads.
+- Copy `allowfullscreen`, `loading` and `referrerpolicy` from Google's embed code.
+
+<Framework when="nextjs react vue svelte sveltekit">
+
+`googleMapsEmbedUrl({ mode: "place", q: "1 Example Street, Springfield", key: "YOUR_KEY" })` returns the address of a Maps Embed API map, which needs an API key: a place, a search, a plain view, directions or Street View. It is exported from the same package as `blockIframes`. For a map you render in a component, [GoogleMapsEmbed](/docs/integrations/google-maps) does all of this for you.
+
+</Framework>
+
+<Framework when="astro">
+
+`googleMapsEmbedUrl({ mode: "place", q: "1 Example Street, Springfield", key: "YOUR_KEY" })` from `@cookieyes/astro/components` returns the address of a Maps Embed API map, which needs an API key: a place, a search, a plain view, directions or Street View. It runs in frontmatter, so it can build the `src` of a [GatedFrame](/docs/components/gated-frame).
+
+</Framework>
+
+<Framework when="nuxt">
+
+`googleMapsEmbedUrl({ mode: "place", q: "1 Example Street, Springfield", key: "YOUR_KEY" })` returns the address of a Maps Embed API map, which needs an API key: a place, a search, a plain view, directions or Street View. It is auto-imported. For a map you render in a component, [GoogleMapsEmbed](/docs/integrations/google-maps) does all of this for you.
+
+</Framework>
+
+<Framework when="core">
+
+`googleMapsEmbedUrl({ mode: "place", q: "1 Example Street, Springfield", key: "YOUR_KEY" })` from `@cookieyes/core` returns the address of a Maps Embed API map, which needs an API key: a place, a search, a plain view, directions or Street View.
 
 </Framework>
 
