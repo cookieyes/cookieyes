@@ -26,6 +26,8 @@ export {
   broadcastGoogleConsent,
   computeGoogleConsent,
 } from "./google-consent-mode.js";
+export type { GoogleMapsEmbedUrlOptions } from "./google-maps.js";
+export { googleMapsEmbedUrl } from "./google-maps.js";
 export {
   defaultTranslations,
   getTextDirection,
