@@ -149,8 +149,9 @@ guard.
 
 `GatedScript` loads a script only after its category is granted. `GatedFrame` renders an embed
 the same way, and shows its `placeholder` slot until then.
-`YouTubeEmbed` is the ready-made version for a YouTube video; see
-[YouTube](https://developers.cookieyes.com/docs/vue/integrations/youtube).
+`YouTubeEmbed` and `GoogleMapsEmbed` are the ready-made versions for a YouTube video and a Google
+map; see [YouTube](https://developers.cookieyes.com/docs/vue/integrations/youtube) and
+[Google Maps](https://developers.cookieyes.com/docs/vue/integrations/google-maps).
 
 ## Styling and text
 
