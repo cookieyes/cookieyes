@@ -104,6 +104,7 @@ describe("module setup", () => {
         "CookieBanner",
         "GatedFrame",
         "YouTubeEmbed",
+        "GoogleMapsEmbed",
         "CookieYesProvider",
         "CookieYesRoot",
       ]),
@@ -117,6 +118,7 @@ describe("module setup", () => {
         "useConsentActions",
         "getCookieYes",
         "youTubeEmbedUrl",
+        "googleMapsEmbedUrl",
         "Banner",
       ]),
     );

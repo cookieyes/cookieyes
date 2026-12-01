@@ -1,5 +1,6 @@
 import axe from "axe-core";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import GoogleMapsEmbed from "../controls/GoogleMapsEmbed.svelte";
 import YouTubeEmbed from "../controls/YouTubeEmbed.svelte";
 import CookieBanner from "../presets/CookieBanner.svelte";
 import CookieOptOut from "../presets/CookieOptOut.svelte";
@@ -70,5 +71,15 @@ describe("accessibility: automated (axe-core, jsdom-scoped)", () => {
     });
     await settle();
     await expectNoViolations(query(".cy-youtube"));
+  });
+
+  it("Google Maps placeholder has no axe violations", { timeout: 30_000 }, async () => {
+    mountWith(cookieOnly("GDPR"), GoogleMapsEmbed, {
+      src: "https://www.google.com/maps/embed?pb=!1m13",
+      title: "Map of our office",
+      poster: "/office.jpg",
+    });
+    await settle();
+    await expectNoViolations(query(".cy-google-maps"));
   });
 });

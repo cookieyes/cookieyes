@@ -40,7 +40,12 @@ export declare const GatedFrame: AstroComponent<
   Omit<HTMLAttributes<"iframe">, "src" | "children"> & SlotProps & { src: string; category: string }
 >;
 /**
- * A privacy-enhanced YouTube embed URL, for a `<GatedFrame />` `src` built in frontmatter.
- * Re-exported from `@cookieyes/core`.
+ * A privacy-enhanced YouTube embed URL and a Google Maps Embed API URL, for a `<GatedFrame />`
+ * `src` built in frontmatter. Re-exported from `@cookieyes/core`.
  */
-export { type YouTubeEmbedUrlOptions, youTubeEmbedUrl } from "@cookieyes/core";
+export {
+  type GoogleMapsEmbedUrlOptions,
+  googleMapsEmbedUrl,
+  type YouTubeEmbedUrlOptions,
+  youTubeEmbedUrl,
+} from "@cookieyes/core";

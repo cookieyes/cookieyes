@@ -31,6 +31,8 @@ describe("@cookieyes/vue public exports", () => {
     "GatedFrame",
     "YouTubeEmbed",
     "youTubeEmbedUrl",
+    "GoogleMapsEmbed",
+    "googleMapsEmbedUrl",
     "useConsent",
     "useConsentActions",
     "useConsentCategory",

@@ -30,6 +30,8 @@ describe("@cookieyes/svelte public exports", () => {
     "GatedFrame",
     "YouTubeEmbed",
     "youTubeEmbedUrl",
+    "GoogleMapsEmbed",
+    "googleMapsEmbedUrl",
     "BannerRoot",
     "BannerTitle",
     "BannerDescription",

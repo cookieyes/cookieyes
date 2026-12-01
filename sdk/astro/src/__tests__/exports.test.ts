@@ -58,12 +58,20 @@ describe("@cookieyes/astro exports", () => {
       "RecallButton",
       "ReloadNotice",
     ]);
-    // Besides the components, one pure helper, typed by the hand-written declarations too.
+    // Besides the components, two pure helpers, typed by the hand-written declarations too.
     expect(source).toContain(
-      'export { type YouTubeEmbedUrlOptions, youTubeEmbedUrl } from "@cookieyes/core";',
+      [
+        "export {",
+        "  type GoogleMapsEmbedUrlOptions,",
+        "  googleMapsEmbedUrl,",
+        "  type YouTubeEmbedUrlOptions,",
+        "  youTubeEmbedUrl,",
+        '} from "@cookieyes/core";',
+      ].join("\n"),
     );
     const declarations = readFileSync(join(here, "..", "components", "components.d.ts"), "utf8");
     expect(declarations).toContain("youTubeEmbedUrl");
+    expect(declarations).toContain("googleMapsEmbedUrl");
   });
 
   it("types CookieYesRoot and GatedFrame so they accept slotted content", () => {

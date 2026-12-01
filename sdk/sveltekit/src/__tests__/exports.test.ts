@@ -36,6 +36,8 @@ const FROM_SVELTE = [
   "GatedFrame",
   "YouTubeEmbed",
   "youTubeEmbedUrl",
+  "GoogleMapsEmbed",
+  "googleMapsEmbedUrl",
   "Banner",
   "Preferences",
   "OptOut",
