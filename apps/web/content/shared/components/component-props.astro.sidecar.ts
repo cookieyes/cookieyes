@@ -123,7 +123,7 @@ export const componentSidecarEntries: ComponentSidecarEntry[] = [
     component: "GatedFrame",
     path: "src",
     description:
-      "The iframe URL, used once `category` is allowed. A relative URL resolves against the page. Only `http:` and `https:` URLs load: any other scheme, such as `javascript:`, keeps the placeholder and warns in development. Kept separate from `...rest` because it is always required, unlike the other native iframe attributes.",
+      "The iframe URL, used once `category` is allowed. A relative URL resolves against the page. Only `http:`, `https:` and `about:blank` URLs load: any other scheme, such as `javascript:`, keeps the placeholder and warns in development. Kept separate from `...rest` because it is always required, unlike the other native iframe attributes.",
     default: null,
     defaultLocation: null,
     ifOmitted: "Required. Omitting it is a type error under `astro check`: there is no default.",

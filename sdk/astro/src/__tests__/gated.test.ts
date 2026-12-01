@@ -75,7 +75,7 @@ describe("_scanGated", () => {
     expect(setAttribute.mock.calls.map(([name]) => name)).not.toContain("style");
   });
 
-  it("never builds the iframe for a src that is not http: or https:", () => {
+  it("never builds the iframe for a src that is not http:, https: or about:blank", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
     const runtime = initCookieYes(CONFIG);
     document.body.innerHTML = frame("analytics", { title: "Map" }, "javascript:alert(1)");
@@ -83,7 +83,15 @@ describe("_scanGated", () => {
     runtime.consentManager.acceptAll();
     expect(document.querySelector("iframe")).toBeNull();
     expect(document.querySelector("[data-cy-gated-frame]")).not.toBeNull();
-    expect(warn).toHaveBeenCalledWith(expect.stringContaining("needs an http: or https: src"));
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining("needs an http:, https:"));
+  });
+
+  it("builds the iframe for about:blank", () => {
+    const runtime = initCookieYes(CONFIG);
+    document.body.innerHTML = frame("analytics", { title: "Map" }, "about:blank");
+    _scanGated(runtime, CONFIG, () => undefined);
+    runtime.consentManager.acceptAll();
+    expect(document.querySelector("iframe")?.getAttribute("src")).toBe("about:blank");
   });
 
   it("resolves a relative src against the page", () => {

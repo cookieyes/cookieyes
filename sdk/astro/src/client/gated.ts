@@ -11,14 +11,17 @@ const seen = new WeakSet<Element>();
 const frames = new Map<Element, { current: () => Element; stop: () => void }>();
 
 /**
- * The frame's URL, resolved against the page, or `undefined` when it is not `http:` or `https:`.
- * The value is read back from the page's own markup, so a `javascript:` URL passed to `src`
- * would run in the site's origin once the category is granted; React refuses one the same way.
+ * The frame's URL, resolved against the page, or `undefined` when it is not `http:`, `https:` or
+ * `about:blank`. The value is read back from the page's own markup, so a `javascript:` URL passed
+ * to `src` would run in the site's origin once the category is granted; React refuses one the
+ * same way. `about:blank` runs nothing and is a common empty `src`.
  */
 function frameUrl(src: string): string | undefined {
   try {
     const url = new URL(src, document.baseURI);
-    if (url.protocol === "https:" || url.protocol === "http:") return url.href;
+    if (url.protocol === "https:" || url.protocol === "http:" || url.href === "about:blank") {
+      return url.href;
+    }
   } catch {
     // An unparseable `src` is refused like any other.
   }
@@ -58,7 +61,9 @@ function wireFrame(
   if (url === undefined) {
     // The placeholder stays and never turns into the iframe, whatever the visitor chooses.
     if (import.meta.env.DEV) {
-      console.warn(`[cookieyes] <GatedFrame /> needs an http: or https: src; got "${src}".`);
+      console.warn(
+        `[cookieyes] <GatedFrame /> needs an http:, https: or about:blank src; got "${src}".`,
+      );
     }
     return;
   }
