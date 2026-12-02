@@ -365,6 +365,12 @@ When the visitor withdraws the category, the iframe is removed and the placehold
 **The embed never appears, even after accepting.**
 The `category` is not in your `categories` list, or the visitor granted a different one. A development build names an unknown category in the console.
 
+<Framework when="astro">
+
+On Astro, the `src` must also be an `http:` or `https:` URL (a relative one is resolved against the page) or `about:blank`. Any other scheme keeps the placeholder, and a development build says so in the console.
+
+</Framework>
+
 **The placeholder flashes on every load, even after consent.**
 Expected: consent is only known in the browser, so the placeholder renders first. Give it the iframe's size so nothing moves.
 
