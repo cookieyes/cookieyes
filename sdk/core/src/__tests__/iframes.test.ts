@@ -213,6 +213,33 @@ describe("blockIframes placeholder", () => {
     expect(placeholderOf(unnamed)?.querySelector("a")).toBeNull();
   });
 
+  it("recognises Google Maps from the address, on any country domain", () => {
+    const maps = [
+      "https://www.google.com/maps/embed?pb=!1m13!1m8",
+      "https://www.google.com/maps/embed/v1/place?key=KEY&q=Space+Needle",
+      "https://www.google.de/maps/embed?pb=!1m13!1m8",
+      "https://www.google.co.uk/maps/embed?pb=!1m13!1m8",
+      "https://maps.google.com/maps?q=Space+Needle&output=embed",
+    ].map((src) => addIframe({ "data-cy-src": src, "data-cy-category": "functional" }));
+    const recaptcha = addIframe({
+      "data-cy-src": "https://www.google.com/recaptcha/api2/anchor",
+      "data-cy-category": "functional",
+    });
+    const lookalike = addIframe({
+      "data-cy-src": "https://www.google.evil.com/maps/embed?pb=!1m13!1m8",
+      "data-cy-category": "functional",
+    });
+    startBlocking(createRuntime());
+    for (const iframe of maps) {
+      expect(placeholderOf(iframe)?.textContent).toContain("hosted by Google Maps.");
+      expect(placeholderOf(iframe)?.querySelector("a")?.href).toBe(
+        "https://policies.google.com/privacy",
+      );
+    }
+    expect(placeholderOf(recaptcha)?.textContent).toContain("hosted by google.com.");
+    expect(placeholderOf(lookalike)?.textContent).toContain("hosted by google.evil.com.");
+  });
+
   it("follows the active language and the configured category label", async () => {
     const iframe = addVideo();
     const runtime = createRuntime({

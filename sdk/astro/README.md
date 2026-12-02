@@ -156,8 +156,9 @@ document.querySelector("#cookie-settings")?.addEventListener("click", openPrefer
 
 `getConsent`, `getConsentActions`, `getCookieYes` and `openOptOut` are there too, with
 `registerStopHandler` (call it in `src/cookieyes.client.ts`, which runs before the SDK starts) and
-`blockIframes` for embeds in HTML you do not render yourself. `youTubeEmbedUrl` is exported from
-`@cookieyes/astro/components`, for a `<GatedFrame />` `src` built in frontmatter.
+`blockIframes` for embeds in HTML you do not render yourself. `youTubeEmbedUrl` and
+`googleMapsEmbedUrl` are exported from `@cookieyes/astro/components`, for a `<GatedFrame />` `src`
+built in frontmatter.
 
 ## Static and on-request pages
 

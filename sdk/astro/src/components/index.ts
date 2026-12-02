@@ -2,10 +2,16 @@
 // `../markup.ts`; each file only hands it `Astro.locals` and its props.
 
 /**
- * Re-exported from `@cookieyes/core`: a privacy-enhanced YouTube embed URL, for a `<GatedFrame />`
- * `src` built in frontmatter. Pure, so it runs on the server and at build time alike.
+ * Re-exported from `@cookieyes/core`: a privacy-enhanced YouTube embed URL and a Google Maps
+ * Embed API URL, for a `<GatedFrame />` `src` built in frontmatter. Pure, so they run on the
+ * server and at build time alike.
  */
-export { type YouTubeEmbedUrlOptions, youTubeEmbedUrl } from "@cookieyes/core";
+export {
+  type GoogleMapsEmbedUrlOptions,
+  googleMapsEmbedUrl,
+  type YouTubeEmbedUrlOptions,
+  youTubeEmbedUrl,
+} from "@cookieyes/core";
 export { default as CookieBanner } from "./CookieBanner.astro";
 export { default as CookieOptOut } from "./CookieOptOut.astro";
 export { default as CookiePreferences } from "./CookiePreferences.astro";

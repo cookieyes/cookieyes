@@ -29,6 +29,8 @@ describe("@cookieyes/nextjs barrel", () => {
     "GatedFrame",
     "YouTubeEmbed",
     "youTubeEmbedUrl",
+    "GoogleMapsEmbed",
+    "googleMapsEmbedUrl",
     "blockIframes",
     // Hooks
     "useConsent",

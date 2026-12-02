@@ -27,6 +27,7 @@ export type {
   CookieYesOfflineConfig,
   CookieYesSelfHostedConfig,
   GoogleConsentSignal,
+  GoogleMapsEmbedUrlOptions,
   HeaderSource,
   I18nConfig,
   PartialTranslations,
@@ -50,6 +51,7 @@ export {
   DEFAULT_CATEGORIES,
   defaultTranslations,
   getTextDirection,
+  googleMapsEmbedUrl,
   mergeTranslations,
   readGpc,
   readServerConsent,
@@ -103,6 +105,7 @@ export { CookieYesProvider, type CookieYesProviderProps } from "./context/Cookie
 export { GatedFrame, type GatedFrameProps } from "./controls/GatedFrame.js";
 export { GatedScript, type GatedScriptProps } from "./controls/GatedScript.js";
 // Controls: standalone helpers
+export { GoogleMapsEmbed, type GoogleMapsEmbedProps } from "./controls/GoogleMapsEmbed.js";
 export { RecallButton, type RecallButtonProps } from "./controls/RecallButton.js";
 export { YouTubeEmbed, type YouTubeEmbedProps } from "./controls/YouTubeEmbed.js";
 // The plugin: `app.use(CookieYes, config)` starts the runtime

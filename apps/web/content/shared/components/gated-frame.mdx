@@ -8,11 +8,11 @@ frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit, astro]
 
 Renders a placeholder instead of the iframe until its category is granted. The placeholder says which cookies are needed and has a button that opens the preferences dialog. Once the visitor agrees, the iframe appears in its place, without a reload.
 
-Use it for embeds that set cookies: Google Maps, Vimeo, Spotify, social posts, Calendly.
+Use it for embeds that set cookies: Vimeo, Spotify, social posts, Calendly.
 
 <Framework when="nextjs react vue nuxt svelte sveltekit">
 
-For a YouTube video, use [YouTubeEmbed](/docs/integrations/youtube), which is built on this component. For iframes in HTML you do not render yourself, such as CMS or Markdown content, use [Block embeds](/docs/embeds).
+For a YouTube video or a Google map, use [YouTubeEmbed](/docs/integrations/youtube) or [GoogleMapsEmbed](/docs/integrations/google-maps), which are built on this component. For iframes in HTML you do not render yourself, such as CMS or Markdown content, use [Block embeds](/docs/embeds).
 
 </Framework>
 
@@ -26,19 +26,19 @@ For iframes in HTML you do not render yourself, such as CMS or Markdown content,
 
 <Framework when="nextjs react">
 
-```tsx title="app/office-map.tsx"
+```tsx title="app/booking-calendar.tsx"
 "use client";
 
 import { GatedFrame } from "@cookieyes/react";
 
-export function OfficeMap() {
+export function BookingCalendar() {
   return (
     <GatedFrame
-      src="https://www.google.com/maps/embed?pb=YOUR_MAP"
+      src="https://bookings.example.com/embed/YOUR_CALENDAR"
       category="functional"
       width={600}
-      height={450}
-      title="Our office"
+      height={700}
+      title="Book an intro call"
     />
   );
 }
@@ -48,18 +48,18 @@ export function OfficeMap() {
 
 <Framework when="vue">
 
-```vue title="src/components/OfficeMap.vue"
+```vue title="src/components/BookingCalendar.vue"
 <script setup lang="ts">
 import { GatedFrame } from "@cookieyes/vue";
 </script>
 
 <template>
   <GatedFrame
-    src="https://www.google.com/maps/embed?pb=YOUR_MAP"
+    src="https://bookings.example.com/embed/YOUR_CALENDAR"
     category="functional"
     :width="600"
-    :height="450"
-    title="Our office"
+    :height="700"
+    title="Book an intro call"
   />
 </template>
 ```
@@ -68,78 +68,78 @@ import { GatedFrame } from "@cookieyes/vue";
 
 <Framework when="nuxt">
 
-```vue title="app/components/OfficeMap.vue"
+```vue title="app/components/BookingCalendar.vue"
 <template>
   <GatedFrame
-    src="https://www.google.com/maps/embed?pb=YOUR_MAP"
+    src="https://bookings.example.com/embed/YOUR_CALENDAR"
     category="functional"
     :width="600"
-    :height="450"
-    title="Our office"
+    :height="700"
+    title="Book an intro call"
   />
 </template>
 ```
 
-`GatedFrame` is auto-imported, and so is your `OfficeMap` component: use `<OfficeMap />` in any page.
+`GatedFrame` is auto-imported, and so is your `BookingCalendar` component: use `<BookingCalendar />` in any page.
 
 </Framework>
 
 <Framework when="svelte">
 
-```svelte title="src/lib/OfficeMap.svelte"
+```svelte title="src/lib/BookingCalendar.svelte"
 <script lang="ts">
   import { GatedFrame } from "@cookieyes/svelte";
 </script>
 
 <GatedFrame
-  src="https://www.google.com/maps/embed?pb=YOUR_MAP"
+  src="https://bookings.example.com/embed/YOUR_CALENDAR"
   category="functional"
   width={600}
-  height={450}
-  title="Our office"
+  height={700}
+  title="Book an intro call"
 />
 ```
 
-Render `<OfficeMap />` inside `<CookieYesProvider>`.
+Render `<BookingCalendar />` inside `<CookieYesProvider>`.
 
 </Framework>
 
 <Framework when="astro">
 
-```astro title="src/components/OfficeMap.astro"
+```astro title="src/components/BookingCalendar.astro"
 ---
 import { GatedFrame } from "@cookieyes/astro/components";
 ---
 <GatedFrame
-  src="https://www.google.com/maps/embed?pb=YOUR_MAP"
+  src="https://bookings.example.com/embed/YOUR_CALENDAR"
   category="functional"
   width={600}
-  height={450}
-  title="Our office"
+  height={700}
+  title="Book an intro call"
 />
 ```
 
-Use `<OfficeMap />` in any page, with `<CookieYesRoot />` in your layout. The server always renders the placeholder, never the iframe, so a shared page or cache cannot decide consent for a visitor; the iframe appears once the page has loaded in the browser. Attributes with a text, number or boolean value are passed to the iframe; a function value is dropped.
+Use `<BookingCalendar />` in any page, with `<CookieYesRoot />` in your layout. The server always renders the placeholder, never the iframe, so a shared page or cache cannot decide consent for a visitor; the iframe appears once the page has loaded in the browser. Attributes with a text, number or boolean value are passed to the iframe; a function value is dropped.
 
 </Framework>
 
 <Framework when="sveltekit">
 
-```svelte title="src/lib/OfficeMap.svelte"
+```svelte title="src/lib/BookingCalendar.svelte"
 <script lang="ts">
   import { GatedFrame } from "@cookieyes/sveltekit";
 </script>
 
 <GatedFrame
-  src="https://www.google.com/maps/embed?pb=YOUR_MAP"
+  src="https://bookings.example.com/embed/YOUR_CALENDAR"
   category="functional"
   width={600}
-  height={450}
-  title="Our office"
+  height={700}
+  title="Book an intro call"
 />
 ```
 
-Render `<OfficeMap />` in any page: every page is inside `<CookieYesRoot>` in your root layout. The server always renders the placeholder; the iframe appears once the page has loaded in the browser.
+Render `<BookingCalendar />` in any page: every page is inside `<CookieYesRoot>` in your root layout. The server always renders the placeholder; the iframe appears once the page has loaded in the browser.
 
 </Framework>
 
@@ -179,16 +179,16 @@ Pass a `placeholder` snippet with your own content. It is rendered inside the pl
 
 <Framework when="nextjs react">
 
-```tsx title="app/office-map.tsx"
+```tsx title="app/booking-calendar.tsx"
 "use client";
 
 import { GatedFrame, useConsentActions } from "@cookieyes/react";
 
-function MapPlaceholder() {
+function CalendarPlaceholder() {
   const { showPreferences } = useConsentActions();
   return (
-    <div className="map-placeholder">
-      <p>This map is hosted by Google Maps and needs functional cookies.</p>
+    <div className="calendar-placeholder">
+      <p>This calendar is hosted by Example Bookings and needs functional cookies.</p>
       <button type="button" onClick={showPreferences}>
         Cookie settings
       </button>
@@ -196,15 +196,15 @@ function MapPlaceholder() {
   );
 }
 
-export function OfficeMap() {
+export function BookingCalendar() {
   return (
     <GatedFrame
-      src="https://www.google.com/maps/embed?pb=YOUR_MAP"
+      src="https://bookings.example.com/embed/YOUR_CALENDAR"
       category="functional"
       width={600}
-      height={450}
-      title="Our office"
-      placeholder={<MapPlaceholder />}
+      height={700}
+      title="Book an intro call"
+      placeholder={<CalendarPlaceholder />}
     />
   );
 }
@@ -214,7 +214,7 @@ export function OfficeMap() {
 
 <Framework when="vue">
 
-```vue title="src/components/OfficeMap.vue"
+```vue title="src/components/BookingCalendar.vue"
 <script setup lang="ts">
 import { GatedFrame, useConsentActions } from "@cookieyes/vue";
 
@@ -223,15 +223,15 @@ const { showPreferences } = useConsentActions();
 
 <template>
   <GatedFrame
-    src="https://www.google.com/maps/embed?pb=YOUR_MAP"
+    src="https://bookings.example.com/embed/YOUR_CALENDAR"
     category="functional"
     :width="600"
-    :height="450"
-    title="Our office"
+    :height="700"
+    title="Book an intro call"
   >
     <template #placeholder>
-      <div class="map-placeholder">
-        <p>This map is hosted by Google Maps and needs functional cookies.</p>
+      <div class="calendar-placeholder">
+        <p>This calendar is hosted by Example Bookings and needs functional cookies.</p>
         <button type="button" @click="showPreferences">Cookie settings</button>
       </div>
     </template>
@@ -243,22 +243,22 @@ const { showPreferences } = useConsentActions();
 
 <Framework when="nuxt">
 
-```vue title="app/components/OfficeMap.vue"
+```vue title="app/components/BookingCalendar.vue"
 <script setup lang="ts">
 const { showPreferences } = useConsentActions();
 </script>
 
 <template>
   <GatedFrame
-    src="https://www.google.com/maps/embed?pb=YOUR_MAP"
+    src="https://bookings.example.com/embed/YOUR_CALENDAR"
     category="functional"
     :width="600"
-    :height="450"
-    title="Our office"
+    :height="700"
+    title="Book an intro call"
   >
     <template #placeholder>
-      <div class="map-placeholder">
-        <p>This map is hosted by Google Maps and needs functional cookies.</p>
+      <div class="calendar-placeholder">
+        <p>This calendar is hosted by Example Bookings and needs functional cookies.</p>
         <button type="button" @click="showPreferences">Cookie settings</button>
       </div>
     </template>
@@ -270,7 +270,7 @@ const { showPreferences } = useConsentActions();
 
 <Framework when="svelte">
 
-```svelte title="src/lib/OfficeMap.svelte"
+```svelte title="src/lib/BookingCalendar.svelte"
 <script lang="ts">
   import { GatedFrame, useConsentActions } from "@cookieyes/svelte";
 
@@ -278,15 +278,15 @@ const { showPreferences } = useConsentActions();
 </script>
 
 <GatedFrame
-  src="https://www.google.com/maps/embed?pb=YOUR_MAP"
+  src="https://bookings.example.com/embed/YOUR_CALENDAR"
   category="functional"
   width={600}
-  height={450}
-  title="Our office"
+  height={700}
+  title="Book an intro call"
 >
   {#snippet placeholder()}
-    <div class="map-placeholder">
-      <p>This map is hosted by Google Maps and needs functional cookies.</p>
+    <div class="calendar-placeholder">
+      <p>This calendar is hosted by Example Bookings and needs functional cookies.</p>
       <button type="button" onclick={showPreferences}>Cookie settings</button>
     </div>
   {/snippet}
@@ -297,7 +297,7 @@ const { showPreferences } = useConsentActions();
 
 <Framework when="sveltekit">
 
-```svelte title="src/lib/OfficeMap.svelte"
+```svelte title="src/lib/BookingCalendar.svelte"
 <script lang="ts">
   import { GatedFrame, useConsentActions } from "@cookieyes/sveltekit";
 
@@ -305,15 +305,15 @@ const { showPreferences } = useConsentActions();
 </script>
 
 <GatedFrame
-  src="https://www.google.com/maps/embed?pb=YOUR_MAP"
+  src="https://bookings.example.com/embed/YOUR_CALENDAR"
   category="functional"
   width={600}
-  height={450}
-  title="Our office"
+  height={700}
+  title="Book an intro call"
 >
   {#snippet placeholder()}
-    <div class="map-placeholder">
-      <p>This map is hosted by Google Maps and needs functional cookies.</p>
+    <div class="calendar-placeholder">
+      <p>This calendar is hosted by Example Bookings and needs functional cookies.</p>
       <button type="button" onclick={showPreferences}>Cookie settings</button>
     </div>
   {/snippet}
@@ -324,27 +324,27 @@ const { showPreferences } = useConsentActions();
 
 <Framework when="astro">
 
-```astro title="src/components/OfficeMap.astro"
+```astro title="src/components/BookingCalendar.astro"
 ---
 import { GatedFrame } from "@cookieyes/astro/components";
 ---
 <GatedFrame
-  src="https://www.google.com/maps/embed?pb=YOUR_MAP"
+  src="https://bookings.example.com/embed/YOUR_CALENDAR"
   category="functional"
   width={600}
-  height={450}
-  title="Our office"
+  height={700}
+  title="Book an intro call"
 >
-  <div slot="placeholder" class="map-placeholder">
-    <p>This map is hosted by Google Maps and needs functional cookies.</p>
-    <button type="button" class="map-cookie-settings">Cookie settings</button>
+  <div slot="placeholder" class="calendar-placeholder">
+    <p>This calendar is hosted by Example Bookings and needs functional cookies.</p>
+    <button type="button" class="calendar-cookie-settings">Cookie settings</button>
   </div>
 </GatedFrame>
 
 <script>
   import { openPreferences } from "@cookieyes/astro/client";
 
-  for (const button of document.querySelectorAll(".map-cookie-settings")) {
+  for (const button of document.querySelectorAll(".calendar-cookie-settings")) {
     button.addEventListener("click", openPreferences);
   }
 </script>

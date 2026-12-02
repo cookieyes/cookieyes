@@ -15,12 +15,22 @@ export type IframeBlockerStore = Pick<
 
 const BLOCKABLE_IFRAMES = "iframe[data-cy-category]";
 
-/** Name and privacy policy of providers recognised from the embed's address. */
+/** Name and privacy policy of providers recognised from the embed's host. */
 const KNOWN_PROVIDERS: Record<string, [name: string, privacyUrl: string]> = {
   "youtube.com": ["YouTube", "https://policies.google.com/privacy"],
   "youtube-nocookie.com": ["YouTube", "https://policies.google.com/privacy"],
   "vimeo.com": ["Vimeo", "https://vimeo.com/privacy"],
 };
+
+/**
+ * Google Maps shares its host with the rest of Google, so it is recognised by the path too:
+ * `google.<country>/maps/...` or `maps.google.<country>`, country domains like `co.uk` included.
+ */
+const GOOGLE_MAPS: [name: string, privacyUrl: string] = [
+  "Google Maps",
+  "https://policies.google.com/privacy",
+];
+const GOOGLE_HOST = /^(maps\.)?google\.[a-z]{2,3}(\.[a-z]{2})?$/;
 
 /**
  * Load each `<iframe data-cy-src="…" data-cy-category="…">` only once its
@@ -33,8 +43,8 @@ const KNOWN_PROVIDERS: Record<string, [name: string, privacyUrl: string]> = {
  *
  * While blocked, the iframe shows a placeholder at its own size: who hosts the
  * content, the category it needs, a button that allows that category, and the
- * provider's privacy policy. The provider is recognised for YouTube and Vimeo,
- * or set with `data-cy-provider` and `data-cy-privacy-url`.
+ * provider's privacy policy. The provider is recognised for YouTube, Vimeo and
+ * Google Maps, or set with `data-cy-provider` and `data-cy-privacy-url`.
  *
  * Iframes added later, or whose `data-cy-*` attributes change, are handled too.
  * An iframe marked with `data-cy-category` but given a plain `src` has already
@@ -174,11 +184,18 @@ function providerOf(iframe: HTMLIFrameElement): { name: string; privacyUrl: stri
   const address = document.createElement("a");
   address.href = iframe.dataset.cySrc ?? "";
   const host = address.hostname.replace(/^www\./, "");
-  const known = KNOWN_PROVIDERS[host.split(".").slice(-2).join(".")];
+  const known = isGoogleMaps(host, address.pathname)
+    ? GOOGLE_MAPS
+    : KNOWN_PROVIDERS[host.split(".").slice(-2).join(".")];
   return {
     name: iframe.dataset.cyProvider ?? known?.[0] ?? host,
     privacyUrl: iframe.dataset.cyPrivacyUrl ?? known?.[1],
   };
+}
+
+function isGoogleMaps(host: string, path: string): boolean {
+  if (!GOOGLE_HOST.test(host)) return false;
+  return host.startsWith("maps.") || path === "/maps" || path.startsWith("/maps/");
 }
 
 function warnUnparkedSrc(src: string): void {

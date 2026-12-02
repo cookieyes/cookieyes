@@ -1,15 +1,12 @@
 import {
-  _categoryLabel,
-  _embedPlaceholderText,
   type ConsentCategory,
   type YouTubeEmbedUrlOptions,
   youTubeEmbedUrl,
 } from "@cookieyes/core";
 import { defineComponent, h, type PropType } from "vue";
-import { useCategories } from "../composables/useCategories.js";
 import { _useRuntime } from "../composables/useRuntime.js";
-import { useTranslations } from "../composables/useTranslations.js";
 import type { PartComponent } from "../primitives/utils.js";
+import { EmbedPlaceholder } from "./EmbedPlaceholder.js";
 import { GatedFrame, type GatedFrameProps } from "./GatedFrame.js";
 
 /** Props of `<YouTubeEmbed>`. */
@@ -49,34 +46,12 @@ export const YouTubeEmbed: PartComponent<
     poster: String,
   },
   setup(props, { attrs }) {
-    const runtime = _useRuntime("<YouTubeEmbed>");
-    const t = useTranslations();
-    const categories = useCategories();
-
-    // Allows this one category for the whole site and keeps the visitor's other saved choices,
-    // the same as the button `blockIframes()` draws.
-    const allowCategory = () => {
-      const granted = runtime.manager.committedCategories;
-      runtime.manager.acceptSelected([
-        ...Object.keys(granted).filter((id) => granted[id]),
-        props.category,
-      ]);
-    };
+    // Only for the error message when the plugin is missing; the placeholder reads the runtime.
+    _useRuntime("<YouTubeEmbed>");
 
     return () => {
       const { class: className, style, ...iframeAttrs } = attrs;
-      const text = t.value.embedPlaceholder ?? _embedPlaceholderText;
-      const label = _categoryLabel(
-        props.category,
-        t.value,
-        categories.value,
-        runtime.getCategoryText(props.category),
-      );
-      const fill = (template: string) =>
-        template.replace("{provider}", "YouTube").replace("{category}", label);
-      const privacyPolicy = fill(text.privacyPolicy);
-
-      return h("div", { class: ["cy-youtube", className], style }, [
+      return h("div", { class: ["cy-embed", "cy-youtube", className], style }, [
         h(
           GatedFrame,
           {
@@ -94,44 +69,28 @@ export const YouTubeEmbed: PartComponent<
             title: props.title,
           },
           {
-            placeholder: () => [
-              // Only an image the developer hosts: YouTube's own thumbnail would contact Google
-              // before consent.
-              props.poster
-                ? h("img", {
-                    class: "cy-youtube-poster",
-                    src: props.poster,
-                    alt: "",
-                    loading: "lazy",
-                  })
-                : null,
-              h("div", { class: "cy-youtube-content", role: "group", "aria-label": props.title }, [
-                h(
-                  "svg",
-                  { class: "cy-youtube-play", viewBox: "0 0 48 48", "aria-hidden": "true" },
-                  [
-                    h("circle", { cx: 24, cy: 24, r: 24, fill: "currentColor", opacity: 0.25 }),
-                    h("path", { d: "M19 15v18l15-9z", fill: "currentColor" }),
-                  ],
-                ),
-                h("p", null, fill(text.message)),
-                h(
-                  "button",
-                  { class: "cy-btn cy-btn-primary", type: "button", onClick: allowCategory },
-                  fill(text.allow),
-                ),
-                h(
-                  "a",
-                  {
-                    href: "https://policies.google.com/privacy",
-                    target: "_blank",
-                    rel: "noopener",
-                    "aria-label": `${privacyPolicy} (${t.value.opensInNewTab})`,
-                  },
-                  privacyPolicy,
-                ),
-              ]),
-            ],
+            placeholder: () =>
+              h(
+                EmbedPlaceholder,
+                {
+                  provider: "YouTube",
+                  privacyUrl: "https://policies.google.com/privacy",
+                  category: props.category,
+                  title: props.title,
+                  poster: props.poster,
+                },
+                {
+                  default: () =>
+                    h(
+                      "svg",
+                      { class: "cy-embed-icon", viewBox: "0 0 48 48", "aria-hidden": "true" },
+                      [
+                        h("circle", { cx: 24, cy: 24, r: 24, fill: "currentColor", opacity: 0.25 }),
+                        h("path", { d: "M19 15v18l15-9z", fill: "currentColor" }),
+                      ],
+                    ),
+                },
+              ),
           },
         ),
       ]);

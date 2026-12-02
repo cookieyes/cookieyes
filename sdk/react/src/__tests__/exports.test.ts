@@ -31,6 +31,8 @@ describe("@cookieyes/react public exports", () => {
     "GatedFrame",
     "YouTubeEmbed",
     "youTubeEmbedUrl",
+    "GoogleMapsEmbed",
+    "googleMapsEmbedUrl",
     "blockIframes",
     "useConsent",
     "useConsentActions",

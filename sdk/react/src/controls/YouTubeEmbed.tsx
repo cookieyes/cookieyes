@@ -1,15 +1,11 @@
 "use client";
 
 import {
-  _categoryLabel,
-  _embedPlaceholderText,
   type ConsentCategory,
   type YouTubeEmbedUrlOptions,
   youTubeEmbedUrl,
 } from "@cookieyes/core";
-import { useCategories } from "../hooks/useCategories.js";
-import { useTranslations } from "../hooks/useTranslations.js";
-import { _tryGetCookieYes } from "../runtime.js";
+import { EmbedPlaceholder } from "./EmbedPlaceholder.js";
 import { GatedFrame, type GatedFrameProps } from "./GatedFrame.js";
 
 export type YouTubeEmbedProps = Omit<
@@ -44,30 +40,11 @@ export function YouTubeEmbed({
   style,
   ...rest
 }: YouTubeEmbedProps) {
-  const t = useTranslations();
-  const categories = useCategories();
-  const text = t.embedPlaceholder ?? _embedPlaceholderText;
-  const label = _categoryLabel(
-    category,
-    t,
-    categories,
-    _tryGetCookieYes()?.getCategoryText(category),
-  );
-  const fill = (template: string) =>
-    template.replace("{provider}", "YouTube").replace("{category}", label);
-  const privacyPolicy = fill(text.privacyPolicy);
-
-  // Allows this one category for the whole site and keeps the visitor's other saved
-  // choices, the same as the button `blockIframes()` draws.
-  const allowCategory = () => {
-    const manager = _tryGetCookieYes()?.manager;
-    if (!manager) return;
-    const granted = manager.committedCategories;
-    manager.acceptSelected([...Object.keys(granted).filter((id) => granted[id]), category]);
-  };
-
   return (
-    <div className={className ? `cy-youtube ${className}` : "cy-youtube"} style={style}>
+    <div
+      className={className ? `cy-embed cy-youtube ${className}` : "cy-embed cy-youtube"}
+      style={style}
+    >
       <GatedFrame
         // The attributes of YouTube's own embed code.
         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
@@ -81,30 +58,19 @@ export function YouTubeEmbed({
         category={category}
         title={title}
         placeholder={
-          <>
-            {/* Only an image the developer hosts: YouTube's own thumbnail would contact
-                Google before consent. */}
-            {poster && <img className="cy-youtube-poster" src={poster} alt="" loading="lazy" />}
-            {/* biome-ignore lint/a11y/useSemanticElements: a fieldset would need a visible legend; the group only names which video this placeholder stands for. */}
-            <div className="cy-youtube-content" role="group" aria-label={title}>
-              <svg className="cy-youtube-play" viewBox="0 0 48 48" aria-hidden="true">
+          <EmbedPlaceholder
+            provider="YouTube"
+            privacyUrl="https://policies.google.com/privacy"
+            category={category}
+            title={title}
+            poster={poster}
+            icon={
+              <svg className="cy-embed-icon" viewBox="0 0 48 48" aria-hidden="true">
                 <circle cx="24" cy="24" r="24" fill="currentColor" opacity="0.25" />
                 <path d="M19 15v18l15-9z" fill="currentColor" />
               </svg>
-              <p>{fill(text.message)}</p>
-              <button className="cy-btn cy-btn-primary" type="button" onClick={allowCategory}>
-                {fill(text.allow)}
-              </button>
-              <a
-                href="https://policies.google.com/privacy"
-                target="_blank"
-                rel="noopener"
-                aria-label={`${privacyPolicy} (${t.opensInNewTab})`}
-              >
-                {privacyPolicy}
-              </a>
-            </div>
-          </>
+            }
+          />
         }
       />
     </div>

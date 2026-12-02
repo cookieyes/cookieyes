@@ -27,6 +27,7 @@ export type {
   CookieYesOfflineConfig,
   CookieYesSelfHostedConfig,
   GoogleConsentSignal,
+  GoogleMapsEmbedUrlOptions,
   HeaderSource,
   I18nConfig,
   PartialTranslations,
@@ -50,6 +51,7 @@ export {
   DEFAULT_CATEGORIES,
   defaultTranslations,
   getTextDirection,
+  googleMapsEmbedUrl,
   mergeTranslations,
   readGpc,
   readServerConsent,
@@ -84,10 +86,12 @@ export type { CookieYesProviderProps } from "./context/types.js";
 // Controls: standalone helpers
 export { default as GatedFrame } from "./controls/GatedFrame.svelte";
 export { default as GatedScript } from "./controls/GatedScript.svelte";
+export { default as GoogleMapsEmbed } from "./controls/GoogleMapsEmbed.svelte";
 export { default as RecallButton } from "./controls/RecallButton.svelte";
 export type {
   GatedFrameProps,
   GatedScriptProps,
+  GoogleMapsEmbedProps,
   RecallButtonProps,
   YouTubeEmbedProps,
 } from "./controls/types.js";

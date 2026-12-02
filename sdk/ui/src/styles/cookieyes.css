@@ -1065,19 +1065,24 @@
   min-height: 120px;
 }
 
-/* ── YouTube embed ───────────────────────────────────────────────── */
+/* ── Embeds with their own placeholder: YouTube, Google Maps ─────── */
 
-/* One box for the placeholder and the player, so nothing moves when they swap.
+/* One box for the placeholder and the iframe, so nothing moves when they swap.
    The placeholder is a grid item, so it fills the box, and a long text on a
    narrow screen makes the box taller instead of being cut off. */
-.cy-youtube {
+.cy-embed {
   position: relative;
   display: grid;
   width: 100%;
-  aspect-ratio: 16 / 9;
   container-type: inline-size;
 }
-.cy-youtube > iframe {
+.cy-youtube {
+  aspect-ratio: 16 / 9;
+}
+.cy-google-maps {
+  aspect-ratio: 4 / 3;
+}
+.cy-embed > iframe {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -1085,7 +1090,7 @@
   border: 0;
 }
 /* Always dark, like a video that has not started, whatever the banner theme. */
-.cy-youtube > .cy-frame-placeholder {
+.cy-embed > .cy-frame-placeholder {
   position: relative;
   min-height: auto;
   padding: 0;
@@ -1094,7 +1099,7 @@
   background: #1a1a1a;
   color: #fff;
 }
-.cy-youtube-poster {
+.cy-embed-poster {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -1102,7 +1107,7 @@
   object-fit: cover;
 }
 /* The dark layer keeps the text readable over any poster. */
-.cy-youtube-content {
+.cy-embed-content {
   position: relative;
   flex: 1;
   align-self: stretch;
@@ -1114,35 +1119,35 @@
   padding: 16px;
   background: rgb(0 0 0 / 0.6);
 }
-.cy-youtube-play {
+.cy-embed-icon {
   width: 48px;
   height: 48px;
 }
-.cy-youtube-content p {
+.cy-embed-content p {
   margin: 0;
   max-width: 40em;
 }
 /* .cy-btn grows to fill a row of banner buttons; in this column it would grow tall. */
-.cy-youtube-content .cy-btn {
+.cy-embed-content .cy-btn {
   flex: none;
 }
-.cy-youtube-content a {
+.cy-embed-content a {
   color: inherit;
 }
 /* White, not --cy-focus: the box is always dark, so a dark brand colour would
    leave the button and the link with a focus ring nobody can see. */
-.cy-youtube-content .cy-btn:focus-visible,
-.cy-youtube-content a:focus-visible {
+.cy-embed-content .cy-btn:focus-visible,
+.cy-embed-content a:focus-visible {
   outline: 2px solid #fff;
   outline-offset: 2px;
 }
 /* On a phone-sized box the text needs the room the icon takes, or the box would
-   grow past 16:9 and jump back when the player replaces it. */
+   grow past its ratio and jump back when the iframe replaces it. */
 @container (max-width: 400px) {
-  .cy-youtube-play {
+  .cy-embed-icon {
     display: none;
   }
-  .cy-youtube-content {
+  .cy-embed-content {
     gap: 8px;
     padding: 12px;
   }
