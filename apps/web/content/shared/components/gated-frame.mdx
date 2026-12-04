@@ -1,32 +1,44 @@
 ---
 title: GatedFrame
 description: Show a third-party iframe only after the visitor consents, with a placeholder until then.
-frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit]
+frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit, astro]
 ---
 
 ## What it does
 
 Renders a placeholder instead of the iframe until its category is granted. The placeholder says which cookies are needed and has a button that opens the preferences dialog. Once the visitor agrees, the iframe appears in its place, without a reload.
 
-Use it for embeds that set cookies: YouTube, Vimeo, Google Maps, Spotify, social posts, Calendly. For iframes in HTML you do not render yourself, such as CMS or Markdown content, use [Block embeds](/docs/embeds).
+Use it for embeds that set cookies: Vimeo, Spotify, social posts, Calendly.
+
+<Framework when="nextjs react vue nuxt svelte sveltekit">
+
+For a YouTube video or a Google map, use [YouTubeEmbed](/docs/integrations/youtube) or [GoogleMapsEmbed](/docs/integrations/google-maps), which are built on this component. For iframes in HTML you do not render yourself, such as CMS or Markdown content, use [Block embeds](/docs/embeds).
+
+</Framework>
+
+<Framework when="astro">
+
+For iframes in HTML you do not render yourself, such as CMS or Markdown content, see [Block embeds](/docs/embeds).
+
+</Framework>
 
 ## Add it
 
 <Framework when="nextjs react">
 
-```tsx title="app/video-embed.tsx"
+```tsx title="app/booking-calendar.tsx"
 "use client";
 
 import { GatedFrame } from "@cookieyes/react";
 
-export function VideoEmbed() {
+export function BookingCalendar() {
   return (
     <GatedFrame
-      src="https://www.youtube.com/embed/dQw4w9WgXcQ"
+      src="https://bookings.example.com/embed/YOUR_CALENDAR"
       category="functional"
-      width={560}
-      height={315}
-      title="Product tour"
+      width={600}
+      height={700}
+      title="Book an intro call"
     />
   );
 }
@@ -36,18 +48,18 @@ export function VideoEmbed() {
 
 <Framework when="vue">
 
-```vue title="src/components/VideoEmbed.vue"
+```vue title="src/components/BookingCalendar.vue"
 <script setup lang="ts">
 import { GatedFrame } from "@cookieyes/vue";
 </script>
 
 <template>
   <GatedFrame
-    src="https://www.youtube.com/embed/dQw4w9WgXcQ"
+    src="https://bookings.example.com/embed/YOUR_CALENDAR"
     category="functional"
-    :width="560"
-    :height="315"
-    title="Product tour"
+    :width="600"
+    :height="700"
+    title="Book an intro call"
   />
 </template>
 ```
@@ -56,63 +68,82 @@ import { GatedFrame } from "@cookieyes/vue";
 
 <Framework when="nuxt">
 
-```vue title="app/components/VideoEmbed.vue"
+```vue title="app/components/BookingCalendar.vue"
 <template>
   <GatedFrame
-    src="https://www.youtube.com/embed/dQw4w9WgXcQ"
+    src="https://bookings.example.com/embed/YOUR_CALENDAR"
     category="functional"
-    :width="560"
-    :height="315"
-    title="Product tour"
+    :width="600"
+    :height="700"
+    title="Book an intro call"
   />
 </template>
 ```
 
-`GatedFrame` is auto-imported, and so is your `VideoEmbed` component: use `<VideoEmbed />` in any page.
+`GatedFrame` is auto-imported, and so is your `BookingCalendar` component: use `<BookingCalendar />` in any page.
 
 </Framework>
 
 <Framework when="svelte">
 
-```svelte title="src/lib/VideoEmbed.svelte"
+```svelte title="src/lib/BookingCalendar.svelte"
 <script lang="ts">
   import { GatedFrame } from "@cookieyes/svelte";
 </script>
 
 <GatedFrame
-  src="https://www.youtube.com/embed/dQw4w9WgXcQ"
+  src="https://bookings.example.com/embed/YOUR_CALENDAR"
   category="functional"
-  width={560}
-  height={315}
-  title="Product tour"
+  width={600}
+  height={700}
+  title="Book an intro call"
 />
 ```
 
-Render `<VideoEmbed />` inside `<CookieYesProvider>`.
+Render `<BookingCalendar />` inside `<CookieYesProvider>`.
+
+</Framework>
+
+<Framework when="astro">
+
+```astro title="src/components/BookingCalendar.astro"
+---
+import { GatedFrame } from "@cookieyes/astro/components";
+---
+<GatedFrame
+  src="https://bookings.example.com/embed/YOUR_CALENDAR"
+  category="functional"
+  width={600}
+  height={700}
+  title="Book an intro call"
+/>
+```
+
+Use `<BookingCalendar />` in any page, with `<CookieYesRoot />` in your layout. The server always renders the placeholder, never the iframe, so a shared page or cache cannot decide consent for a visitor; the iframe appears once the page has loaded in the browser. Attributes with a text, number or boolean value are passed to the iframe; a function value is dropped.
 
 </Framework>
 
 <Framework when="sveltekit">
 
-```svelte title="src/lib/VideoEmbed.svelte"
+```svelte title="src/lib/BookingCalendar.svelte"
 <script lang="ts">
   import { GatedFrame } from "@cookieyes/sveltekit";
 </script>
 
 <GatedFrame
-  src="https://www.youtube.com/embed/dQw4w9WgXcQ"
+  src="https://bookings.example.com/embed/YOUR_CALENDAR"
   category="functional"
-  width={560}
-  height={315}
-  title="Product tour"
+  width={600}
+  height={700}
+  title="Book an intro call"
 />
 ```
 
-Render `<VideoEmbed />` in any page: every page is inside `<CookieYesRoot>` in your root layout. The server always renders the placeholder; the iframe appears once the page has loaded in the browser.
+Render `<BookingCalendar />` in any page: every page is inside `<CookieYesRoot>` in your root layout. The server always renders the placeholder; the iframe appears once the page has loaded in the browser.
 
 </Framework>
 
-Video and map embeds are usually `functional`; social and ad embeds are usually `advertisement`. The category must exist in your `categories` list.
+Embeds that can set advertising cookies, such as YouTube, social posts and ad players, are `advertisement`. Embeds that only need to work, such as a map or a calendar, are `functional`. The category must exist in your `categories` list.
 
 ## Props
 
@@ -121,6 +152,12 @@ Video and map embeds are usually `functional`; social and ad embeds are usually 
 Every other `<iframe>` attribute (`width`, `height`, `title`, `allow`, ...) is passed to the iframe once it appears.
 
 ## Change the placeholder
+
+<Framework when="astro">
+
+Fill the `placeholder` slot with your own content. It is rendered inside the placeholder box, `.cy-frame-placeholder`:
+
+</Framework>
 
 <Framework when="nextjs react">
 
@@ -142,16 +179,16 @@ Pass a `placeholder` snippet with your own content. It is rendered inside the pl
 
 <Framework when="nextjs react">
 
-```tsx title="app/video-embed.tsx"
+```tsx title="app/booking-calendar.tsx"
 "use client";
 
 import { GatedFrame, useConsentActions } from "@cookieyes/react";
 
-function VideoPlaceholder() {
+function CalendarPlaceholder() {
   const { showPreferences } = useConsentActions();
   return (
-    <div className="video-placeholder">
-      <p>This video is hosted by YouTube and needs functional cookies.</p>
+    <div className="calendar-placeholder">
+      <p>This calendar is hosted by Example Bookings and needs functional cookies.</p>
       <button type="button" onClick={showPreferences}>
         Cookie settings
       </button>
@@ -159,15 +196,15 @@ function VideoPlaceholder() {
   );
 }
 
-export function VideoEmbed() {
+export function BookingCalendar() {
   return (
     <GatedFrame
-      src="https://www.youtube.com/embed/dQw4w9WgXcQ"
+      src="https://bookings.example.com/embed/YOUR_CALENDAR"
       category="functional"
-      width={560}
-      height={315}
-      title="Product tour"
-      placeholder={<VideoPlaceholder />}
+      width={600}
+      height={700}
+      title="Book an intro call"
+      placeholder={<CalendarPlaceholder />}
     />
   );
 }
@@ -177,7 +214,7 @@ export function VideoEmbed() {
 
 <Framework when="vue">
 
-```vue title="src/components/VideoEmbed.vue"
+```vue title="src/components/BookingCalendar.vue"
 <script setup lang="ts">
 import { GatedFrame, useConsentActions } from "@cookieyes/vue";
 
@@ -186,15 +223,15 @@ const { showPreferences } = useConsentActions();
 
 <template>
   <GatedFrame
-    src="https://www.youtube.com/embed/dQw4w9WgXcQ"
+    src="https://bookings.example.com/embed/YOUR_CALENDAR"
     category="functional"
-    :width="560"
-    :height="315"
-    title="Product tour"
+    :width="600"
+    :height="700"
+    title="Book an intro call"
   >
     <template #placeholder>
-      <div class="video-placeholder">
-        <p>This video is hosted by YouTube and needs functional cookies.</p>
+      <div class="calendar-placeholder">
+        <p>This calendar is hosted by Example Bookings and needs functional cookies.</p>
         <button type="button" @click="showPreferences">Cookie settings</button>
       </div>
     </template>
@@ -206,22 +243,22 @@ const { showPreferences } = useConsentActions();
 
 <Framework when="nuxt">
 
-```vue title="app/components/VideoEmbed.vue"
+```vue title="app/components/BookingCalendar.vue"
 <script setup lang="ts">
 const { showPreferences } = useConsentActions();
 </script>
 
 <template>
   <GatedFrame
-    src="https://www.youtube.com/embed/dQw4w9WgXcQ"
+    src="https://bookings.example.com/embed/YOUR_CALENDAR"
     category="functional"
-    :width="560"
-    :height="315"
-    title="Product tour"
+    :width="600"
+    :height="700"
+    title="Book an intro call"
   >
     <template #placeholder>
-      <div class="video-placeholder">
-        <p>This video is hosted by YouTube and needs functional cookies.</p>
+      <div class="calendar-placeholder">
+        <p>This calendar is hosted by Example Bookings and needs functional cookies.</p>
         <button type="button" @click="showPreferences">Cookie settings</button>
       </div>
     </template>
@@ -233,7 +270,7 @@ const { showPreferences } = useConsentActions();
 
 <Framework when="svelte">
 
-```svelte title="src/lib/VideoEmbed.svelte"
+```svelte title="src/lib/BookingCalendar.svelte"
 <script lang="ts">
   import { GatedFrame, useConsentActions } from "@cookieyes/svelte";
 
@@ -241,15 +278,15 @@ const { showPreferences } = useConsentActions();
 </script>
 
 <GatedFrame
-  src="https://www.youtube.com/embed/dQw4w9WgXcQ"
+  src="https://bookings.example.com/embed/YOUR_CALENDAR"
   category="functional"
-  width={560}
-  height={315}
-  title="Product tour"
+  width={600}
+  height={700}
+  title="Book an intro call"
 >
   {#snippet placeholder()}
-    <div class="video-placeholder">
-      <p>This video is hosted by YouTube and needs functional cookies.</p>
+    <div class="calendar-placeholder">
+      <p>This calendar is hosted by Example Bookings and needs functional cookies.</p>
       <button type="button" onclick={showPreferences}>Cookie settings</button>
     </div>
   {/snippet}
@@ -260,7 +297,7 @@ const { showPreferences } = useConsentActions();
 
 <Framework when="sveltekit">
 
-```svelte title="src/lib/VideoEmbed.svelte"
+```svelte title="src/lib/BookingCalendar.svelte"
 <script lang="ts">
   import { GatedFrame, useConsentActions } from "@cookieyes/sveltekit";
 
@@ -268,15 +305,15 @@ const { showPreferences } = useConsentActions();
 </script>
 
 <GatedFrame
-  src="https://www.youtube.com/embed/dQw4w9WgXcQ"
+  src="https://bookings.example.com/embed/YOUR_CALENDAR"
   category="functional"
-  width={560}
-  height={315}
-  title="Product tour"
+  width={600}
+  height={700}
+  title="Book an intro call"
 >
   {#snippet placeholder()}
-    <div class="video-placeholder">
-      <p>This video is hosted by YouTube and needs functional cookies.</p>
+    <div class="calendar-placeholder">
+      <p>This calendar is hosted by Example Bookings and needs functional cookies.</p>
       <button type="button" onclick={showPreferences}>Cookie settings</button>
     </div>
   {/snippet}
@@ -285,16 +322,54 @@ const { showPreferences } = useConsentActions();
 
 </Framework>
 
+<Framework when="astro">
+
+```astro title="src/components/BookingCalendar.astro"
+---
+import { GatedFrame } from "@cookieyes/astro/components";
+---
+<GatedFrame
+  src="https://bookings.example.com/embed/YOUR_CALENDAR"
+  category="functional"
+  width={600}
+  height={700}
+  title="Book an intro call"
+>
+  <div slot="placeholder" class="calendar-placeholder">
+    <p>This calendar is hosted by Example Bookings and needs functional cookies.</p>
+    <button type="button" class="calendar-cookie-settings">Cookie settings</button>
+  </div>
+</GatedFrame>
+
+<script>
+  import { openPreferences } from "@cookieyes/astro/client";
+
+  for (const button of document.querySelectorAll(".calendar-cookie-settings")) {
+    button.addEventListener("click", openPreferences);
+  }
+</script>
+```
+
+</Framework>
+
 To only change the default text, set `gatedFrame.placeholder` and `gatedFrame.action` in `i18n`; see [Translations](/docs/translations). To style the default placeholder, target `.cy-frame-placeholder` in your CSS.
 
 ## Good to know
 
-Give the placeholder the same size as the iframe, or the page jumps when it swaps. Once the iframe has appeared, withdrawing consent does not remove it in the current page; it is blocked again on the next page load.
+Give the placeholder the same size as the iframe, or the page jumps when it swaps.
+
+When the visitor withdraws the category, the iframe is removed and the placeholder comes back, without a page reload. Cookies and other data the embed already stored in the browser stay: they belong to the embed's site, and your page cannot delete them. If the visitor accepts again, the embed loads again from the start.
 
 ## Common mistakes
 
 **The embed never appears, even after accepting.**
 The `category` is not in your `categories` list, or the visitor granted a different one. A development build names an unknown category in the console.
+
+<Framework when="astro">
+
+On Astro, the `src` must also be an `http:` or `https:` URL (a relative one is resolved against the page) or `about:blank`. Any other scheme keeps the placeholder, and a development build says so in the console.
+
+</Framework>
 
 **The placeholder flashes on every load, even after consent.**
 Expected: consent is only known in the browser, so the placeholder renders first. Give it the iframe's size so nothing moves.

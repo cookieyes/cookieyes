@@ -27,6 +27,10 @@ describe("@cookieyes/nextjs barrel", () => {
     "RecallButton",
     "GatedScript",
     "GatedFrame",
+    "YouTubeEmbed",
+    "youTubeEmbedUrl",
+    "GoogleMapsEmbed",
+    "googleMapsEmbedUrl",
     "blockIframes",
     // Hooks
     "useConsent",

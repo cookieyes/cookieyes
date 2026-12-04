@@ -49,9 +49,9 @@
      `pnpm generate:peer-matrix-readme` instead. -->
 | Next.js | React | React DOM | Verified | Build + typecheck | SSR (HTML + cookie value) | Behaviour (jsdom) |
 |---|---|---|---|---|---|---|
-| 14.0.0 (declared floor) | 18.0.0 (declared floor) | 18.0.0 | 2026-09-07 | pass | pass | pass |
-| 15.5.24 | 18.3.1 | 18.3.1 | 2026-09-07 | pass | pass | pass |
-| 16.3.0 | 19.2.8 | 19.2.8 | 2026-09-07 | pass | pass | pass |
+| 14.0.0 (declared floor) | 18.0.0 (declared floor) | 18.0.0 | 2026-12-04 | pass | pass | pass |
+| 15.5.24 | 18.3.1 | 18.3.1 | 2026-12-04 | pass | pass | pass |
+| 16.3.0 | 19.2.8 | 19.2.8 | 2026-12-04 | pass | pass | pass |
 
 Verified by installing the exact versions above, building a real Next.js app, server-rendering it and asserting the banner's HTML (and a returning visitor's cookie value) is correct, then running behaviour assertions in `jsdom` via [`@cookieyes/test`](../test). Node 20, pnpm. See [rationale](https://github.com/cookieyes/cookieyes#compatibility) for why this stops short of a real browser.
 
@@ -59,7 +59,7 @@ Verified by installing the exact versions above, building a real Next.js app, se
 - Any Next.js/React version outside the rows above.
 - npm/yarn as the install client.
 - No real browser paint or hydration — SSR is asserted via server-rendered HTML/fetch only; client behaviour is asserted in jsdom, not a browser DOM (no Playwright).
-- Node, package-manager and module-resolution dimensions are not yet varied within a framework: Next.js on Node 20, Vue on Node 20, Nuxt on Node 22, Svelte on Node 20, SvelteKit on Node 20 and 22, all with pnpm and moduleResolution=bundler.
+- Node, package-manager and module-resolution dimensions are not yet varied within a framework: Next.js on Node 20, Vue on Node 20, Nuxt on Node 22, Svelte on Node 20, SvelteKit on Node 20 and 22, Astro on Node 22, all with pnpm and moduleResolution=bundler.
 <!-- PEER-MATRIX:END -->
 
 ## Quick start
@@ -222,6 +222,10 @@ full option reference (modes, `theme`, `i18n`, self-hosted persistence, callback
   ```
 
 - **`<GatedFrame />`** — blocks an iframe until its category is granted, showing a placeholder otherwise.
+- **`<YouTubeEmbed />`**: a YouTube video that contacts YouTube only after consent, with a placeholder
+  that looks like a video. See [YouTube](https://developers.cookieyes.com/docs/react/integrations/youtube).
+- **`<GoogleMapsEmbed />`**: a Google map that contacts Google only after consent, with a placeholder
+  that looks like a map. See [Google Maps](https://developers.cookieyes.com/docs/react/integrations/google-maps).
 - **`blockIframes(manager, runtime)`**: does the same for iframes in HTML you do not render yourself
   (CMS or Markdown content), marked with `data-cy-src` and `data-cy-category`. See
   [Block embeds](https://developers.cookieyes.com/docs/react/embeds).

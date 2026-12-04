@@ -38,8 +38,8 @@ Requires Vue 3.5 or later.
      `pnpm generate:peer-matrix-readme` instead. -->
 | Vue | Verified | Build + typecheck | SSR (HTML + cookie value) | Behaviour (jsdom) |
 |---|---|---|---|---|
-| 3.5.0 (declared floor) | 2026-11-11 | pass | pass | pass |
-| 3.5.45 | 2026-11-11 | pass | pass | pass |
+| 3.5.0 (declared floor) | 2026-12-04 | pass | pass | pass |
+| 3.5.45 | 2026-12-04 | pass | pass | pass |
 
 Verified by installing the exact Vue versions above, building a real Vite app, rendering it on the server with `vue/server-renderer` and asserting the banner's HTML (and a returning visitor's cookie value) is correct, then running behaviour and hydration assertions in `jsdom`. Node 20, pnpm. See [rationale](https://github.com/cookieyes/cookieyes#compatibility) for why this stops short of a real browser.
 
@@ -47,7 +47,7 @@ Verified by installing the exact Vue versions above, building a real Vite app, r
 - Any Vue version outside the rows above.
 - npm/yarn as the install client.
 - No real browser paint or hydration — SSR is asserted via server-rendered HTML/fetch only; client behaviour is asserted in jsdom, not a browser DOM (no Playwright).
-- Node, package-manager and module-resolution dimensions are not yet varied within a framework: Next.js on Node 20, Vue on Node 20, Nuxt on Node 22, Svelte on Node 20, SvelteKit on Node 20 and 22, all with pnpm and moduleResolution=bundler.
+- Node, package-manager and module-resolution dimensions are not yet varied within a framework: Next.js on Node 20, Vue on Node 20, Nuxt on Node 22, Svelte on Node 20, SvelteKit on Node 20 and 22, Astro on Node 22, all with pnpm and moduleResolution=bundler.
 - Server rendering of the Vue rows is asserted on the Vite SSR build's render function, not a live server, so it does not prove a particular server framework forwards the Cookie header.
 <!-- PEER-MATRIX:END -->
 
@@ -149,6 +149,9 @@ guard.
 
 `GatedScript` loads a script only after its category is granted. `GatedFrame` renders an embed
 the same way, and shows its `placeholder` slot until then.
+`YouTubeEmbed` and `GoogleMapsEmbed` are the ready-made versions for a YouTube video and a Google
+map; see [YouTube](https://developers.cookieyes.com/docs/vue/integrations/youtube) and
+[Google Maps](https://developers.cookieyes.com/docs/vue/integrations/google-maps).
 
 ## Styling and text
 

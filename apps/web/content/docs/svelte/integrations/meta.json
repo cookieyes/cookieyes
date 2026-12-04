@@ -17,6 +17,9 @@
     "posthog",
     "segment",
     "tiktok-pixel",
+    "--- Embeds ---",
+    "youtube",
+    "google-maps",
     "--- Build your own ---",
     "custom-integration"
   ]

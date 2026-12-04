@@ -30,6 +30,7 @@ export type {
   CookieYesOfflineConfig,
   CookieYesSelfHostedConfig,
   GoogleConsentSignal,
+  GoogleMapsEmbedUrlOptions,
   HeaderSource,
   I18nConfig,
   PartialTranslations,
@@ -47,12 +48,14 @@ export type {
   TextDirection,
   ThemeConfig,
   TranslationMap,
+  YouTubeEmbedUrlOptions,
 } from "@cookieyes/core";
 export {
   DEFAULT_CATEGORIES,
   defaultTranslations,
   getOrCreateConsentRuntime,
   getTextDirection,
+  googleMapsEmbedUrl,
   mergeTranslations,
   readGpc,
   readServerConsent,
@@ -63,6 +66,7 @@ export {
   resolveCategories,
   resolveRegion,
   resolveTranslations,
+  youTubeEmbedUrl,
 } from "@cookieyes/core";
 /**
  * Re-exported from `@cookieyes/core/network-blocker` so the `networkBlocker`
@@ -96,7 +100,9 @@ export {
 export { GatedFrame, type GatedFrameProps } from "./controls/GatedFrame.js";
 export { GatedScript, type GatedScriptProps } from "./controls/GatedScript.js";
 // Controls — standalone helpers
+export { GoogleMapsEmbed, type GoogleMapsEmbedProps } from "./controls/GoogleMapsEmbed.js";
 export { RecallButton, type RecallButtonProps } from "./controls/RecallButton.js";
+export { YouTubeEmbed, type YouTubeEmbedProps } from "./controls/YouTubeEmbed.js";
 // Hooks
 export {
   type ConsentActions,

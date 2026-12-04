@@ -29,6 +29,7 @@ Open-source cookie consent SDK for developers. Build consent banners and manage 
 | [`@cookieyes/nuxt`](./sdk/nuxt) | Nuxt 4 module over the Vue adapter, with server-rendered consent | [![npm](https://img.shields.io/npm/v/@cookieyes/nuxt)](https://www.npmjs.com/package/@cookieyes/nuxt) |
 | [`@cookieyes/svelte`](./sdk/svelte) | Svelte 5 adapter: a provider, components and hooks | [![npm](https://img.shields.io/npm/v/@cookieyes/svelte)](https://www.npmjs.com/package/@cookieyes/svelte) |
 | [`@cookieyes/sveltekit`](./sdk/sveltekit) | SvelteKit package over the Svelte adapter, with server-rendered consent | [![npm](https://img.shields.io/npm/v/@cookieyes/sveltekit)](https://www.npmjs.com/package/@cookieyes/sveltekit) |
+| [`@cookieyes/astro`](./sdk/astro) | Astro 6 and 7 integration: the banner decided before first paint, server-rendered consent and `<ClientRouter />` support | [![npm](https://img.shields.io/npm/v/@cookieyes/astro)](https://www.npmjs.com/package/@cookieyes/astro) |
 | [`@cookieyes/translations`](./sdk/translations) | Curated, per-locale translation catalog | [![npm](https://img.shields.io/npm/v/@cookieyes/translations)](https://www.npmjs.com/package/@cookieyes/translations) |
 | [`@cookieyes/backend`](./sdk/backend) | Self-hosted consent server: stores each consent record once, in your own database | [![npm](https://img.shields.io/npm/v/@cookieyes/backend)](https://www.npmjs.com/package/@cookieyes/backend) |
 | [`@cookieyes/cli`](./sdk/cli) | Scaffolder — wire the SDK into an existing app | [![npm](https://img.shields.io/npm/v/@cookieyes/cli)](https://www.npmjs.com/package/@cookieyes/cli) |
@@ -57,40 +58,47 @@ specific edge case.
      `pnpm generate:peer-matrix-readme` instead. -->
 | Next.js | React | React DOM | Verified | Build + typecheck | SSR (HTML + cookie value) | Behaviour (jsdom) |
 |---|---|---|---|---|---|---|
-| 14.0.0 (declared floor) | 18.0.0 (declared floor) | 18.0.0 | 2026-09-07 | pass | pass | pass |
-| 15.5.24 | 18.3.1 | 18.3.1 | 2026-09-07 | pass | pass | pass |
-| 16.3.0 | 19.2.8 | 19.2.8 | 2026-09-07 | pass | pass | pass |
+| 14.0.0 (declared floor) | 18.0.0 (declared floor) | 18.0.0 | 2026-12-04 | pass | pass | pass |
+| 15.5.24 | 18.3.1 | 18.3.1 | 2026-12-04 | pass | pass | pass |
+| 16.3.0 | 19.2.8 | 19.2.8 | 2026-12-04 | pass | pass | pass |
 
 Verified by installing the exact versions above, building a real Next.js app, server-rendering it and asserting the banner's HTML (and a returning visitor's cookie value) is correct, then running behaviour assertions in `jsdom` via [`@cookieyes/test`](./sdk/test). Node 20, pnpm. See [rationale](https://github.com/cookieyes/cookieyes#compatibility) for why this stops short of a real browser.
 
 | Vue | Verified | Build + typecheck | SSR (HTML + cookie value) | Behaviour (jsdom) |
 |---|---|---|---|---|
-| 3.5.0 (declared floor) | 2026-11-11 | pass | pass | pass |
-| 3.5.45 | 2026-11-11 | pass | pass | pass |
+| 3.5.0 (declared floor) | 2026-12-04 | pass | pass | pass |
+| 3.5.45 | 2026-12-04 | pass | pass | pass |
 
 Verified by installing the exact Vue versions above, building a real Vite app, rendering it on the server with `vue/server-renderer` and asserting the banner's HTML (and a returning visitor's cookie value) is correct, then running behaviour and hydration assertions in `jsdom`. Node 20, pnpm. See [rationale](https://github.com/cookieyes/cookieyes#compatibility) for why this stops short of a real browser.
 
 | Nuxt | Vue | Verified | Build + typecheck | SSR (HTML + cookie value) | Behaviour (jsdom) |
 |---|---|---|---|---|---|
-| 4.0.0 (declared floor) | 3.5.45 | 2026-11-16 | pass | pass | pass |
-| 4.6.4 | 3.5.45 | 2026-11-16 | pass | pass | pass |
+| 4.0.0 (declared floor) | 3.5.47 | 2026-12-04 | pass | pass | pass |
+| 4.7.1 | 3.5.47 | 2026-12-04 | pass | pass | pass |
 
 Verified by installing the exact Nuxt versions above (Vue is the version Nuxt resolved), building a real Nuxt app with the module, starting its server and asserting over HTTP the banner's HTML for first-time, returning and California visitors (and the consent value the server read for the returning one), then running behaviour assertions in Nuxt's test environment in `jsdom`. Node 22, pnpm. See [rationale](https://github.com/cookieyes/cookieyes#compatibility) for why this stops short of a real browser.
 
 | Svelte | Vite | Vite plugin | Verified | Build + typecheck | SSR (HTML + cookie value) | Behaviour (jsdom) |
 |---|---|---|---|---|---|---|
-| 5.20.0 (declared floor) | 7.3.8 | 6.2.4 | 2026-11-20 | pass | pass | pass |
-| 5.57.3 | 8.3.7 | 7.3.1 | 2026-11-20 | pass | pass | pass |
+| 5.20.0 (declared floor) | 7.3.8 | 6.2.4 | 2026-12-04 | pass | pass | pass |
+| 5.57.3 | 8.3.7 | 7.3.1 | 2026-12-04 | pass | pass | pass |
 
 Verified by installing the exact Svelte versions above, building a real Vite app, rendering it on the server with `svelte/server` and asserting the banner's HTML (and a returning visitor's cookie value) is correct, then running behaviour and hydration assertions in `jsdom`. Node 20, pnpm. See [rationale](https://github.com/cookieyes/cookieyes#compatibility) for why this stops short of a real browser.
 
 | SvelteKit | Svelte | Vite | Vite plugin | Verified | Build + typecheck | SSR (HTTP + static build) | Behaviour (jsdom) |
 |---|---|---|---|---|---|---|---|
-| 2.62.0 (declared floor) | 5.20.0 | 7.3.8 | 6.2.4 | 2026-11-20 | pass | pass | pass |
-| 2.70.4 | 5.57.3 | 8.3.7 | 7.3.1 | 2026-11-20 | pass | pass | pass |
-| 3.2.0 | 5.57.3 | 8.3.7 | 7.3.1 | 2026-11-20 | pass | pass | pass |
+| 2.62.0 (declared floor) | 5.20.0 | 7.3.8 | 6.2.4 | 2026-12-04 | pass | pass | pass |
+| 2.70.4 | 5.57.3 | 8.3.7 | 7.3.1 | 2026-12-04 | pass | pass | pass |
+| 3.2.0 | 5.57.3 | 8.3.7 | 7.3.1 | 2026-12-04 | pass | pass | pass |
 
 Verified by installing the exact SvelteKit and Svelte versions above, building a real SvelteKit app with the package and its adapter-node server, starting it and asserting over HTTP the banner's HTML for first-time, returning and California visitors (the consent value the server read for the returning one, the order of the head tags and the stylesheet route), then building the same app once with adapter-static and checking its prerendered page and stylesheet file, and running behaviour assertions in `jsdom`. Node 20 for SvelteKit 2 and Node 22 for SvelteKit 3, pnpm. See [rationale](https://github.com/cookieyes/cookieyes#compatibility) for why this stops short of a real browser.
+
+| Astro | Node adapter | Verified | Build + typecheck | SSR (HTTP + prerendered page) | Behaviour (jsdom) |
+|---|---|---|---|---|---|
+| 6.0.0 (declared floor) | 10.0.2 | 2026-12-04 | pass | pass | pass |
+| 7.4.13 | 11.1.14 | 2026-12-04 | pass | pass | pass |
+
+Verified by installing the exact Astro versions above, building a real Astro app with the integration and the Node adapter, starting its server and asserting over HTTP the banner's HTML for first-time, returning and California visitors (the consent value the server read for the returning one, the order of the head tags and the stylesheet route), checking the app's prerendered page on disk, and running behaviour assertions in `jsdom`. Node 22, pnpm. See [rationale](https://github.com/cookieyes/cookieyes#compatibility) for why this stops short of a real browser.
 
 **Not verified by this table:**
 - Any Next.js/React version outside the rows above.
@@ -99,9 +107,11 @@ Verified by installing the exact SvelteKit and Svelte versions above, building a
 - Any Svelte version outside the rows above.
 - Any SvelteKit or Svelte version outside the rows above.
 - Any SvelteKit adapter other than adapter-node and adapter-static, and any host.
+- Any Astro version outside the rows above.
+- Any Astro adapter other than the Node adapter, and any host.
 - npm/yarn as the install client.
 - No real browser paint or hydration — SSR is asserted via server-rendered HTML/fetch only; client behaviour is asserted in jsdom, not a browser DOM (no Playwright).
-- Node, package-manager and module-resolution dimensions are not yet varied within a framework: Next.js on Node 20, Vue on Node 20, Nuxt on Node 22, Svelte on Node 20, SvelteKit on Node 20 and 22, all with pnpm and moduleResolution=bundler.
+- Node, package-manager and module-resolution dimensions are not yet varied within a framework: Next.js on Node 20, Vue on Node 20, Nuxt on Node 22, Svelte on Node 20, SvelteKit on Node 20 and 22, Astro on Node 22, all with pnpm and moduleResolution=bundler.
 - Server rendering of the Vue rows is asserted on the Vite SSR build's render function, not a live server, so it does not prove a particular server framework forwards the Cookie header.
 - Server rendering of the Svelte rows is asserted on the Vite SSR build's render function, not a live server, so it does not prove a particular server framework forwards the Cookie header.
 <!-- PEER-MATRIX:END -->
@@ -197,6 +207,7 @@ sdk/
   nuxt/          @cookieyes/nuxt         Nuxt 4 module
   svelte/        @cookieyes/svelte       Svelte 5 provider + components + hooks
   sveltekit/     @cookieyes/sveltekit    SvelteKit handle, load and root component
+  astro/         @cookieyes/astro        Astro integration, middleware and components
   translations/  @cookieyes/translations per-locale catalog
   backend/       @cookieyes/backend      self-hosted consent server
   cli/           @cookieyes/cli          scaffolder

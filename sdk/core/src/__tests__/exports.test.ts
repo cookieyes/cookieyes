@@ -24,6 +24,8 @@ describe("@cookieyes/core public exports", () => {
     "computeGoogleConsent",
     "_clearScriptRegistry",
     "CORE_VERSION",
+    "youTubeEmbedUrl",
+    "googleMapsEmbedUrl",
   ] as const;
 
   it.each(EXPECTED)("exports %s", (name) => {

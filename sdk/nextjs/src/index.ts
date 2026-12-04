@@ -42,6 +42,8 @@ export type {
   CyState,
   DialogPart,
   GoogleConsentSignal,
+  GoogleMapsEmbedProps,
+  GoogleMapsEmbedUrlOptions,
   HeaderSource,
   I18nConfig,
   IframeBlockerStore,
@@ -65,6 +67,8 @@ export type {
   TranslationMap,
   UseLanguageResult,
   UseReloadNoticeResult,
+  YouTubeEmbedProps,
+  YouTubeEmbedUrlOptions,
 } from "@cookieyes/react";
 // Runtime — builder + module-level registry
 // Hooks
@@ -92,9 +96,11 @@ export {
   defaultTranslations,
   GatedFrame,
   GatedScript,
+  GoogleMapsEmbed,
   getCookieYes,
   getOrCreateConsentRuntime,
   getTextDirection,
+  googleMapsEmbedUrl,
   initCookieYes,
   mergeTranslations,
   OptOut,
@@ -126,4 +132,6 @@ export {
   useRegulation,
   useReloadNotice,
   useTranslations,
+  YouTubeEmbed,
+  youTubeEmbedUrl,
 } from "@cookieyes/react";

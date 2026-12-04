@@ -1,7 +1,7 @@
 ---
 title: Overview
 description: Load third-party tools only after consent, with a ready-made integration or your own.
-frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit, core]
+frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit, astro, core]
 ---
 
 <Framework when="nextjs react core">
@@ -17,6 +17,11 @@ An integration loads a third-party tool only after the visitor grants its catego
 <Framework when="nuxt">
 
 An integration loads a third-party tool only after the visitor grants its category, and stops it again when consent is withdrawn. You add it once, to `cookieyes.integrations` in `app/app.config.ts`; no consent checks in your own code. Every ready-made integration comes from one extra package:
+
+</Framework>
+<Framework when="astro">
+
+An integration loads a third-party tool only after the visitor grants its category, and stops it again when consent is withdrawn. You add it once, to `integrations` in `src/cookieyes.client.ts`; no consent checks in your own code. Every ready-made integration comes from one extra package:
 
 </Framework>
 <Framework when="svelte">
@@ -241,5 +246,11 @@ Pick your tool:
 </Cards>
 
 Using Google Analytics, Google Ads or Tag Manager? Google reads consent through its own Consent Mode. Add its default snippet first: [Google Consent Mode v2](/docs/integrations/google-consent-mode).
+
+<Framework when="nextjs react vue nuxt svelte sveltekit">
+
+Embedding a YouTube video or a Google map? [YouTube](/docs/integrations/youtube) and [Google Maps](/docs/integrations/google-maps) are ready-made components that need no extra package.
+
+</Framework>
 
 Tool not listed? [Custom integration](/docs/integrations/custom-integration) loads any script after consent in a few lines.

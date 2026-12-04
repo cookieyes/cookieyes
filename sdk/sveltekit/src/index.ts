@@ -48,6 +48,8 @@ export type {
   GatedFrameProps,
   GatedScriptProps,
   GoogleConsentSignal,
+  GoogleMapsEmbedProps,
+  GoogleMapsEmbedUrlOptions,
   HeaderSource,
   I18nConfig,
   IframeBlockerStore,
@@ -72,6 +74,8 @@ export type {
   TranslationMap,
   UseLanguageResult,
   UseReloadNoticeResult,
+  YouTubeEmbedProps,
+  YouTubeEmbedUrlOptions,
 } from "@cookieyes/svelte";
 export {
   Banner,
@@ -93,7 +97,9 @@ export {
   CY_STATE,
   GatedFrame,
   GatedScript,
+  GoogleMapsEmbed,
   getCookieYes,
+  googleMapsEmbedUrl,
   OptOut,
   OptOutBranding,
   OptOutButtons,
@@ -136,6 +142,8 @@ export {
   useRegulation,
   useReloadNotice,
   useTranslations,
+  YouTubeEmbed,
+  youTubeEmbedUrl,
 } from "@cookieyes/svelte";
 export { default as CookieYesRoot } from "./CookieYesRoot.svelte";
 export { type CookieYesSvelteKitConfig, cookieyesHandle } from "./handle.js";
