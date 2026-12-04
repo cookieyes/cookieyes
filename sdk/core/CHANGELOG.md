@@ -1,5 +1,35 @@
 # @cookieyes/core
 
+## 0.15.0
+
+### Minor Changes
+
+- 1941208: You can now build the address of a Google Maps Embed API map with one function, instead of writing it by hand.
+
+  **New: `googleMapsEmbedUrl()`.** Exported from `@cookieyes/core`. Give it the `mode` (`place`, `search`, `view`, `directions` or `streetview`), what Google requires for that mode (`q`, `center`, `origin` and `destination`, or `location` or `pano`), your API `key`, and optional map `params`, which are added to the address as given. It returns the address for an iframe's `src` or `data-cy-src`. A map copied from Google Maps with "Share, Embed a map" needs no key and no helper.
+
+  ```ts
+  googleMapsEmbedUrl({
+    mode: "place",
+    q: "Space Needle, Seattle",
+    key: "YOUR_KEY",
+  });
+  // "https://www.google.com/maps/embed/v1/place?key=YOUR_KEY&q=Space+Needle%2C+Seattle"
+  ```
+
+- ba0ecf5: You can now build the address of a YouTube embed with one function, instead of writing it by hand.
+
+  **New: `youTubeEmbedUrl()`.** Exported from `@cookieyes/core`. Give it a `videoId` (a video or a Short) or a `playlistId`, and optional player `params`, which are added to the address as given. It returns the address for an iframe's `src` or `data-cy-src`, on the privacy-enhanced `youtube-nocookie.com` unless you set `domain: "youtube.com"`.
+
+  ```ts
+  youTubeEmbedUrl({ videoId: "jNQXAC9IVRw", params: { start: 30 } });
+  // "https://www.youtube-nocookie.com/embed/jNQXAC9IVRw?start=30"
+  ```
+
+- 19dbc91: `blockIframes()` now recognises Google Maps from the address, the way it already recognises YouTube and Vimeo.
+
+  A marked iframe whose address is `google.com/maps/...`, a country domain such as `google.de/maps/...` or `google.co.uk/maps/...`, or `maps.google.com/...` gets a placeholder that names Google Maps and links Google's privacy policy, with no `data-cy-provider` or `data-cy-privacy-url` needed. Other Google addresses, such as reCAPTCHA, are not affected.
+
 ## 0.14.0
 
 ### Minor Changes
@@ -360,7 +390,7 @@
   ```ts
   const initialConsent = readServerConsent(
     request.headers.get("cookie") ?? "",
-    config
+    config,
   );
   ```
 
