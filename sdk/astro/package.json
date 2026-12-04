@@ -1,6 +1,6 @@
 {
   "name": "@cookieyes/astro",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Astro integration for the CookieYes consent SDK: the banner in the HTML, decided before first paint on static pages",
   "keywords": [
     "cookie consent",

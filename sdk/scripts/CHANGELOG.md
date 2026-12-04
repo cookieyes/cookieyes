@@ -1,5 +1,14 @@
 # @cookieyes/scripts
 
+## 0.5.1
+
+### Patch Changes
+
+- Updated dependencies [1941208]
+- Updated dependencies [ba0ecf5]
+- Updated dependencies [19dbc91]
+  - @cookieyes/core@0.15.0
+
 ## 0.5.0
 
 ### Minor Changes
