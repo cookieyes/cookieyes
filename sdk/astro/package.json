@@ -88,12 +88,12 @@
   },
   "devDependencies": {
     "@astrojs/node": "11.1.14",
-    "@types/node": "^26.1.1",
-    "@vitest/coverage-v8": "^4.1.10",
-    "astro": "7.4.12",
-    "jsdom": "^29.1.1",
-    "playwright": "^1.61.1",
-    "typescript": "^6.0.3",
-    "vitest": "^4.1.10"
+    "@types/node": "^26.6.11",
+    "@vitest/coverage-v8": "^5.1.2",
+    "astro": "7.4.13",
+    "jsdom": "^31.0.1",
+    "playwright": "^1.65.1",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
   }
 }
