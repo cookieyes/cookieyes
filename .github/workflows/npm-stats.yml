@@ -1,0 +1,60 @@
+name: npm download stats
+
+# npm only exposes per-version downloads for the last 7 days, so the weekly snapshot is the
+# only way to keep that split. Monday's run captures the Monday-to-Sunday week just ended.
+#
+# Snapshots live on the npm-stats-data branch, one commit a week. A pull request per week was
+# rejected: each run rebuilds its branch from main, so a week left unmerged would be lost.
+on:
+  schedule:
+    - cron: "0 12 * * 1"
+  workflow_dispatch:
+
+concurrency:
+  group: npm-stats
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  snapshot:
+    name: Snapshot npm downloads
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 20
+
+      - name: Check out the data branch, creating it on the first run
+        run: |
+          if git ls-remote --exit-code --heads origin npm-stats-data; then
+            git fetch --depth=1 origin npm-stats-data
+            git worktree add data FETCH_HEAD
+          else
+            git worktree add --detach data
+            git -C data checkout --orphan npm-stats-data
+            git -C data rm -rf --quiet .
+          fi
+          # Snapshots taken before the workflow existed are kept on main; copy any not yet stored.
+          mkdir -p data/snapshots
+          cp -n tools/npm-stats/snapshots/*.json data/snapshots/ 2>/dev/null || true
+
+      - name: Report and save this week's snapshot
+        run: node tools/npm-stats/downloads.mjs --snapshots data/snapshots
+
+      - name: Push the snapshot
+        working-directory: data
+        run: |
+          git add snapshots
+          if git diff --cached --quiet; then
+            echo "No new snapshot."
+            exit 0
+          fi
+          git -c user.name="github-actions[bot]" \
+            -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -m "chore: npm download snapshot $(date -u +%F)"
+          git push origin HEAD:npm-stats-data

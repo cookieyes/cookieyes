@@ -38,6 +38,7 @@
     "release": "turbo run build --filter='./sdk/*' && changeset publish",
     "changelog:dates": "node tools/changelog/collect-dates.mjs",
     "size": "node tools/size/measure.mjs",
+    "npm-stats": "node tools/npm-stats/downloads.mjs",
     "package-gate": "node tools/package-gate/check.mjs",
     "package-gate:install": "node tools/package-gate/install.mjs",
     "size:check": "node tools/size/measure.mjs --check",

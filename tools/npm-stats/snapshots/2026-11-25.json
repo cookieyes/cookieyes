@@ -1,0 +1,115 @@
+{
+  "window": {
+    "start": "2026-11-25",
+    "end": "2026-12-01"
+  },
+  "floor": 42,
+  "packages": {
+    "astro": {
+      "total": 0,
+      "burst": 0,
+      "placeholders": 0,
+      "pinned": [],
+      "deps": []
+    },
+    "cli": {
+      "total": 245,
+      "burst": 173,
+      "placeholders": 0,
+      "pinned": [],
+      "deps": []
+    },
+    "core": {
+      "total": 4942,
+      "burst": 0,
+      "placeholders": 0,
+      "pinned": [
+        {
+          "version": "0.4.0",
+          "downloads": 4504
+        }
+      ],
+      "deps": []
+    },
+    "nextjs": {
+      "total": 573,
+      "burst": 0,
+      "placeholders": 0,
+      "pinned": [],
+      "deps": ["core", "react", "scripts"]
+    },
+    "nuxt": {
+      "total": 44,
+      "burst": 0,
+      "placeholders": 22,
+      "pinned": [],
+      "deps": ["vue", "core", "scripts"]
+    },
+    "react": {
+      "total": 5028,
+      "burst": 0,
+      "placeholders": 0,
+      "pinned": [
+        {
+          "version": "0.5.0",
+          "downloads": 4508
+        }
+      ],
+      "deps": ["ui", "core"]
+    },
+    "scripts": {
+      "total": 4855,
+      "burst": 0,
+      "placeholders": 2,
+      "pinned": [
+        {
+          "version": "0.1.1",
+          "downloads": 4510
+        }
+      ],
+      "deps": ["core"]
+    },
+    "svelte": {
+      "total": 516,
+      "burst": 456,
+      "placeholders": 322,
+      "pinned": [],
+      "deps": ["ui", "core"]
+    },
+    "sveltekit": {
+      "total": 482,
+      "burst": 428,
+      "placeholders": 308,
+      "pinned": [],
+      "deps": ["svelte", "scripts"]
+    },
+    "translations": {
+      "total": 45,
+      "burst": 0,
+      "placeholders": 0,
+      "pinned": [],
+      "deps": []
+    },
+    "ui": {
+      "total": 255,
+      "burst": 0,
+      "placeholders": 8,
+      "pinned": [],
+      "deps": ["core"]
+    },
+    "vanilla": {
+      "total": 45,
+      "burst": 0,
+      "placeholders": 8,
+      "pinned": [],
+      "deps": ["ui", "core"]
+    },
+    "vue": {
+      "total": 43,
+      "burst": 0,
+      "placeholders": 22,
+      "pinned": [],
+      "deps": ["ui", "core"]
+    }
+  }
+}
