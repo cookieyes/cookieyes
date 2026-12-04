@@ -38,8 +38,8 @@ Requires Vue 3.5 or later.
      `pnpm generate:peer-matrix-readme` instead. -->
 | Vue | Verified | Build + typecheck | SSR (HTML + cookie value) | Behaviour (jsdom) |
 |---|---|---|---|---|
-| 3.5.0 (declared floor) | 2026-11-11 | pass | pass | pass |
-| 3.5.45 | 2026-11-11 | pass | pass | pass |
+| 3.5.0 (declared floor) | 2026-12-04 | pass | pass | pass |
+| 3.5.45 | 2026-12-04 | pass | pass | pass |
 
 Verified by installing the exact Vue versions above, building a real Vite app, rendering it on the server with `vue/server-renderer` and asserting the banner's HTML (and a returning visitor's cookie value) is correct, then running behaviour and hydration assertions in `jsdom`. Node 20, pnpm. See [rationale](https://github.com/cookieyes/cookieyes#compatibility) for why this stops short of a real browser.
 

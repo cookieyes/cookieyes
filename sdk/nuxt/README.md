@@ -38,8 +38,8 @@ Requires Nuxt 4.
      `pnpm generate:peer-matrix-readme` instead. -->
 | Nuxt | Vue | Verified | Build + typecheck | SSR (HTML + cookie value) | Behaviour (jsdom) |
 |---|---|---|---|---|---|
-| 4.0.0 (declared floor) | 3.5.45 | 2026-11-16 | pass | pass | pass |
-| 4.6.4 | 3.5.45 | 2026-11-16 | pass | pass | pass |
+| 4.0.0 (declared floor) | 3.5.47 | 2026-12-04 | pass | pass | pass |
+| 4.7.1 | 3.5.47 | 2026-12-04 | pass | pass | pass |
 
 Verified by installing the exact Nuxt versions above (Vue is the version Nuxt resolved), building a real Nuxt app with the module, starting its server and asserting over HTTP the banner's HTML for first-time, returning and California visitors (and the consent value the server read for the returning one), then running behaviour assertions in Nuxt's test environment in `jsdom`. Node 22, pnpm. See [rationale](https://github.com/cookieyes/cookieyes#compatibility) for why this stops short of a real browser.
 

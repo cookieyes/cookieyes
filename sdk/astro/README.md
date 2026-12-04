@@ -38,8 +38,8 @@ Requires Astro 6 or 7.
      `pnpm generate:peer-matrix-readme` instead. -->
 | Astro | Node adapter | Verified | Build + typecheck | SSR (HTTP + prerendered page) | Behaviour (jsdom) |
 |---|---|---|---|---|---|
-| 6.0.0 (declared floor) | 10.0.2 | 2026-11-26 | pass | pass | pass |
-| 7.4.13 | 11.1.14 | 2026-11-26 | pass | pass | pass |
+| 6.0.0 (declared floor) | 10.0.2 | 2026-12-04 | pass | pass | pass |
+| 7.4.13 | 11.1.14 | 2026-12-04 | pass | pass | pass |
 
 Verified by installing the exact Astro versions above, building a real Astro app with the integration and the Node adapter, starting its server and asserting over HTTP the banner's HTML for first-time, returning and California visitors (the consent value the server read for the returning one, the order of the head tags and the stylesheet route), checking the app's prerendered page on disk, and running behaviour assertions in `jsdom`. Node 22, pnpm. See [rationale](https://github.com/cookieyes/cookieyes#compatibility) for why this stops short of a real browser.
 

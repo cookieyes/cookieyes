@@ -170,8 +170,9 @@ export const combinations = [
   // one Nuxt resolves, recorded in the result's `resolved.vue`; derive-check.mjs therefore does
   // not ask a Nuxt leg to pin @cookieyes/nuxt's own `vue` floor. The floor's version string is
   // compared literally with `peerDependencies.nuxt` in sdk/nuxt/package.json, and the newest leg
-  // must stay the newest Nuxt 4.x that is at least 72 hours old. They run on Node 22: Nuxt 4.6
-  // declares `node: ^22.22.3 || ^24.15.0 || >=26.0.0` and its typecheck and build fail on Node 20.
+  // must stay the newest Nuxt 4.x that is at least 72 hours old. They run on Node 22: Nuxt 4.6 and
+  // later declare `node: ^22.22.3 || ^24.15.0 || >=26.0.0` and their typecheck and build fail on
+  // Node 20.
   {
     id: "nuxt-4.0.0",
     role: "floor",
@@ -185,12 +186,12 @@ export const combinations = [
     subsets: ["full"],
   },
   {
-    id: "nuxt-4.6.4",
+    id: "nuxt-4.7.1",
     role: "newest",
-    label: "Nuxt 4.6.4",
+    label: "Nuxt 4.7.1",
     app: "nuxt",
     packagesUnderTest: ["@cookieyes/nuxt"],
-    versions: { nuxt: "4.6.4" },
+    versions: { nuxt: "4.7.1" },
     node: "22",
     packageManager: "pnpm@10.22.0",
     moduleResolution: "bundler",

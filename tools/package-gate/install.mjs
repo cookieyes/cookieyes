@@ -64,9 +64,9 @@ const peers = {
   "react-dom": newest.versions.reactDom,
   // A literal because the compatibility matrix has no Vue combination yet; it follows the
   // `vue` devDependency of @cookieyes/vue until the matrix supplies it.
-  vue: "3.5.44",
+  vue: "3.5.46",
   // The same, for the `nuxt` devDependency of @cookieyes/nuxt.
-  nuxt: "4.6.4",
+  nuxt: "4.7.1",
   // The same, for the `svelte` devDependency of @cookieyes/svelte.
   svelte: "5.57.3",
   // The same, for the `@sveltejs/kit` devDependency of @cookieyes/sveltekit.

@@ -1,9 +1,9 @@
 {
   "$schema": "https://cookieyes.dev/schemas/peer-matrix-results.schema.json",
   "schemaVersion": 1,
-  "generatedAt": "2026-11-26T12:10:15.907Z",
-  "commit": "c545f4c35bf65bfc9c19e053d85d53c6aba1610c",
-  "matrixConfigHash": "sha256:7b152c4575c40ed880ebc8ebcb35642d14c0db9022679084d5a53fcae36dc206",
+  "generatedAt": "2026-12-04T13:27:17.216Z",
+  "commit": "ca14460de1de12a57764e41873cdc20aa32ee2b5",
+  "matrixConfigHash": "sha256:7a6a2bab455e216ff8d0b63258bfa9d1b0026279d3c6ce7cbb0deff29d0c970b",
   "subset": "full",
   "dimensions": {
     "varied": ["framework"],
@@ -30,16 +30,16 @@
         "next": "14.0.0",
         "react": "18.0.0",
         "reactDom": "18.0.0",
-        "typesReact": "18.3.31",
+        "typesReact": "18.3.32",
         "typesReactDom": "18.3.7"
       },
       "node": "20",
       "packageManager": "pnpm@10.22.0",
       "moduleResolution": "bundler",
       "outcome": "pass",
-      "startedAt": "2026-09-07T11:24:42.330Z",
-      "finishedAt": "2026-09-07T11:25:08.077Z",
-      "durationMs": 25747,
+      "startedAt": "2026-12-04T13:21:42.888Z",
+      "finishedAt": "2026-12-04T13:22:04.594Z",
+      "durationMs": 21704,
       "steps": {
         "install": {
           "outcome": "pass"
@@ -85,7 +85,7 @@
         }
       },
       "notes": null,
-      "logsArtifact": "run-34116359076/next-14.0.0-react-18.0.0.log"
+      "logsArtifact": "local/next-14.0.0-react-18.0.0.log"
     },
     {
       "id": "next-15.5.24-react-18.3.1",
@@ -103,16 +103,16 @@
         "next": "15.5.24",
         "react": "18.3.1",
         "reactDom": "18.3.1",
-        "typesReact": "18.3.31",
+        "typesReact": "18.3.32",
         "typesReactDom": "18.3.7"
       },
       "node": "20",
       "packageManager": "pnpm@10.22.0",
       "moduleResolution": "bundler",
       "outcome": "pass",
-      "startedAt": "2026-09-07T11:24:48.048Z",
-      "finishedAt": "2026-09-07T11:25:11.936Z",
-      "durationMs": 23889,
+      "startedAt": "2026-12-04T13:22:04.752Z",
+      "finishedAt": "2026-12-04T13:22:26.317Z",
+      "durationMs": 21565,
       "steps": {
         "install": {
           "outcome": "pass"
@@ -158,7 +158,7 @@
         }
       },
       "notes": null,
-      "logsArtifact": "run-34116359076/next-15.5.24-react-18.3.1.log"
+      "logsArtifact": "local/next-15.5.24-react-18.3.1.log"
     },
     {
       "id": "next-16.3.0-react-19.2.8",
@@ -176,16 +176,16 @@
         "next": "16.3.0",
         "react": "19.2.8",
         "reactDom": "19.2.8",
-        "typesReact": "19.2.18",
-        "typesReactDom": "19.2.7"
+        "typesReact": "19.3.3",
+        "typesReactDom": "19.3.0"
       },
       "node": "20",
       "packageManager": "pnpm@10.22.0",
       "moduleResolution": "bundler",
       "outcome": "pass",
-      "startedAt": "2026-09-07T11:24:48.615Z",
-      "finishedAt": "2026-09-07T11:25:05.065Z",
-      "durationMs": 16449,
+      "startedAt": "2026-12-04T13:22:26.481Z",
+      "finishedAt": "2026-12-04T13:22:43.271Z",
+      "durationMs": 16789,
       "steps": {
         "install": {
           "outcome": "pass"
@@ -231,7 +231,7 @@
         }
       },
       "notes": null,
-      "logsArtifact": "run-34116359076/next-16.3.0-react-19.2.8.log"
+      "logsArtifact": "local/next-16.3.0-react-19.2.8.log"
     },
     {
       "id": "vue-3.5.0",
@@ -249,9 +249,9 @@
       "packageManager": "pnpm@10.22.0",
       "moduleResolution": "bundler",
       "outcome": "pass",
-      "startedAt": "2026-11-11T08:21:14.290Z",
-      "finishedAt": "2026-11-11T08:21:22.441Z",
-      "durationMs": 8151,
+      "startedAt": "2026-12-04T13:22:43.429Z",
+      "finishedAt": "2026-12-04T13:22:54.728Z",
+      "durationMs": 11298,
       "steps": {
         "install": {
           "outcome": "pass"
@@ -327,9 +327,9 @@
       "packageManager": "pnpm@10.22.0",
       "moduleResolution": "bundler",
       "outcome": "pass",
-      "startedAt": "2026-11-11T08:21:27.587Z",
-      "finishedAt": "2026-11-11T08:21:36.567Z",
-      "durationMs": 8979,
+      "startedAt": "2026-12-04T13:22:54.880Z",
+      "finishedAt": "2026-12-04T13:23:03.709Z",
+      "durationMs": 8829,
       "steps": {
         "install": {
           "outcome": "pass"
@@ -400,15 +400,15 @@
       },
       "resolved": {
         "nuxt": "4.0.0",
-        "vue": "3.5.45"
+        "vue": "3.5.47"
       },
       "node": "22",
       "packageManager": "pnpm@10.22.0",
       "moduleResolution": "bundler",
       "outcome": "pass",
-      "startedAt": "2026-11-16T06:14:53.743Z",
-      "finishedAt": "2026-11-16T06:15:42.639Z",
-      "durationMs": 48895,
+      "startedAt": "2026-12-04T13:23:03.870Z",
+      "finishedAt": "2026-12-04T13:23:39.858Z",
+      "durationMs": 35987,
       "steps": {
         "install": {
           "outcome": "pass"
@@ -473,25 +473,25 @@
       "logsArtifact": "local/nuxt-4.0.0.log"
     },
     {
-      "id": "nuxt-4.6.4",
+      "id": "nuxt-4.7.1",
       "role": "newest",
-      "label": "Nuxt 4.6.4",
+      "label": "Nuxt 4.7.1",
       "app": "nuxt",
       "packagesUnderTest": ["@cookieyes/nuxt"],
       "requested": {
-        "nuxt": "4.6.4"
+        "nuxt": "4.7.1"
       },
       "resolved": {
-        "nuxt": "4.6.4",
-        "vue": "3.5.45"
+        "nuxt": "4.7.1",
+        "vue": "3.5.47"
       },
       "node": "22",
       "packageManager": "pnpm@10.22.0",
       "moduleResolution": "bundler",
       "outcome": "pass",
-      "startedAt": "2026-11-16T06:15:42.711Z",
-      "finishedAt": "2026-11-16T06:16:10.462Z",
-      "durationMs": 27751,
+      "startedAt": "2026-12-04T13:23:40.011Z",
+      "finishedAt": "2026-12-04T13:24:01.269Z",
+      "durationMs": 21257,
       "steps": {
         "install": {
           "outcome": "pass"
@@ -553,7 +553,7 @@
         }
       },
       "notes": null,
-      "logsArtifact": "local/nuxt-4.6.4.log"
+      "logsArtifact": "local/nuxt-4.7.1.log"
     },
     {
       "id": "svelte-5.20.0",
@@ -575,9 +575,9 @@
       "packageManager": "pnpm@10.22.0",
       "moduleResolution": "bundler",
       "outcome": "pass",
-      "startedAt": "2026-11-20T05:58:04.662Z",
-      "finishedAt": "2026-11-20T05:58:17.951Z",
-      "durationMs": 13287,
+      "startedAt": "2026-12-04T13:24:01.417Z",
+      "finishedAt": "2026-12-04T13:24:12.993Z",
+      "durationMs": 11575,
       "steps": {
         "install": {
           "outcome": "pass"
@@ -657,9 +657,9 @@
       "packageManager": "pnpm@10.22.0",
       "moduleResolution": "bundler",
       "outcome": "pass",
-      "startedAt": "2026-11-20T05:57:48.730Z",
-      "finishedAt": "2026-11-20T05:58:01.363Z",
-      "durationMs": 12632,
+      "startedAt": "2026-12-04T13:24:13.145Z",
+      "finishedAt": "2026-12-04T13:24:23.168Z",
+      "durationMs": 10023,
       "steps": {
         "install": {
           "outcome": "pass"
@@ -745,9 +745,9 @@
       "packageManager": "pnpm@10.22.0",
       "moduleResolution": "bundler",
       "outcome": "pass",
-      "startedAt": "2026-11-20T10:52:36.438Z",
-      "finishedAt": "2026-11-20T10:52:56.598Z",
-      "durationMs": 20160,
+      "startedAt": "2026-12-04T13:24:23.319Z",
+      "finishedAt": "2026-12-04T13:24:42.398Z",
+      "durationMs": 19079,
       "steps": {
         "install": {
           "outcome": "pass"
@@ -857,9 +857,9 @@
       "packageManager": "pnpm@10.22.0",
       "moduleResolution": "bundler",
       "outcome": "pass",
-      "startedAt": "2026-11-20T10:52:57.516Z",
-      "finishedAt": "2026-11-20T10:53:16.421Z",
-      "durationMs": 18904,
+      "startedAt": "2026-12-04T13:24:42.562Z",
+      "finishedAt": "2026-12-04T13:25:26.323Z",
+      "durationMs": 43762,
       "steps": {
         "install": {
           "outcome": "pass"
@@ -969,9 +969,9 @@
       "packageManager": "pnpm@10.22.0",
       "moduleResolution": "bundler",
       "outcome": "pass",
-      "startedAt": "2026-11-20T10:53:17.463Z",
-      "finishedAt": "2026-11-20T10:53:33.725Z",
-      "durationMs": 16262,
+      "startedAt": "2026-12-04T13:25:26.554Z",
+      "finishedAt": "2026-12-04T13:25:43.040Z",
+      "durationMs": 16485,
       "steps": {
         "install": {
           "outcome": "pass"
@@ -1073,9 +1073,9 @@
       "packageManager": "pnpm@10.22.0",
       "moduleResolution": "bundler",
       "outcome": "pass",
-      "startedAt": "2026-11-26T12:09:47.994Z",
-      "finishedAt": "2026-11-26T12:09:58.981Z",
-      "durationMs": 10987,
+      "startedAt": "2026-12-04T13:25:43.211Z",
+      "finishedAt": "2026-12-04T13:26:01.156Z",
+      "durationMs": 17944,
       "steps": {
         "install": {
           "outcome": "pass"
@@ -1173,9 +1173,9 @@
       "packageManager": "pnpm@10.22.0",
       "moduleResolution": "bundler",
       "outcome": "pass",
-      "startedAt": "2026-11-26T12:09:59.020Z",
-      "finishedAt": "2026-11-26T12:10:08.298Z",
-      "durationMs": 9278,
+      "startedAt": "2026-12-04T13:26:01.311Z",
+      "finishedAt": "2026-12-04T13:26:16.757Z",
+      "durationMs": 15445,
       "steps": {
         "install": {
           "outcome": "pass"
@@ -1263,7 +1263,7 @@
     "outcome": "pass"
   },
   "coverageLimits": [
-    "No real browser paint or hydration \u2014 SSR is asserted via server-rendered HTML/fetch only; client behaviour is asserted in jsdom, not a browser DOM (no Playwright).",
+    "No real browser paint or hydration — SSR is asserted via server-rendered HTML/fetch only; client behaviour is asserted in jsdom, not a browser DOM (no Playwright).",
     "Node, package-manager and module-resolution dimensions are not yet varied within a framework: Next.js on Node 20, Vue on Node 20, Nuxt on Node 22, Svelte on Node 20, SvelteKit on Node 20 and 22, Astro on Node 22, all with pnpm and moduleResolution=bundler."
   ]
 }

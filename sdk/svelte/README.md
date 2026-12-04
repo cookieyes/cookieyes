@@ -39,8 +39,8 @@ so your Svelte toolchain (`@sveltejs/vite-plugin-svelte` or SvelteKit) compiles 
      `pnpm generate:peer-matrix-readme` instead. -->
 | Svelte | Vite | Vite plugin | Verified | Build + typecheck | SSR (HTML + cookie value) | Behaviour (jsdom) |
 |---|---|---|---|---|---|---|
-| 5.20.0 (declared floor) | 7.3.8 | 6.2.4 | 2026-11-20 | pass | pass | pass |
-| 5.57.3 | 8.3.7 | 7.3.1 | 2026-11-20 | pass | pass | pass |
+| 5.20.0 (declared floor) | 7.3.8 | 6.2.4 | 2026-12-04 | pass | pass | pass |
+| 5.57.3 | 8.3.7 | 7.3.1 | 2026-12-04 | pass | pass | pass |
 
 Verified by installing the exact Svelte versions above, building a real Vite app, rendering it on the server with `svelte/server` and asserting the banner's HTML (and a returning visitor's cookie value) is correct, then running behaviour and hydration assertions in `jsdom`. Node 20, pnpm. See [rationale](https://github.com/cookieyes/cookieyes#compatibility) for why this stops short of a real browser.
 
