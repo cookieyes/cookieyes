@@ -17,14 +17,14 @@
     "sveltekit": "2.70.4",
     "astro": "7.4.13"
   },
-  "measuredAt": "2026-12-02T05:40:48.160Z",
+  "measuredAt": "2026-12-07T10:36:45.291Z",
   "node": "v24.14.1",
   "versions": {
-    "@cookieyes/core": "0.14.0",
-    "@cookieyes/react": "0.15.0",
-    "@cookieyes/nextjs": "0.9.0"
+    "@cookieyes/core": "0.15.0",
+    "@cookieyes/react": "0.16.0",
+    "@cookieyes/nextjs": "0.10.0"
   },
-  "sdkFingerprint": "dff9f7e268801b52",
+  "sdkFingerprint": "e01f5dac3ac03a18",
   "apps": {
     "baseline": {
       "label": "empty Next.js app (control)",
@@ -121,7 +121,7 @@
       "fixture": "tools/size/fixtures/with-core",
       "initial": {
         "raw": 585537,
-        "gzip": 179927,
+        "gzip": 179926,
         "brotli": 155351,
         "files": [
           {
@@ -149,9 +149,9 @@
             "brotli": 61178
           },
           {
-            "file": "with-core/.next/static/chunks/30bag18ywg8r3.js",
+            "file": "with-core/.next/static/chunks/35ookljkwma81.js",
             "raw": 35639,
-            "gzip": 11435,
+            "gzip": 11434,
             "brotli": 10046
           },
           {
@@ -164,8 +164,8 @@
       },
       "total": {
         "raw": 589371,
-        "gzip": 181597,
-        "brotli": 156782,
+        "gzip": 181596,
+        "brotli": 156781,
         "files": [
           {
             "file": "with-core/.next/static/chunks/0584s9lrhoq8m.js",
@@ -180,16 +180,16 @@
             "brotli": 35158
           },
           {
-            "file": "with-core/.next/static/chunks/14f6qv6spxgst.js",
-            "raw": 3834,
-            "gzip": 1670,
-            "brotli": 1431
-          },
-          {
             "file": "with-core/.next/static/chunks/1icfusyw3pkwq.js",
             "raw": 16921,
             "gzip": 5930,
             "brotli": 5229
+          },
+          {
+            "file": "with-core/.next/static/chunks/1ztw6acmp1vf1.js",
+            "raw": 3834,
+            "gzip": 1670,
+            "brotli": 1430
           },
           {
             "file": "with-core/.next/static/chunks/20b611k15jccv.js",
@@ -198,9 +198,9 @@
             "brotli": 61178
           },
           {
-            "file": "with-core/.next/static/chunks/30bag18ywg8r3.js",
+            "file": "with-core/.next/static/chunks/35ookljkwma81.js",
             "raw": 35639,
-            "gzip": 11435,
+            "gzip": 11434,
             "brotli": 10046
           },
           {
@@ -218,13 +218,19 @@
       "initial": {
         "raw": 596919,
         "gzip": 184021,
-        "brotli": 158885,
+        "brotli": 158941,
         "files": [
           {
             "file": "with-react-banner/.next/static/chunks/0cz1d0mv5g_q7.js",
             "raw": 112594,
             "gzip": 39520,
             "brotli": 35158
+          },
+          {
+            "file": "with-react-banner/.next/static/chunks/12ir6ih8s-7ta.js",
+            "raw": 47087,
+            "gzip": 15458,
+            "brotli": 13513
           },
           {
             "file": "with-react-banner/.next/static/chunks/1pn4u70op4pus.js",
@@ -243,12 +249,6 @@
             "raw": 229047,
             "gzip": 71440,
             "brotli": 61252
-          },
-          {
-            "file": "with-react-banner/.next/static/chunks/3k4lmlwdu8-av.js",
-            "raw": 47087,
-            "gzip": 15458,
-            "brotli": 13457
           },
           {
             "file": "with-react-banner/.next/static/chunks/turbopack-2ub2uepjaz-bc.js",
@@ -261,13 +261,19 @@
       "total": {
         "raw": 602903,
         "gzip": 186720,
-        "brotli": 161231,
+        "brotli": 161284,
         "files": [
           {
             "file": "with-react-banner/.next/static/chunks/0cz1d0mv5g_q7.js",
             "raw": 112594,
             "gzip": 39520,
             "brotli": 35158
+          },
+          {
+            "file": "with-react-banner/.next/static/chunks/12ir6ih8s-7ta.js",
+            "raw": 47087,
+            "gzip": 15458,
+            "brotli": 13513
           },
           {
             "file": "with-react-banner/.next/static/chunks/1pn4u70op4pus.js",
@@ -282,16 +288,10 @@
             "brotli": 39471
           },
           {
-            "file": "with-react-banner/.next/static/chunks/2r0f6j5vmk_5h.js",
-            "raw": 3834,
-            "gzip": 1669,
-            "brotli": 1432
-          },
-          {
-            "file": "with-react-banner/.next/static/chunks/32yinx1a0mamh.js",
+            "file": "with-react-banner/.next/static/chunks/2wzphu6mh6buh.js",
             "raw": 2150,
-            "gzip": 1030,
-            "brotli": 914
+            "gzip": 1029,
+            "brotli": 913
           },
           {
             "file": "with-react-banner/.next/static/chunks/3iulc2mq7tjbd.js",
@@ -300,10 +300,10 @@
             "brotli": 61252
           },
           {
-            "file": "with-react-banner/.next/static/chunks/3k4lmlwdu8-av.js",
-            "raw": 47087,
-            "gzip": 15458,
-            "brotli": 13457
+            "file": "with-react-banner/.next/static/chunks/458jpyowvl-ci.js",
+            "raw": 3834,
+            "gzip": 1670,
+            "brotli": 1430
           },
           {
             "file": "with-react-banner/.next/static/chunks/turbopack-2ub2uepjaz-bc.js",
@@ -318,15 +318,27 @@
       "label": "@cookieyes/react — banner + preferences + recall",
       "fixture": "tools/size/fixtures/with-react",
       "initial": {
-        "raw": 605630,
-        "gzip": 186648,
-        "brotli": 161067,
+        "raw": 605631,
+        "gzip": 186650,
+        "brotli": 161059,
         "files": [
+          {
+            "file": "with-react/.next/static/chunks/049umdgayoic0.js",
+            "raw": 41150,
+            "gzip": 14322,
+            "brotli": 12317
+          },
           {
             "file": "with-react/.next/static/chunks/0cz1d0mv5g_q7.js",
             "raw": 112594,
             "gzip": 39520,
             "brotli": 35158
+          },
+          {
+            "file": "with-react/.next/static/chunks/0kmle0clw60op.js",
+            "raw": 14587,
+            "gzip": 3752,
+            "brotli": 3357
           },
           {
             "file": "with-react/.next/static/chunks/1gf4hgw4jz7vb.js",
@@ -335,22 +347,10 @@
             "brotli": 6152
           },
           {
-            "file": "with-react/.next/static/chunks/1o_6_0qibhg9c.js",
-            "raw": 14586,
-            "gzip": 3750,
-            "brotli": 3357
-          },
-          {
             "file": "with-react/.next/static/chunks/1xl_730n4h9yq.js",
             "raw": 177759,
             "gzip": 46800,
             "brotli": 39531
-          },
-          {
-            "file": "with-react/.next/static/chunks/2_pbtoqxn8zpc.js",
-            "raw": 41150,
-            "gzip": 14322,
-            "brotli": 12325
           },
           {
             "file": "with-react/.next/static/chunks/2m84qow7s6r0m.js",
@@ -367,15 +367,27 @@
         ]
       },
       "total": {
-        "raw": 611612,
-        "gzip": 189345,
-        "brotli": 163414,
+        "raw": 611615,
+        "gzip": 189347,
+        "brotli": 163403,
         "files": [
+          {
+            "file": "with-react/.next/static/chunks/049umdgayoic0.js",
+            "raw": 41150,
+            "gzip": 14322,
+            "brotli": 12317
+          },
           {
             "file": "with-react/.next/static/chunks/0cz1d0mv5g_q7.js",
             "raw": 112594,
             "gzip": 39520,
             "brotli": 35158
+          },
+          {
+            "file": "with-react/.next/static/chunks/0kmle0clw60op.js",
+            "raw": 14587,
+            "gzip": 3752,
+            "brotli": 3357
           },
           {
             "file": "with-react/.next/static/chunks/1gf4hgw4jz7vb.js",
@@ -384,28 +396,10 @@
             "brotli": 6152
           },
           {
-            "file": "with-react/.next/static/chunks/1o_6_0qibhg9c.js",
-            "raw": 14586,
-            "gzip": 3750,
-            "brotli": 3357
-          },
-          {
             "file": "with-react/.next/static/chunks/1xl_730n4h9yq.js",
             "raw": 177759,
             "gzip": 46800,
             "brotli": 39531
-          },
-          {
-            "file": "with-react/.next/static/chunks/2_pbtoqxn8zpc.js",
-            "raw": 41150,
-            "gzip": 14322,
-            "brotli": 12325
-          },
-          {
-            "file": "with-react/.next/static/chunks/2khr-71df3u09.js",
-            "raw": 2148,
-            "gzip": 1029,
-            "brotli": 914
           },
           {
             "file": "with-react/.next/static/chunks/2m84qow7s6r0m.js",
@@ -414,10 +408,16 @@
             "brotli": 61136
           },
           {
-            "file": "with-react/.next/static/chunks/2sfflci3s5amh.js",
+            "file": "with-react/.next/static/chunks/3lr8uljqsx010.js",
             "raw": 3834,
             "gzip": 1668,
-            "brotli": 1433
+            "brotli": 1431
+          },
+          {
+            "file": "with-react/.next/static/chunks/3w0v552bn8fh2.js",
+            "raw": 2150,
+            "gzip": 1029,
+            "brotli": 913
           },
           {
             "file": "with-react/.next/static/chunks/turbopack-3dkadr7194k8_.js",
@@ -432,9 +432,9 @@
       "label": "@cookieyes/nextjs — banner + preferences (mirrors fair-cookieyes)",
       "fixture": "tools/size/fixtures/with-nextjs",
       "initial": {
-        "raw": 603130,
-        "gzip": 185713,
-        "brotli": 160314,
+        "raw": 603133,
+        "gzip": 185718,
+        "brotli": 160330,
         "files": [
           {
             "file": "with-nextjs/.next/static/chunks/0cz1d0mv5g_q7.js",
@@ -449,16 +449,10 @@
             "brotli": 6146
           },
           {
-            "file": "with-nextjs/.next/static/chunks/1xva3jerbno51.js",
-            "raw": 14568,
-            "gzip": 3741,
-            "brotli": 3346
-          },
-          {
-            "file": "with-nextjs/.next/static/chunks/230paej-tta06.js",
-            "raw": 38667,
+            "file": "with-nextjs/.next/static/chunks/2ds3x_1whmcva.js",
+            "raw": 38668,
             "gzip": 13377,
-            "brotli": 11594
+            "brotli": 11601
           },
           {
             "file": "with-nextjs/.next/static/chunks/3e5z5u5vi-t_h.js",
@@ -471,6 +465,12 @@
             "raw": 177761,
             "gzip": 46828,
             "brotli": 39456
+          },
+          {
+            "file": "with-nextjs/.next/static/chunks/436ffv-n-fs1c.js",
+            "raw": 14570,
+            "gzip": 3746,
+            "brotli": 3355
           },
           {
             "file": "with-nextjs/.next/static/chunks/turbopack-0qxgz1-pb2ubf.js",
@@ -481,9 +481,9 @@
         ]
       },
       "total": {
-        "raw": 609112,
-        "gzip": 188411,
-        "brotli": 162653,
+        "raw": 609117,
+        "gzip": 188417,
+        "brotli": 162675,
         "files": [
           {
             "file": "with-nextjs/.next/static/chunks/0cz1d0mv5g_q7.js",
@@ -498,16 +498,22 @@
             "brotli": 6146
           },
           {
-            "file": "with-nextjs/.next/static/chunks/1xva3jerbno51.js",
-            "raw": 14568,
-            "gzip": 3741,
-            "brotli": 3346
+            "file": "with-nextjs/.next/static/chunks/238tvzcb5ch95.js",
+            "raw": 2150,
+            "gzip": 1030,
+            "brotli": 913
           },
           {
-            "file": "with-nextjs/.next/static/chunks/230paej-tta06.js",
-            "raw": 38667,
+            "file": "with-nextjs/.next/static/chunks/2ds3x_1whmcva.js",
+            "raw": 38668,
             "gzip": 13377,
-            "brotli": 11594
+            "brotli": 11601
+          },
+          {
+            "file": "with-nextjs/.next/static/chunks/2g00mab-v086g.js",
+            "raw": 3834,
+            "gzip": 1669,
+            "brotli": 1432
           },
           {
             "file": "with-nextjs/.next/static/chunks/3e5z5u5vi-t_h.js",
@@ -522,16 +528,10 @@
             "brotli": 39456
           },
           {
-            "file": "with-nextjs/.next/static/chunks/3h62_uv94eeoe.js",
-            "raw": 2148,
-            "gzip": 1029,
-            "brotli": 913
-          },
-          {
-            "file": "with-nextjs/.next/static/chunks/3sl_uhi8p66t7.js",
-            "raw": 3834,
-            "gzip": 1669,
-            "brotli": 1426
+            "file": "with-nextjs/.next/static/chunks/436ffv-n-fs1c.js",
+            "raw": 14570,
+            "gzip": 3746,
+            "brotli": 3355
           },
           {
             "file": "with-nextjs/.next/static/chunks/turbopack-0qxgz1-pb2ubf.js",
@@ -546,15 +546,15 @@
       "label": "@cookieyes/vanilla: banner + recall, dialogs on demand, no framework of its own",
       "fixture": "tools/size/fixtures/with-vanilla",
       "initial": {
-        "raw": 601205,
-        "gzip": 185773,
-        "brotli": 160375,
+        "raw": 601190,
+        "gzip": 185764,
+        "brotli": 160298,
         "files": [
           {
-            "file": "with-vanilla/.next/static/chunks/0c8s_6afpp4x4.js",
-            "raw": 181690,
-            "gzip": 47799,
-            "brotli": 40330
+            "file": "with-vanilla/.next/static/chunks/0awetp0sso-5w.js",
+            "raw": 51307,
+            "gzip": 17253,
+            "brotli": 15049
           },
           {
             "file": "with-vanilla/.next/static/chunks/0cz1d0mv5g_q7.js",
@@ -563,16 +563,16 @@
             "brotli": 35158
           },
           {
-            "file": "with-vanilla/.next/static/chunks/0uxftcggo5du_.js",
-            "raw": 51312,
-            "gzip": 17255,
-            "brotli": 15036
+            "file": "with-vanilla/.next/static/chunks/1-1w-o2d4srhr.js",
+            "raw": 181682,
+            "gzip": 47797,
+            "brotli": 40321
           },
           {
-            "file": "with-vanilla/.next/static/chunks/3j27e46cxs180.js",
-            "raw": 229069,
-            "gzip": 71451,
-            "brotli": 61234
+            "file": "with-vanilla/.next/static/chunks/32wgcbsnzt8ky.js",
+            "raw": 229067,
+            "gzip": 71448,
+            "brotli": 61156
           },
           {
             "file": "with-vanilla/.next/static/chunks/3xa01crk1hrnu.js",
@@ -581,23 +581,29 @@
             "brotli": 5212
           },
           {
-            "file": "with-vanilla/.next/static/chunks/turbopack-2x5ndq8j4510x.js",
+            "file": "with-vanilla/.next/static/chunks/turbopack-27785xd9n79sg.js",
             "raw": 9619,
-            "gzip": 3817,
-            "brotli": 3405
+            "gzip": 3815,
+            "brotli": 3402
           }
         ]
       },
       "total": {
-        "raw": 615473,
-        "gzip": 191279,
-        "brotli": 165205,
+        "raw": 615456,
+        "gzip": 191269,
+        "brotli": 165122,
         "files": [
           {
-            "file": "with-vanilla/.next/static/chunks/0c8s_6afpp4x4.js",
-            "raw": 181690,
-            "gzip": 47799,
-            "brotli": 40330
+            "file": "with-vanilla/.next/static/chunks/03pibq0h5493i.js",
+            "raw": 8282,
+            "gzip": 2805,
+            "brotli": 2481
+          },
+          {
+            "file": "with-vanilla/.next/static/chunks/0awetp0sso-5w.js",
+            "raw": 51307,
+            "gzip": 17253,
+            "brotli": 15049
           },
           {
             "file": "with-vanilla/.next/static/chunks/0cz1d0mv5g_q7.js",
@@ -606,28 +612,28 @@
             "brotli": 35158
           },
           {
-            "file": "with-vanilla/.next/static/chunks/0uxftcggo5du_.js",
-            "raw": 51312,
-            "gzip": 17255,
-            "brotli": 15036
+            "file": "with-vanilla/.next/static/chunks/0tlis6ege0_0t.js",
+            "raw": 3834,
+            "gzip": 1670,
+            "brotli": 1430
           },
           {
-            "file": "with-vanilla/.next/static/chunks/13dsu8jmcsiq_.js",
-            "raw": 8284,
-            "gzip": 2806,
-            "brotli": 2485
+            "file": "with-vanilla/.next/static/chunks/1-1w-o2d4srhr.js",
+            "raw": 181682,
+            "gzip": 47797,
+            "brotli": 40321
           },
           {
-            "file": "with-vanilla/.next/static/chunks/35s3m6ooy2p5l.js",
+            "file": "with-vanilla/.next/static/chunks/181ms07e-i8ak.js",
             "raw": 2150,
             "gzip": 1030,
             "brotli": 913
           },
           {
-            "file": "with-vanilla/.next/static/chunks/3j27e46cxs180.js",
-            "raw": 229069,
-            "gzip": 71451,
-            "brotli": 61234
+            "file": "with-vanilla/.next/static/chunks/32wgcbsnzt8ky.js",
+            "raw": 229067,
+            "gzip": 71448,
+            "brotli": 61156
           },
           {
             "file": "with-vanilla/.next/static/chunks/3xa01crk1hrnu.js",
@@ -636,16 +642,10 @@
             "brotli": 5212
           },
           {
-            "file": "with-vanilla/.next/static/chunks/40_oeochumg9d.js",
-            "raw": 3834,
-            "gzip": 1670,
-            "brotli": 1432
-          },
-          {
-            "file": "with-vanilla/.next/static/chunks/turbopack-2x5ndq8j4510x.js",
+            "file": "with-vanilla/.next/static/chunks/turbopack-27785xd9n79sg.js",
             "raw": 9619,
-            "gzip": 3817,
-            "brotli": 3405
+            "gzip": 3815,
+            "brotli": 3402
           }
         ]
       }
@@ -685,27 +685,27 @@
       "fixture": "tools/size/fixtures/with-vue",
       "initial": {
         "raw": 117074,
-        "gzip": 42927,
-        "brotli": 38406,
+        "gzip": 42926,
+        "brotli": 38389,
         "files": [
           {
-            "file": "with-vue/dist/assets/index-xL5XeWU0.js",
+            "file": "with-vue/dist/assets/index-BjJhBiMh.js",
             "raw": 117074,
-            "gzip": 42927,
-            "brotli": 38406
+            "gzip": 42926,
+            "brotli": 38389
           }
         ]
       },
       "total": {
         "raw": 119110,
-        "gzip": 43877,
-        "brotli": 39260,
+        "gzip": 43876,
+        "brotli": 39243,
         "files": [
           {
-            "file": "with-vue/dist/assets/index-xL5XeWU0.js",
+            "file": "with-vue/dist/assets/index-BjJhBiMh.js",
             "raw": 117074,
-            "gzip": 42927,
-            "brotli": 38406
+            "gzip": 42926,
+            "brotli": 38389
           },
           {
             "file": "with-vue/dist/assets/theme-runtime-C5TirWY-.js",
@@ -752,26 +752,26 @@
       "initial": {
         "raw": 104301,
         "gzip": 36637,
-        "brotli": 32591,
+        "brotli": 32595,
         "files": [
           {
-            "file": "with-svelte/dist/assets/index-pvy8UM-F.js",
+            "file": "with-svelte/dist/assets/index-CkGJPIS3.js",
             "raw": 104301,
             "gzip": 36637,
-            "brotli": 32591
+            "brotli": 32595
           }
         ]
       },
       "total": {
         "raw": 106337,
         "gzip": 37587,
-        "brotli": 33445,
+        "brotli": 33449,
         "files": [
           {
-            "file": "with-svelte/dist/assets/index-pvy8UM-F.js",
+            "file": "with-svelte/dist/assets/index-CkGJPIS3.js",
             "raw": 104301,
             "gzip": 36637,
-            "brotli": 32591
+            "brotli": 32595
           },
           {
             "file": "with-svelte/dist/assets/theme-runtime-C5TirWY-.js",
@@ -829,28 +829,22 @@
       "fixture": "tools/size/fixtures/with-nuxt",
       "initial": {
         "raw": 201964,
-        "gzip": 72438,
-        "brotli": 64156,
+        "gzip": 72436,
+        "brotli": 64171,
         "files": [
           {
-            "file": "with-nuxt/.output/public/_nuxt/BUe3rRZF.js",
+            "file": "with-nuxt/.output/public/_nuxt/Duz0AyyK.js",
             "raw": 201964,
-            "gzip": 72438,
-            "brotli": 64156
+            "gzip": 72436,
+            "brotli": 64171
           }
         ]
       },
       "total": {
         "raw": 210656,
-        "gzip": 76245,
-        "brotli": 67413,
+        "gzip": 76243,
+        "brotli": 67428,
         "files": [
-          {
-            "file": "with-nuxt/.output/public/_nuxt/BUe3rRZF.js",
-            "raw": 201964,
-            "gzip": 72438,
-            "brotli": 64156
-          },
           {
             "file": "with-nuxt/.output/public/_nuxt/BhEQFBmk.js",
             "raw": 4002,
@@ -868,6 +862,12 @@
             "raw": 2036,
             "gzip": 950,
             "brotli": 854
+          },
+          {
+            "file": "with-nuxt/.output/public/_nuxt/Duz0AyyK.js",
+            "raw": 201964,
+            "gzip": 72436,
+            "brotli": 64171
           }
         ]
       }
@@ -876,15 +876,15 @@
       "label": "empty SvelteKit app (control for the SvelteKit integration)",
       "fixture": "tools/size/fixtures/baseline-sveltekit",
       "initial": {
-        "raw": 68218,
-        "gzip": 26600,
-        "brotli": 24071,
+        "raw": 68222,
+        "gzip": 26602,
+        "brotli": 24059,
         "files": [
           {
-            "file": "baseline-sveltekit/.output/client/_app/immutable/chunks/40xjpDyZ.js",
-            "raw": 26632,
-            "gzip": 10198,
-            "brotli": 9264
+            "file": "baseline-sveltekit/.output/client/_app/immutable/chunks/15jauh2C.js",
+            "raw": 26636,
+            "gzip": 10201,
+            "brotli": 9259
           },
           {
             "file": "baseline-sveltekit/.output/client/_app/immutable/chunks/D7BQK4sP.js",
@@ -899,13 +899,13 @@
             "brotli": 69
           },
           {
-            "file": "baseline-sveltekit/.output/client/_app/immutable/entry/app.ikt4HivT.js",
+            "file": "baseline-sveltekit/.output/client/_app/immutable/entry/app.iGIOZlQn.js",
             "raw": 4362,
-            "gzip": 1987,
-            "brotli": 1748
+            "gzip": 1986,
+            "brotli": 1741
           },
           {
-            "file": "baseline-sveltekit/.output/client/_app/immutable/entry/start.BJS8i5GR.js",
+            "file": "baseline-sveltekit/.output/client/_app/immutable/entry/start.DlLk9igu.js",
             "raw": 60,
             "gzip": 77,
             "brotli": 64
@@ -925,15 +925,15 @@
         ]
       },
       "total": {
-        "raw": 70159,
+        "raw": 70163,
         "gzip": 27580,
-        "brotli": 24860,
+        "brotli": 24853,
         "files": [
           {
-            "file": "baseline-sveltekit/.output/client/_app/immutable/chunks/40xjpDyZ.js",
-            "raw": 26632,
-            "gzip": 10198,
-            "brotli": 9264
+            "file": "baseline-sveltekit/.output/client/_app/immutable/chunks/15jauh2C.js",
+            "raw": 26636,
+            "gzip": 10201,
+            "brotli": 9259
           },
           {
             "file": "baseline-sveltekit/.output/client/_app/immutable/chunks/Bjy-W4x2.js",
@@ -954,13 +954,13 @@
             "brotli": 69
           },
           {
-            "file": "baseline-sveltekit/.output/client/_app/immutable/entry/app.ikt4HivT.js",
+            "file": "baseline-sveltekit/.output/client/_app/immutable/entry/app.iGIOZlQn.js",
             "raw": 4362,
-            "gzip": 1987,
-            "brotli": 1748
+            "gzip": 1986,
+            "brotli": 1741
           },
           {
-            "file": "baseline-sveltekit/.output/client/_app/immutable/entry/start.BJS8i5GR.js",
+            "file": "baseline-sveltekit/.output/client/_app/immutable/entry/start.DlLk9igu.js",
             "raw": 60,
             "gzip": 77,
             "brotli": 64
@@ -972,10 +972,10 @@
             "brotli": 125
           },
           {
-            "file": "baseline-sveltekit/.output/client/_app/immutable/nodes/1.CbtgPB0G.js",
+            "file": "baseline-sveltekit/.output/client/_app/immutable/nodes/1.DgehMcVH.js",
             "raw": 576,
-            "gzip": 326,
-            "brotli": 290
+            "gzip": 324,
+            "brotli": 295
           },
           {
             "file": "baseline-sveltekit/.output/client/_app/immutable/nodes/2.CA-9G45_.js",
@@ -990,9 +990,9 @@
       "label": "@cookieyes/sveltekit: handle, load, <CookieYesRoot /> and the styles route",
       "fixture": "tools/size/fixtures/with-sveltekit",
       "initial": {
-        "raw": 154831,
-        "gzip": 55860,
-        "brotli": 49625,
+        "raw": 154827,
+        "gzip": 55861,
+        "brotli": 49616,
         "files": [
           {
             "file": "with-sveltekit/.output/client/_app/immutable/chunks/6CcryzBy.js",
@@ -1001,22 +1001,16 @@
             "brotli": 42
           },
           {
-            "file": "with-sveltekit/.output/client/_app/immutable/chunks/B1rxxqIX.js",
-            "raw": 33301,
-            "gzip": 12424,
-            "brotli": 11293
-          },
-          {
-            "file": "with-sveltekit/.output/client/_app/immutable/chunks/BYY-qCuK.js",
-            "raw": 64018,
-            "gzip": 21051,
-            "brotli": 18107
-          },
-          {
             "file": "with-sveltekit/.output/client/_app/immutable/chunks/BsJK726S.js",
             "raw": 52611,
             "gzip": 19795,
             "brotli": 17999
+          },
+          {
+            "file": "with-sveltekit/.output/client/_app/immutable/chunks/CPBS3uum.js",
+            "raw": 64018,
+            "gzip": 21051,
+            "brotli": 18109
           },
           {
             "file": "with-sveltekit/.output/client/_app/immutable/chunks/DclECHGd.js",
@@ -1025,28 +1019,34 @@
             "brotli": 714
           },
           {
+            "file": "with-sveltekit/.output/client/_app/immutable/chunks/nvnkJM6r.js",
+            "raw": 33297,
+            "gzip": 12425,
+            "brotli": 11284
+          },
+          {
             "file": "with-sveltekit/.output/client/_app/immutable/chunks/xihTtKlq.js",
             "raw": 65,
             "gzip": 80,
             "brotli": 69
           },
           {
-            "file": "with-sveltekit/.output/client/_app/immutable/entry/app.Mvkf80FH.js",
+            "file": "with-sveltekit/.output/client/_app/immutable/entry/app.Cm9lujrM.js",
             "raw": 2870,
             "gzip": 1320,
-            "brotli": 1153
+            "brotli": 1152
           },
           {
-            "file": "with-sveltekit/.output/client/_app/immutable/entry/start.BmqvdB6b.js",
+            "file": "with-sveltekit/.output/client/_app/immutable/entry/start.CUsq4Wqs.js",
             "raw": 60,
             "gzip": 77,
             "brotli": 64
           },
           {
-            "file": "with-sveltekit/.output/client/_app/immutable/nodes/0.C2j_O0-I.js",
+            "file": "with-sveltekit/.output/client/_app/immutable/nodes/0.D3xjxCqw.js",
             "raw": 50,
             "gzip": 70,
-            "brotli": 54
+            "brotli": 53
           },
           {
             "file": "with-sveltekit/.output/client/_app/immutable/nodes/2.BeUfrsjv.js",
@@ -1057,33 +1057,15 @@
         ]
       },
       "total": {
-        "raw": 158943,
+        "raw": 158939,
         "gzip": 57930,
-        "brotli": 51360,
+        "brotli": 51385,
         "files": [
           {
             "file": "with-sveltekit/.output/client/_app/immutable/chunks/6CcryzBy.js",
             "raw": 38,
             "gzip": 58,
             "brotli": 42
-          },
-          {
-            "file": "with-sveltekit/.output/client/_app/immutable/chunks/B1rxxqIX.js",
-            "raw": 33301,
-            "gzip": 12424,
-            "brotli": 11293
-          },
-          {
-            "file": "with-sveltekit/.output/client/_app/immutable/chunks/BI4g0E19.js",
-            "raw": 135,
-            "gzip": 141,
-            "brotli": 100
-          },
-          {
-            "file": "with-sveltekit/.output/client/_app/immutable/chunks/BYY-qCuK.js",
-            "raw": 64018,
-            "gzip": 21051,
-            "brotli": 18107
           },
           {
             "file": "with-sveltekit/.output/client/_app/immutable/chunks/Bjy-W4x2.js",
@@ -1104,10 +1086,28 @@
             "brotli": 854
           },
           {
+            "file": "with-sveltekit/.output/client/_app/immutable/chunks/CPBS3uum.js",
+            "raw": 64018,
+            "gzip": 21051,
+            "brotli": 18109
+          },
+          {
             "file": "with-sveltekit/.output/client/_app/immutable/chunks/DclECHGd.js",
             "raw": 1630,
             "gzip": 828,
             "brotli": 714
+          },
+          {
+            "file": "with-sveltekit/.output/client/_app/immutable/chunks/DwP3SazL.js",
+            "raw": 135,
+            "gzip": 140,
+            "brotli": 110
+          },
+          {
+            "file": "with-sveltekit/.output/client/_app/immutable/chunks/nvnkJM6r.js",
+            "raw": 33297,
+            "gzip": 12425,
+            "brotli": 11284
           },
           {
             "file": "with-sveltekit/.output/client/_app/immutable/chunks/xihTtKlq.js",
@@ -1116,28 +1116,28 @@
             "brotli": 69
           },
           {
-            "file": "with-sveltekit/.output/client/_app/immutable/entry/app.Mvkf80FH.js",
+            "file": "with-sveltekit/.output/client/_app/immutable/entry/app.Cm9lujrM.js",
             "raw": 2870,
             "gzip": 1320,
-            "brotli": 1153
+            "brotli": 1152
           },
           {
-            "file": "with-sveltekit/.output/client/_app/immutable/entry/start.BmqvdB6b.js",
+            "file": "with-sveltekit/.output/client/_app/immutable/entry/start.CUsq4Wqs.js",
             "raw": 60,
             "gzip": 77,
             "brotli": 64
           },
           {
-            "file": "with-sveltekit/.output/client/_app/immutable/nodes/0.C2j_O0-I.js",
+            "file": "with-sveltekit/.output/client/_app/immutable/nodes/0.D3xjxCqw.js",
             "raw": 50,
             "gzip": 70,
-            "brotli": 54
+            "brotli": 53
           },
           {
-            "file": "with-sveltekit/.output/client/_app/immutable/nodes/1.DS4exm2g.js",
+            "file": "with-sveltekit/.output/client/_app/immutable/nodes/1.CV_1PFf1.js",
             "raw": 576,
             "gzip": 325,
-            "brotli": 282
+            "brotli": 306
           },
           {
             "file": "with-sveltekit/.output/client/_app/immutable/nodes/2.BeUfrsjv.js",
@@ -1169,14 +1169,14 @@
       "fixture": "tools/size/fixtures/with-astro",
       "initial": {
         "raw": 49084,
-        "gzip": 17514,
-        "brotli": 15170,
+        "gzip": 17512,
+        "brotli": 15162,
         "files": [
           {
-            "file": "with-astro/dist/_astro/page.CG3952lM.js",
+            "file": "with-astro/dist/_astro/page.DzqGKFrG.js",
             "raw": 41422,
-            "gzip": 15210,
-            "brotli": 13226
+            "gzip": 15208,
+            "brotli": 13218
           },
           {
             "file": "index.html <script> #1",
@@ -1200,14 +1200,14 @@
       },
       "total": {
         "raw": 62543,
-        "gzip": 22685,
-        "brotli": 19695,
+        "gzip": 22686,
+        "brotli": 19685,
         "files": [
           {
-            "file": "with-astro/dist/_astro/dialogs.BZBnigj5.js",
+            "file": "with-astro/dist/_astro/dialogs.Csw7Em3L.js",
             "raw": 7680,
-            "gzip": 2659,
-            "brotli": 2339
+            "gzip": 2662,
+            "brotli": 2337
           },
           {
             "file": "with-astro/dist/_astro/integrations.u4QGC4vr.js",
@@ -1216,10 +1216,10 @@
             "brotli": 1332
           },
           {
-            "file": "with-astro/dist/_astro/page.CG3952lM.js",
+            "file": "with-astro/dist/_astro/page.DzqGKFrG.js",
             "raw": 41422,
-            "gzip": 15210,
-            "brotli": 13226
+            "gzip": 15208,
+            "brotli": 13218
           },
           {
             "file": "with-astro/dist/_astro/theme-runtime.C5TirWY-.js",
@@ -1252,9 +1252,9 @@
       "label": "@cookieyes/nextjs + <CookieYesDevtools/> mounted (AD-5 / A2 — a production build must exclude the real panel)",
       "fixture": "tools/size/fixtures/with-nextjs-devtools",
       "initial": {
-        "raw": 603261,
-        "gzip": 185754,
-        "brotli": 160350,
+        "raw": 603260,
+        "gzip": 185751,
+        "brotli": 160342,
         "files": [
           {
             "file": "with-nextjs-devtools/.next/static/chunks/0cz1d0mv5g_q7.js",
@@ -1269,28 +1269,28 @@
             "brotli": 6147
           },
           {
+            "file": "with-nextjs-devtools/.next/static/chunks/1jwdge6n7lran.js",
+            "raw": 38822,
+            "gzip": 13441,
+            "brotli": 11632
+          },
+          {
             "file": "with-nextjs-devtools/.next/static/chunks/2eo3dojilr5vs.js",
             "raw": 177737,
             "gzip": 46797,
             "brotli": 39469
           },
           {
-            "file": "with-nextjs-devtools/.next/static/chunks/31hiirfpqq60e.js",
-            "raw": 14580,
-            "gzip": 3751,
-            "brotli": 3363
+            "file": "with-nextjs-devtools/.next/static/chunks/2pcu3ue_c41-0.js",
+            "raw": 14579,
+            "gzip": 3749,
+            "brotli": 3359
           },
           {
             "file": "with-nextjs-devtools/.next/static/chunks/3e_bz2l-w_9rm.js",
             "raw": 229063,
             "gzip": 71436,
             "brotli": 61172
-          },
-          {
-            "file": "with-nextjs-devtools/.next/static/chunks/3yme3u_ybvbs7.js",
-            "raw": 38822,
-            "gzip": 13442,
-            "brotli": 11636
           },
           {
             "file": "with-nextjs-devtools/.next/static/chunks/turbopack-2q4q3_jtux6dl.js",
@@ -1301,9 +1301,9 @@
         ]
       },
       "total": {
-        "raw": 609244,
-        "gzip": 188452,
-        "brotli": 162692,
+        "raw": 609241,
+        "gzip": 188448,
+        "brotli": 162683,
         "files": [
           {
             "file": "with-nextjs-devtools/.next/static/chunks/0cz1d0mv5g_q7.js",
@@ -1312,22 +1312,22 @@
             "brotli": 35158
           },
           {
-            "file": "with-nextjs-devtools/.next/static/chunks/0ehl4bq7cqvp4.js",
-            "raw": 3833,
-            "gzip": 1668,
-            "brotli": 1429
-          },
-          {
-            "file": "with-nextjs-devtools/.next/static/chunks/0zluh-3prjqxb.js",
-            "raw": 2150,
-            "gzip": 1030,
-            "brotli": 913
-          },
-          {
             "file": "with-nextjs-devtools/.next/static/chunks/15kvyiybiwtmv.js",
             "raw": 20846,
             "gzip": 6995,
             "brotli": 6147
+          },
+          {
+            "file": "with-nextjs-devtools/.next/static/chunks/1i_-lpnupbmys.js",
+            "raw": 3833,
+            "gzip": 1668,
+            "brotli": 1428
+          },
+          {
+            "file": "with-nextjs-devtools/.next/static/chunks/1jwdge6n7lran.js",
+            "raw": 38822,
+            "gzip": 13441,
+            "brotli": 11632
           },
           {
             "file": "with-nextjs-devtools/.next/static/chunks/2eo3dojilr5vs.js",
@@ -1336,22 +1336,22 @@
             "brotli": 39469
           },
           {
-            "file": "with-nextjs-devtools/.next/static/chunks/31hiirfpqq60e.js",
-            "raw": 14580,
-            "gzip": 3751,
-            "brotli": 3363
+            "file": "with-nextjs-devtools/.next/static/chunks/2pcu3ue_c41-0.js",
+            "raw": 14579,
+            "gzip": 3749,
+            "brotli": 3359
+          },
+          {
+            "file": "with-nextjs-devtools/.next/static/chunks/3240r2yu_937j.js",
+            "raw": 2148,
+            "gzip": 1029,
+            "brotli": 913
           },
           {
             "file": "with-nextjs-devtools/.next/static/chunks/3e_bz2l-w_9rm.js",
             "raw": 229063,
             "gzip": 71436,
             "brotli": 61172
-          },
-          {
-            "file": "with-nextjs-devtools/.next/static/chunks/3yme3u_ybvbs7.js",
-            "raw": 38822,
-            "gzip": 13442,
-            "brotli": 11636
           },
           {
             "file": "with-nextjs-devtools/.next/static/chunks/turbopack-2q4q3_jtux6dl.js",
@@ -1367,144 +1367,144 @@
     "core": {
       "initial": {
         "raw": 21262,
-        "gzip": 7748,
+        "gzip": 7747,
         "brotli": 6846
       },
       "total": {
         "raw": 25096,
-        "gzip": 9418,
-        "brotli": 8277
+        "gzip": 9417,
+        "brotli": 8276
       }
     },
     "banner": {
       "initial": {
         "raw": 32644,
         "gzip": 11842,
-        "brotli": 10380
+        "brotli": 10436
       },
       "total": {
         "raw": 38628,
         "gzip": 14541,
-        "brotli": 12726
+        "brotli": 12779
       }
     },
     "interface": {
       "initial": {
-        "raw": 41355,
-        "gzip": 14469,
-        "brotli": 12562
+        "raw": 41356,
+        "gzip": 14471,
+        "brotli": 12554
       },
       "total": {
-        "raw": 47337,
-        "gzip": 17166,
-        "brotli": 14909
+        "raw": 47340,
+        "gzip": 17168,
+        "brotli": 14898
       }
     },
     "nextjs": {
       "initial": {
-        "raw": 38855,
-        "gzip": 13534,
-        "brotli": 11809
+        "raw": 38858,
+        "gzip": 13539,
+        "brotli": 11825
       },
       "total": {
-        "raw": 44837,
-        "gzip": 16232,
-        "brotli": 14148
+        "raw": 44842,
+        "gzip": 16238,
+        "brotli": 14170
       }
     },
     "vanilla": {
       "initial": {
-        "raw": 36930,
-        "gzip": 13594,
-        "brotli": 11870
+        "raw": 36915,
+        "gzip": 13585,
+        "brotli": 11793
       },
       "total": {
-        "raw": 51198,
-        "gzip": 19100,
-        "brotli": 16700
+        "raw": 51181,
+        "gzip": 19090,
+        "brotli": 16617
       }
     },
     "vue": {
       "initial": {
         "raw": 54773,
-        "gzip": 18683,
-        "brotli": 16338
+        "gzip": 18682,
+        "brotli": 16321
       },
       "total": {
         "raw": 56809,
-        "gzip": 19633,
-        "brotli": 17192
+        "gzip": 19632,
+        "brotli": 17175
       }
     },
     "svelte": {
       "initial": {
         "raw": 81459,
         "gzip": 27449,
-        "brotli": 24254
+        "brotli": 24258
       },
       "total": {
         "raw": 83495,
         "gzip": 28399,
-        "brotli": 25108
+        "brotli": 25112
       }
     },
     "nuxt": {
       "initial": {
         "raw": 66110,
-        "gzip": 21968,
-        "brotli": 18778
+        "gzip": 21966,
+        "brotli": 18793
       },
       "total": {
         "raw": 62189,
-        "gzip": 20630,
-        "brotli": 17523
+        "gzip": 20628,
+        "brotli": 17538
       }
     },
     "sveltekit": {
       "initial": {
-        "raw": 86613,
-        "gzip": 29260,
-        "brotli": 25554
+        "raw": 86605,
+        "gzip": 29259,
+        "brotli": 25557
       },
       "total": {
-        "raw": 88784,
+        "raw": 88776,
         "gzip": 30350,
-        "brotli": 26500
+        "brotli": 26532
       }
     },
     "astro": {
       "initial": {
         "raw": 49084,
-        "gzip": 17514,
-        "brotli": 15170
+        "gzip": 17512,
+        "brotli": 15162
       },
       "total": {
         "raw": 62543,
-        "gzip": 22685,
-        "brotli": 19695
+        "gzip": 22686,
+        "brotli": 19685
       }
     },
     "devtools": {
       "initial": {
-        "raw": 38986,
-        "gzip": 13575,
-        "brotli": 11845
+        "raw": 38985,
+        "gzip": 13572,
+        "brotli": 11837
       },
       "total": {
-        "raw": 44969,
-        "gzip": 16273,
-        "brotli": 14187
+        "raw": 44966,
+        "gzip": 16269,
+        "brotli": 14178
       }
     }
   },
   "interfaceOverCore": {
     "initial": {
-      "gzip": 6721,
-      "brotli": 5716
+      "gzip": 6724,
+      "brotli": 5708
     },
     "total": {
-      "gzip": 7748,
-      "brotli": 6632
+      "gzip": 7751,
+      "brotli": 6622
     }
   },
   "stylesheet": {
@@ -1521,21 +1521,21 @@
   },
   "tarballs": {
     "@cookieyes/core": {
-      "packed": 151945,
-      "unpacked": 521890,
+      "packed": 151985,
+      "unpacked": 522032,
       "install": {
         "packages": ["@cookieyes/core"],
-        "packed": 151945,
-        "unpacked": 521890
+        "packed": 151985,
+        "unpacked": 522032
       }
     },
     "@cookieyes/ui": {
-      "packed": 79052,
+      "packed": 79053,
       "unpacked": 273865,
       "install": {
         "packages": ["@cookieyes/ui", "@cookieyes/core"],
-        "packed": 230997,
-        "unpacked": 795755
+        "packed": 231038,
+        "unpacked": 795897
       }
     },
     "@cookieyes/react": {
@@ -1543,13 +1543,13 @@
       "unpacked": 449825,
       "install": {
         "packages": ["@cookieyes/react", "@cookieyes/core", "@cookieyes/ui"],
-        "packed": 363461,
-        "unpacked": 1245580
+        "packed": 363502,
+        "unpacked": 1245722
       }
     },
     "@cookieyes/nextjs": {
       "packed": 37126,
-      "unpacked": 173854,
+      "unpacked": 173855,
       "install": {
         "packages": [
           "@cookieyes/nextjs",
@@ -1558,26 +1558,26 @@
           "@cookieyes/scripts",
           "@cookieyes/ui"
         ],
-        "packed": 508853,
-        "unpacked": 1797081
+        "packed": 520273,
+        "unpacked": 1833081
       }
     },
     "@cookieyes/vanilla": {
-      "packed": 33201,
+      "packed": 33200,
       "unpacked": 118377,
       "install": {
         "packages": ["@cookieyes/vanilla", "@cookieyes/core", "@cookieyes/ui"],
-        "packed": 264198,
-        "unpacked": 914132
+        "packed": 264238,
+        "unpacked": 914274
       }
     },
     "@cookieyes/vue": {
-      "packed": 116249,
+      "packed": 116247,
       "unpacked": 400211,
       "install": {
         "packages": ["@cookieyes/vue", "@cookieyes/core", "@cookieyes/ui"],
-        "packed": 347246,
-        "unpacked": 1195966
+        "packed": 347285,
+        "unpacked": 1196108
       }
     },
     "@cookieyes/nuxt": {
@@ -1591,21 +1591,21 @@
           "@cookieyes/vue",
           "@cookieyes/ui"
         ],
-        "packed": 492231,
-        "unpacked": 1704925
+        "packed": 503649,
+        "unpacked": 1740924
       }
     },
     "@cookieyes/svelte": {
-      "packed": 55286,
+      "packed": 55284,
       "unpacked": 197149,
       "install": {
         "packages": ["@cookieyes/svelte", "@cookieyes/core", "@cookieyes/ui"],
-        "packed": 286283,
-        "unpacked": 992904
+        "packed": 286322,
+        "unpacked": 993046
       }
     },
     "@cookieyes/sveltekit": {
-      "packed": 28428,
+      "packed": 28427,
       "unpacked": 110882,
       "install": {
         "packages": [
@@ -1615,12 +1615,12 @@
           "@cookieyes/core",
           "@cookieyes/ui"
         ],
-        "packed": 422977,
-        "unpacked": 1481433
+        "packed": 434394,
+        "unpacked": 1517432
       }
     },
     "@cookieyes/astro": {
-      "packed": 66635,
+      "packed": 66634,
       "unpacked": 228221,
       "install": {
         "packages": [
@@ -1630,8 +1630,8 @@
           "@cookieyes/ui",
           "@cookieyes/vanilla"
         ],
-        "packed": 439099,
-        "unpacked": 1520000
+        "packed": 450517,
+        "unpacked": 1555999
       }
     }
   }
