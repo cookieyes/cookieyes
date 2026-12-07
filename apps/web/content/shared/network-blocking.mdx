@@ -191,12 +191,11 @@ Blocked requests are logged to the console. Set `logBlockedRequests: false` to s
 
 ## Starter rules for common vendors
 
-Two example rules for tools that have no [integration](/docs/integrations) of their own. Tools that have one (Google Analytics, Google Tag Manager, Meta Pixel, PostHog, Segment, Microsoft Clarity, Ahrefs Web Analytics, Hotjar, Matomo, Microsoft Advertising, TikTok Pixel, Mixpanel) normally need no rule: the integration loads them only after consent. Write a rule for one of them only when its snippet is hard-coded in a page you cannot edit.
+Tools that have an [integration](/docs/integrations) (Google Analytics, Google Tag Manager, Meta Pixel, PostHog, Segment, Microsoft Clarity, Ahrefs Web Analytics, Hotjar, Matomo, Microsoft Advertising, TikTok Pixel, LinkedIn Insight Tag, Mixpanel) normally need no rule: the integration loads them only after consent. Write a rule for one of them only when its snippet is hard-coded in a page you cannot edit, as in this example. No rule can stop the LinkedIn Insight Tag: its script loads through a script tag, and it also sends through image requests, which the blocker does not intercept. Use its [integration](/docs/integrations/linkedin-insight) instead.
 
 | Vendor | Rule |
 | --- | --- |
 | Hotjar | `{ id: "hotjar", domain: "static.hotjar.com", category: "analytics" }` |
-| LinkedIn Insight Tag | `{ id: "linkedin-insight", domain: "snap.licdn.com", category: "advertisement" }` |
 
 ## Good to know
 

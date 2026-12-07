@@ -88,6 +88,7 @@ const ENABLED_FILES = [
   "integrations/matomo.mdx",
   "integrations/microsoft-uet.mdx",
   "integrations/tiktok-pixel.mdx",
+  "integrations/linkedin-insight.mdx",
   "integrations/youtube.mdx",
   "integrations/google-maps.mdx",
   "integrations/mixpanel.mdx",

@@ -317,7 +317,8 @@ export const VENDORS: readonly Vendor[] = [
     name: "LinkedIn Insight Tag",
     category: AD,
     hosts: ["snap.licdn.com", "px.ads.linkedin.com"],
-    cookies: ["li_fat_id", "bcookie", "lidc", "li_sugr"],
+    cookies: ["li_fat_id", "li_giant", "li_adsId", "li_hem", "bcookie", "lidc", "li_sugr"],
+    preset: 'linkedinInsight({ partnerId: "…", reloadOnRevoke: true })',
   },
   {
     id: "tiktok",

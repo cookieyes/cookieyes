@@ -48,6 +48,7 @@ already use.
 | `clarity(config)` | Microsoft Clarity (session recording + heatmaps), consent-gated. |
 | `ahrefsAnalytics(config)` | Ahrefs Web Analytics (cookie-free), consent-gated. |
 | `hotjar(config)` | Hotjar (session recording, heatmaps, surveys), consent-gated. |
+| `linkedinInsight(config)` | LinkedIn Insight Tag (conversion tracking), consent-gated. |
 | `matomoAnalytics(config)` | Matomo (web analytics), consent-gated, with a cookie-free mode. |
 | `microsoftUet(config)` | Microsoft Advertising UET (conversion tracking), consent-gated, with Microsoft's consent signal. |
 | `tiktokPixel(config)` | TikTok Pixel (conversion tracking), consent-gated, with TikTok's consent calls. |
@@ -427,6 +428,39 @@ hotjar({
 - Hotjar tracks single-page-app URL changes itself; `hotjarStateChange` is only for
   sites that switched Hotjar's URL tracking to manual.
 
+### `linkedinInsight(config)`
+
+LinkedIn Insight Tag (`lintrk`), consent-gated.
+
+```ts
+linkedinInsight({
+  partnerId: "1234567",       // required: the _linkedin_partner_id value from Campaign Manager (or an array)
+  reloadOnRevoke: true,       // optional, recommended: reload on withdrawal (default false)
+  eventId: "page-1001",       // optional: page-load event id, to match a Conversions API event (default unset)
+  category: "advertisement",  // optional: the category that gates it (default "advertisement")
+  id: "linkedin-insight",     // optional: only needed if you run more than one
+});
+```
+
+- **`onRevoke: "silence"`:** nothing loads until consent (`load: "afterConsent"`): no script,
+  no `lintrk`, no partner id on the page, nothing stored. On withdrawal `window.lintrk` is
+  replaced by a function that drops calls, so no conversion is sent; the partner id and the
+  visitor's hashed email are cleared; and `li_adsId`, `li_hem`, `li_fat_id` and `li_giant` are
+  deleted. A re-grant on the same page puts `lintrk` and the partner id back; the script is
+  never loaded twice.
+- **LinkedIn offers no supported way to switch its tag off.** Its own page-visit, click and
+  time-on-page reports go on, without your partner id, until the next page load. **Set
+  `reloadOnRevoke: true`** to reload at once.
+- **Reload notice instead:** call `registerStopHandler({ id: "linkedin-insight", category:
+  "advertisement", needsReload: true })` **before** `initCookieYes()` (it reads the list once,
+  at start) and render `<ReloadNotice />`. The deprecated
+  `builtInIntegrations: [{ vendor: "linkedin" }]` loaded nothing and did only this.
+- **Send conversions** with `linkedinTrack(conversionId, { eventId })` (`eventId` sent as
+  `event_id`), for example `linkedinTrack(9876543, { eventId: "order-1001" })`, and the
+  visitor's email for enhanced matching with `linkedinSetUserData({ email })`. Both do nothing
+  before consent or after withdrawal (one console message in development). Calls outside
+  consent are dropped, never queued.
+
 ### `matomoAnalytics(config)`
 
 Matomo (web analytics), consent-gated, in one of Matomo's two consent models.
@@ -685,6 +719,7 @@ Whether you must guard a vendor call depends on what the preset does on revoke:
 | **Clarity** | `window.clarity` | Guard **before the first grant** — `afterConsent`, so it's absent until consent: `window.clarity?.("event", …)`. After that it persists (`silence` keeps it) and keeps sending cookie-free even while denied. |
 | **Ahrefs** | `window.AhrefsAnalytics` | Guard **before the first grant**: `safeCall("AhrefsAnalytics", "sendEvent", …)`. After that it persists (`silence` keeps it) and drops every event while denied. |
 | **Hotjar** | `window.hj` | Use `hotjarEvent()` / `hotjarIdentify()`: they drop calls before consent and after withdrawal. `window.hj` stays on the page after a withdrawal, so a direct call would still reach Hotjar until the next page load. |
+| **LinkedIn Insight Tag** | `window.lintrk` | Use `linkedinTrack()` / `linkedinSetUserData()`, or guard a direct call: `window.lintrk?.(…)`. `lintrk` does not exist until consent. After a withdrawal it is a function that drops every call, so a direct call sends nothing. |
 | **Matomo** | `window._paq` | Use `matomoEvent()` / `matomoPageView()`, or guard a direct push: `window._paq?.push(…)`. `_paq` does not exist until the tracker loads (in `"consent"` mode, until consent). After a withdrawal Matomo holds pushed calls in memory and the integration discards them on re-grant. |
 | **Microsoft UET** | `window.uetq` | Use `uetEvent()` / `uetPageLoad()`, or guard a direct push: `window.uetq?.push(…)`. In `"basic"` mode `uetq` does not exist until consent, and after a withdrawal the silenced tag drops every push. In `"advanced"` mode a push while denied sends a cookieless beacon. |
 | **TikTok Pixel** | `window.ttq` | Use `tiktokTrack()` / `tiktokPage()` / `tiktokIdentify()`, or guard a direct call: `window.ttq?.track(…)`. `ttq` does not exist until consent. After a withdrawal the pixel drops direct calls too, but a call still makes it write a fresh `ttcsid` cookie, so prefer the helpers, which drop the call first. |

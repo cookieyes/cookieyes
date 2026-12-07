@@ -21,6 +21,14 @@ export {
   hotjarStateChange,
 } from "./hotjar.js";
 export {
+  type LinkedInInsightConfig,
+  type LinkedInTrackOptions,
+  type LinkedInUserData,
+  linkedinInsight,
+  linkedinSetUserData,
+  linkedinTrack,
+} from "./linkedin-insight.js";
+export {
   type MatomoAnalyticsConfig,
   matomoAnalytics,
   matomoEvent,
