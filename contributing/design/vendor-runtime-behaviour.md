@@ -1,6 +1,6 @@
 # Vendor behaviour the integrations rely on
 
-Six integrations in `@cookieyes/scripts` depend on how the vendor's script behaves today, not
+Seven integrations in `@cookieyes/scripts` depend on how the vendor's script behaves today, not
 only on a documented API. If the vendor changes that behaviour, the
 integration keeps passing its tests (they use a stub, not the vendor's script) while the real
 vendor keeps tracking after the visitor said no. Re-check both against the live script before a
@@ -161,3 +161,50 @@ path with `history.pushState`: one `$mp_web_page_view` per change means the doub
 gone and withdrawal could remove the script. Then, on one copy, call `identify("x")`,
 `stop_batch_senders()` and `opt_out_tracking()`: a `POST /engage/` with `$delete` must follow
 at once, and nothing else until `opt_in_tracking()`.
+
+## LinkedIn Insight Tag (`sdk/scripts/src/linkedin-insight.ts`)
+
+`lintrk` accepts two commands, `track` for conversions and `setUserData` for enhanced matching, and
+anything else is reported as an invalid command: the script has no consent API. The behaviour below
+comes from `insight.min.js` and live tests.
+
+**What we rely on.** Removing the script does not stop it. Once it starts, shortly after its first
+request returns, it wraps `history.pushState` and `replaceState`, listens for hash changes, back and
+forward, clicks and focus, and sends page visits, clicks and time on page to
+`px.ads.linkedin.com/wa/` until the page unloads, with one last beacon on unload. Each report reads
+the partner ids from the page globals when it is sent, so with them removed it carries `pids: []`.
+`lintrk` sends `/collect` conversions whatever happens to the script, so the integration swaps it
+for a stand-in; each real `lintrk` call also re-creates the `li_adsId` key. Calls queued in the
+snippet's `lintrk.q` are replayed when the script runs, so a withdrawal during the download hides
+the queue behind the stand-in and nothing queued is sent; the script's own page-load request still
+goes out, without a partner id. `setUserData` hashes the email with SHA-256 in the browser, stores
+the hash as `li_hem` and adds it as `hem` to every later report. An empty email, `setUserData` with
+`email: ""`, sends nothing and sets it back to null for the rest of the page, but leaves `li_hem`
+and re-creates `li_adsId`, so the integration calls it before deleting both. The click id from a
+`?li_fat_id=` landing stays in the script's memory after its cookie is deleted and is still sent in
+reports until the next page load. Conversions go to `px.ads.linkedin.com/collect` with `pid` and
+`conversionId` in the query, and `_linkedin_event_id` is read for the page-load request only. The
+tag writes `li_fat_id` for 30 days and `li_giant` for 7 days on the widest parent domain that
+accepts them, and keeps `li_adsId` in localStorage, or in a 180-day cookie when storage is blocked.
+The script reads no Global Privacy Control or Do Not Track signal.
+
+**Why not LinkedIn's internal switch.** The script carries an undocumented
+`window.ORIBILI._DEBUG.disableScript()` that stops its reports. It is not part of LinkedIn's
+documented API, and it is only created after the script's first request returns, well after the load
+event. The integration does not use it; the opt-in `reloadOnRevoke` reloads the page instead.
+
+**Last checked:** December 2026, in `insight.min.js` (script version 1000050, last modified 17
+November 2026) and live in Chromium on a local page with a placeholder partner id, through the built
+integration: after a withdrawal, page changes and clicks still sent reports with `pids: []` and
+`hem: null`, but with the click id; no `/collect` followed a conversion call; and `li_adsId`,
+`li_hem` and `li_fat_id` stayed deleted. At times LinkedIn has served `insight.min.js` as a small
+loader that picks `insight.old.min.js` or `insight.beta.min.js` by partner id and adds it after its
+own load. The stand-in assumes the full script: a script that arrives later replaces
+`window.lintrk`, although the helpers still drop calls.
+
+**How to re-check.** On a page with a placeholder partner id and consent given, call
+`linkedinSetUserData({ email })`, withdraw, then call `window.lintrk("track", { conversion_id: 1 })`
+and change the path with `history.pushState`. No `GET px.ads.linkedin.com/collect` may follow, and
+each `POST /wa/` body (gzip, then base64) must show `pids: []` and `hem: null`. A report with the
+partner id or a hash means LinkedIn now keeps them in memory, and the withdrawal needs a reload.
+Also check that `insight.min.js` is still the full script, not a loader.
