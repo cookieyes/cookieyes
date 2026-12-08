@@ -21,6 +21,14 @@ export {
   hotjarStateChange,
 } from "./hotjar.js";
 export {
+  type LinkedInInsightConfig,
+  type LinkedInTrackOptions,
+  type LinkedInUserData,
+  linkedinInsight,
+  linkedinSetUserData,
+  linkedinTrack,
+} from "./linkedin-insight.js";
+export {
   type MatomoAnalyticsConfig,
   matomoAnalytics,
   matomoEvent,
@@ -68,3 +76,8 @@ export {
   tiktokPixel,
   tiktokTrack,
 } from "./tiktok-pixel.js";
+export {
+  type VercelAnalyticsConfig,
+  vercelAnalytics,
+  vercelBeforeSend,
+} from "./vercel-analytics.js";

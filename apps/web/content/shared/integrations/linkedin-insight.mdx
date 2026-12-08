@@ -1,0 +1,235 @@
+---
+title: LinkedIn Insight Tag
+description: Load the LinkedIn Insight Tag only after advertising consent, and send conversions only with consent.
+frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit, astro, core]
+---
+
+`linkedinInsight()` loads the LinkedIn Insight Tag after the visitor grants the advertising category. Before that, nothing is loaded or stored.
+
+## Set it up
+
+<Framework when="nextjs react core">
+
+Install the integrations package and add `linkedinInsight()` to the `initCookieYes()` call you already have. `partnerId` is the `_linkedin_partner_id` value in the Insight Tag code from Campaign Manager:
+
+</Framework>
+<Framework when="vue">
+
+Install the integrations package and add `linkedinInsight()` to the config you pass to `app.use(CookieYes, config)`. `partnerId` is the `_linkedin_partner_id` value in the Insight Tag code from Campaign Manager:
+
+</Framework>
+<Framework when="astro">
+
+Install the integrations package and add `linkedinInsight()` to `integrations` in `src/cookieyes.client.ts`. `partnerId` is the `_linkedin_partner_id` value in the Insight Tag code from Campaign Manager:
+
+</Framework>
+<Framework when="nuxt">
+
+Install the integrations package and add `linkedinInsight()` to `cookieyes.integrations` in `app/app.config.ts`. `partnerId` is the `_linkedin_partner_id` value in the Insight Tag code from Campaign Manager:
+
+</Framework>
+<Framework when="svelte">
+
+Install the integrations package and add `linkedinInsight()` to the config you pass to `<CookieYesProvider>`. `partnerId` is the `_linkedin_partner_id` value in the Insight Tag code from Campaign Manager:
+
+</Framework>
+<Framework when="sveltekit">
+
+Install the integrations package and add `linkedinInsight()` to the config in `src/lib/cookieyes.ts`. `partnerId` is the `_linkedin_partner_id` value in the Insight Tag code from Campaign Manager:
+
+</Framework>
+
+```npm
+npm install @cookieyes/scripts
+```
+
+<Framework when="nextjs react">
+
+```tsx title="app/consent-manager.tsx"
+"use client";
+
+import { initCookieYes } from "@cookieyes/react";
+import { linkedinInsight } from "@cookieyes/scripts";
+
+initCookieYes({
+  mode: "cookie-only",
+  regulation: "GDPR",
+  integrations: [linkedinInsight({ partnerId: "1234567", reloadOnRevoke: true })],
+});
+```
+
+</Framework>
+<Framework when="vue">
+
+```ts title="src/consent-manager.ts"
+import type { App } from "vue";
+import { CookieYes, type CookieYesConfig } from "@cookieyes/vue";
+import { linkedinInsight } from "@cookieyes/scripts";
+import "@cookieyes/vue/styles.css";
+
+const config: CookieYesConfig = {
+  mode: "cookie-only",
+  regulation: "GDPR",
+  integrations: [linkedinInsight({ partnerId: "1234567", reloadOnRevoke: true })],
+};
+
+export function setupConsent(app: App): void {
+  app.use(CookieYes, config);
+}
+```
+
+This is the `consent-manager.ts` from [Installation](/docs/getting-started/installation) with the integration added.
+
+</Framework>
+<Framework when="astro">
+
+```ts title="src/cookieyes.client.ts"
+import type { CookieYesConfig } from "@cookieyes/astro";
+import { linkedinInsight } from "@cookieyes/scripts";
+
+export default {
+  integrations: [linkedinInsight({ partnerId: "1234567", reloadOnRevoke: true })],
+} satisfies Partial<CookieYesConfig>;
+```
+
+`integrations` holds functions, so it goes in `src/cookieyes.client.ts`, not in the Astro config, which reaches the browser as JSON and drops functions. The integration merges the two, so `regulation` and the rest of your configuration stay in `astro.config.ts` from [Installation](/docs/getting-started/installation).
+
+</Framework>
+<Framework when="nuxt">
+
+```ts title="app/app.config.ts"
+import { linkedinInsight } from "@cookieyes/scripts";
+
+export default defineAppConfig({
+  cookieyes: {
+    integrations: [linkedinInsight({ partnerId: "1234567", reloadOnRevoke: true })],
+  },
+});
+```
+
+`integrations` holds functions, so it goes in `app.config.ts`, not `nuxt.config.ts`. The module merges it with the `cookieyes` key in `nuxt.config.ts` from [Installation](/docs/getting-started/installation), where `regulation` and the rest of your configuration stay.
+
+</Framework>
+<Framework when="svelte">
+
+```ts title="src/lib/cookieyes.ts"
+import type { CookieYesConfig } from "@cookieyes/svelte";
+import { linkedinInsight } from "@cookieyes/scripts";
+
+export const config: CookieYesConfig = {
+  mode: "cookie-only",
+  regulation: "GDPR",
+  integrations: [linkedinInsight({ partnerId: "1234567", reloadOnRevoke: true })],
+};
+```
+
+This is the `src/lib/cookieyes.ts` from [Installation](/docs/getting-started/installation) with the integration added.
+
+</Framework>
+<Framework when="sveltekit">
+
+```ts title="src/lib/cookieyes.ts"
+import type { CookieYesConfig } from "@cookieyes/sveltekit";
+import { linkedinInsight } from "@cookieyes/scripts";
+
+export const config: CookieYesConfig = {
+  mode: "cookie-only",
+  regulation: "GDPR",
+  integrations: [linkedinInsight({ partnerId: "1234567", reloadOnRevoke: true })],
+};
+```
+
+This is the `src/lib/cookieyes.ts` from [Installation](/docs/getting-started/installation) with the integration added.
+
+</Framework>
+<Framework when="core">
+
+```ts title="src/consent.ts"
+import { initCookieYes } from "@cookieyes/core";
+import { linkedinInsight } from "@cookieyes/scripts";
+
+initCookieYes({
+  mode: "cookie-only",
+  regulation: "GDPR",
+  integrations: [linkedinInsight({ partnerId: "1234567", reloadOnRevoke: true })],
+});
+```
+
+</Framework>
+
+<Callout type="warn" title="Recommended: set reloadOnRevoke: true">
+Without it, the tag keeps reporting page visits after a withdrawal until the next page load.
+</Callout>
+
+<Framework when="nextjs react vue nuxt svelte sveltekit astro">
+
+To let the visitor choose when to reload instead, remove `reloadOnRevoke: true` and register the tag for the [reload notice](/docs/components/reload-notice#add-it) with the id `"linkedin-insight"` and the category `"advertisement"`.
+
+</Framework>
+<Framework when="core">
+
+To let the visitor choose when to reload instead, remove `reloadOnRevoke: true`, call `registerStopHandler({ id: "linkedin-insight", category: "advertisement", needsReload: true })` from `@cookieyes/core` before `initCookieYes()`, and show your own message while `consentManager.reloadNotice.required` is `true`.
+
+</Framework>
+
+### Conversions
+
+```ts
+import { linkedinTrack } from "@cookieyes/scripts";
+
+linkedinTrack(9876543, { eventId: "order-1001" });
+```
+
+The first argument is the conversion ID from Campaign Manager. `eventId` lets LinkedIn match the conversion with the same one sent from your server. Without consent, the call does nothing.
+
+### Email matching
+
+```ts
+import { linkedinSetUserData } from "@cookieyes/scripts";
+
+linkedinSetUserData({ email: "jane@example.com" });
+```
+
+Optional, for LinkedIn's enhanced matching. Pass only an email the visitor entered on this page; LinkedIn hashes it in the browser before sending. Without consent, the call does nothing.
+
+## Options
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `partnerId` | required | The `_linkedin_partner_id` value from Campaign Manager. An array sends to several accounts |
+| `reloadOnRevoke` | `false` | Reload the page when consent is withdrawn |
+| `eventId` | unset | Event ID for the page-load request, to match a Conversions API event |
+| `category` | `"advertisement"` | The category the visitor must grant |
+| `id` | `"linkedin-insight"` | Only needed when you run more than one. Give them all the same category |
+
+## Good to know
+
+- **What the tag stores on your site:** `li_adsId` and `li_hem` in localStorage, and, after a click on a LinkedIn ad, the cookies `li_fat_id` (30 days) and `li_giant` (7 days). All are deleted on withdrawal. LinkedIn's own cookies on `linkedin.com` cannot be deleted by any website.
+- **Conversions API:** a visitor who has not accepted advertising must be skipped on your server too. See [Read a returning visitor's consent on the server](/docs/hooks/low-level-hooks#read-a-returning-visitors-consent-on-the-server).
+
+## Check it works
+
+Open your site in a private window and filter the Network tab to `licdn` and `linkedin`.
+
+1. Before a decision: no request to LinkedIn.
+2. Accept: `insight.min.js` loads and `px.ads.linkedin.com/collect` is called with your partner ID.
+3. Withdraw consent: the `li_` keys and cookies are gone, and `linkedinTrack()` sends nothing.
+4. After a reload: no request to LinkedIn.
+
+<Framework when="nextjs react">
+
+The [devtools panel](/docs/devtools) shows the integration as `active`, or `silenced` while consent is withdrawn.
+
+</Framework>
+
+## Common mistakes
+
+**The tag loads before the visitor accepts.**
+LinkedIn's own Insight Tag code is also on the page. Remove it.
+
+**`lintrk is not defined` in the console.**
+A direct `lintrk()` call ran before consent. Use `linkedinTrack()` instead.
+
+## Next steps
+
+- [Overview](/docs/integrations): the other integrations

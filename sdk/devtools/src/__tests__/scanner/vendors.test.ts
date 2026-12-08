@@ -71,6 +71,7 @@ describe("VENDORS", () => {
     "posthog",
     "segment",
     "tiktokPixel",
+    "linkedinInsight",
     "mixpanel",
   ];
 

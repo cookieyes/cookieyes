@@ -10,6 +10,7 @@
     "google-tag-manager",
     "google-ads",
     "hotjar",
+    "linkedin-insight",
     "matomo",
     "meta-pixel",
     "microsoft-uet",
@@ -18,6 +19,7 @@
     "posthog",
     "segment",
     "tiktok-pixel",
+    "vercel-analytics",
     "--- Build your own ---",
     "custom-integration"
   ]
