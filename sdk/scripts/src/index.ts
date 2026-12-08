@@ -76,3 +76,8 @@ export {
   tiktokPixel,
   tiktokTrack,
 } from "./tiktok-pixel.js";
+export {
+  type VercelAnalyticsConfig,
+  vercelAnalytics,
+  vercelBeforeSend,
+} from "./vercel-analytics.js";
