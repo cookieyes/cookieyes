@@ -1,6 +1,6 @@
 {
   "name": "@cookieyes/nuxt",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Nuxt module for the CookieYes consent SDK: the banner in the server HTML, auto-imported components and composables",
   "keywords": [
     "cookie consent",

@@ -1,5 +1,13 @@
 # @cookieyes/nuxt
 
+## 0.2.1
+
+### Patch Changes
+
+- Updated dependencies [a87abfa]
+- Updated dependencies [e098796]
+  - @cookieyes/scripts@0.6.0
+
 ## 0.2.0
 
 ### Minor Changes
