@@ -679,7 +679,9 @@
      - one image per theme     : ahrefs-analytics (the designer supplied a light and a
                                  dark mark; see .cy-logo-ahrefs below), tiktok-pixel
                                  (the designer's mark takes the ink colour of the theme)
-                                 and mixpanel (a light and a dark mark again)
+                                 and mixpanel (a light and a dark mark again), and
+                                 vercel-analytics (Vercel's own black and white symbols,
+                                 unchanged, as its brand rules ask)
 
    Brand hexes are fixed in both themes, never a --cy-doc-* token — the same rule
    SidebarControls.tsx documents for its framework logos: "a brand mark that flips
@@ -706,7 +708,8 @@
 #nd-sidebar a[href$="/integrations/mixpanel"]::before,
 #nd-sidebar a[href$="/integrations/posthog"]::before,
 #nd-sidebar a[href$="/integrations/segment"]::before,
-#nd-sidebar a[href$="/integrations/tiktok-pixel"]::before {
+#nd-sidebar a[href$="/integrations/tiktok-pixel"]::before,
+#nd-sidebar a[href$="/integrations/vercel-analytics"]::before {
   content: "";
   display: inline-block;
   width: 18px;
@@ -793,6 +796,16 @@
 .dark .cy-logo-mixpanel,
 .dark #nd-sidebar a[href$="/integrations/mixpanel"]::before {
   background-image: url(/figma-logos/mixpanel-dark.png);
+}
+
+.cy-logo-vercel,
+#nd-sidebar a[href$="/integrations/vercel-analytics"]::before {
+  background: url(/figma-logos/vercel-analytics-light.svg) center / contain no-repeat;
+}
+
+.dark .cy-logo-vercel,
+.dark #nd-sidebar a[href$="/integrations/vercel-analytics"]::before {
+  background-image: url(/figma-logos/vercel-analytics-dark.svg);
 }
 
 /* meta-infinity.png is not a flat silhouette — a mask would show a blank shape.

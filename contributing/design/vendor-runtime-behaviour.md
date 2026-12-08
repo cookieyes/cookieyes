@@ -1,6 +1,6 @@
 # Vendor behaviour the integrations rely on
 
-Seven integrations in `@cookieyes/scripts` depend on how the vendor's script behaves today, not
+Eight integrations in `@cookieyes/scripts` depend on how the vendor's script behaves today, not
 only on a documented API. If the vendor changes that behaviour, the
 integration keeps passing its tests (they use a stub, not the vendor's script) while the real
 vendor keeps tracking after the visitor said no. Re-check both against the live script before a
@@ -208,3 +208,41 @@ and change the path with `history.pushState`. No `GET px.ads.linkedin.com/collec
 each `POST /wa/` body (gzip, then base64) must show `pids: []` and `hem: null`. A report with the
 partner id or a hash means LinkedIn now keeps them in memory, and the withdrawal needs a reload.
 Also check that `insight.min.js` is still the full script, not a loader.
+
+## Vercel Web Analytics (`sdk/scripts/src/vercel-analytics.ts`)
+
+The site loads Vercel's script with Vercel's own `@vercel/analytics` package; the integration only
+answers `vercelBeforeSend`. `beforeSend` is documented by Vercel; the details below are not.
+
+**What we rely on.** The hosted `script.js` (served at `/_vercel/insights/script.js` on a Vercel
+deployment, script version 0.1.3) calls the current `beforeSend` for every page view (first load,
+`history.pushState`, back and forward) and every custom event at the moment it sends, and drops the
+event when it returns `null` or `false`. It keeps one `beforeSend`: every `inject()`, `<Analytics
+beforeSend>` or `injectAnalytics()` call replaces it. Nothing unloads the script, and `window.vai`
+stops a second copy from starting, so `beforeSend` is the only way to stop it. Normal use sets no
+cookie and writes no browser storage; only `identify` and `group` (2.1 pre-releases) keep the ID in
+localStorage `__va_attribution` until `reset`. One command, `va("enableCookie")`, skips `beforeSend`
+and asks `/_vercel/insights/session` to set a first-party `vc-session-id` cookie (HttpOnly, 400
+days); no version of the npm package sends it. Before 2.1, `track()` before `inject()` is dropped;
+the 2.1 pre-releases queue it (and `identify`, `group`), and the queue runs before the `beforeSend`
+that `inject()` adds after it. The production script exits at once when `navigator.webdriver` is set
+or the user agent contains `Headless`.
+
+**Why the docs wait for `integrationsReady`.** The integration is set up after the lazily loaded
+integrations chunk. For a returning visitor whose browser has cached Vercel's script, the script
+ran about 2 ms after `inject()` and the integration about 50 ms after start, so the first page view
+was dropped every time (8 of 8 loads). Waiting for `integrationsReady` before starting Vercel sent
+it every time, also with the chunk held back by 1.5 s.
+
+**Last checked:** December 2026, live on a Vercel deployment in Chromium with `navigator.webdriver`
+and the user agent overridden, through the built integration and `inject()` from
+`@vercel/analytics` 2.0.1: before consent and after a withdrawal, page views, route changes and
+custom events reached `beforeSend` and no request was sent; after consent each sent one
+`POST /_vercel/insights/view` or `/event`; no `Set-Cookie` on the script, view or event responses.
+Not checked in Firefox or Safari.
+
+**How to re-check.** On a Vercel deployment with Web Analytics on, override `navigator.webdriver`,
+inject with `beforeSend: () => null`, then call `history.pushState` to a new path and
+`va("event", { name: "x" })`: no request may reach `/_vercel/insights/view` or `/event`. Swap in
+`(e) => e` and repeat: both are sent. Also check that the npm package still never sends
+`enableCookie`.

@@ -18,6 +18,7 @@
     "posthog",
     "segment",
     "tiktok-pixel",
+    "vercel-analytics",
     "--- Build your own ---",
     "custom-integration"
   ]

@@ -1,0 +1,419 @@
+---
+title: Vercel Web Analytics
+description: Start Vercel Web Analytics only after analytics consent, and stop it sending when consent is withdrawn.
+frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit, astro, core]
+---
+
+`vercelAnalytics()` and `vercelBeforeSend` keep Vercel Web Analytics from sending anything until the visitor grants the analytics category. You keep Vercel's own `@vercel/analytics` package and start it only after consent. When consent is withdrawn, Vercel stops sending page views and events straight away, with no reload.
+
+## Set it up
+
+<Framework when="nextjs react core">
+
+Install the integrations package and add `vercelAnalytics()` to the `initCookieYes()` call you already have:
+
+</Framework>
+<Framework when="vue">
+
+Install the integrations package and add `vercelAnalytics()` to the config you pass to `app.use(CookieYes, config)`:
+
+</Framework>
+<Framework when="astro">
+
+Install the integrations package and add `vercelAnalytics()` to `integrations` in `src/cookieyes.client.ts`:
+
+</Framework>
+<Framework when="nuxt">
+
+Install the integrations package and add `vercelAnalytics()` to `cookieyes.integrations` in `app/app.config.ts`:
+
+</Framework>
+<Framework when="svelte">
+
+Install the integrations package and add `vercelAnalytics()` to the config you pass to `<CookieYesProvider>`:
+
+</Framework>
+<Framework when="sveltekit">
+
+Install the integrations package and add `vercelAnalytics()` to the config in `src/lib/cookieyes.ts`:
+
+</Framework>
+
+```npm
+npm install @cookieyes/scripts
+```
+
+<Framework when="nextjs react">
+
+```tsx title="app/consent-manager.tsx"
+"use client";
+
+import { initCookieYes } from "@cookieyes/react";
+import { vercelAnalytics } from "@cookieyes/scripts";
+
+initCookieYes({
+  mode: "cookie-only",
+  regulation: "GDPR",
+  integrations: [vercelAnalytics()],
+});
+```
+
+</Framework>
+<Framework when="vue">
+
+```ts title="src/consent-manager.ts"
+import type { App } from "vue";
+import { CookieYes, type CookieYesConfig } from "@cookieyes/vue";
+import { vercelAnalytics } from "@cookieyes/scripts";
+import "@cookieyes/vue/styles.css";
+
+const config: CookieYesConfig = {
+  mode: "cookie-only",
+  regulation: "GDPR",
+  integrations: [vercelAnalytics()],
+};
+
+export function setupConsent(app: App): void {
+  app.use(CookieYes, config);
+}
+```
+
+</Framework>
+<Framework when="astro">
+
+```ts title="src/cookieyes.client.ts"
+import type { CookieYesConfig } from "@cookieyes/astro";
+import { vercelAnalytics } from "@cookieyes/scripts";
+
+export default {
+  integrations: [vercelAnalytics()],
+} satisfies Partial<CookieYesConfig>;
+```
+
+</Framework>
+<Framework when="nuxt">
+
+```ts title="app/app.config.ts"
+import { vercelAnalytics } from "@cookieyes/scripts";
+
+export default defineAppConfig({
+  cookieyes: {
+    integrations: [vercelAnalytics()],
+  },
+});
+```
+
+</Framework>
+<Framework when="svelte">
+
+```ts title="src/lib/cookieyes.ts"
+import type { CookieYesConfig } from "@cookieyes/svelte";
+import { vercelAnalytics } from "@cookieyes/scripts";
+
+export const config: CookieYesConfig = {
+  mode: "cookie-only",
+  regulation: "GDPR",
+  integrations: [vercelAnalytics()],
+};
+```
+
+</Framework>
+<Framework when="sveltekit">
+
+```ts title="src/lib/cookieyes.ts"
+import type { CookieYesConfig } from "@cookieyes/sveltekit";
+import { vercelAnalytics } from "@cookieyes/scripts";
+
+export const config: CookieYesConfig = {
+  mode: "cookie-only",
+  regulation: "GDPR",
+  integrations: [vercelAnalytics()],
+};
+```
+
+</Framework>
+
+### Start Vercel after consent
+
+<Framework when="nextjs">
+
+Replace Vercel's `<Analytics />` in `app/layout.tsx` with this component:
+
+```tsx title="app/vercel-analytics.tsx"
+"use client";
+
+import { getCookieYes, useConsentCategory } from "@cookieyes/react";
+import { vercelBeforeSend } from "@cookieyes/scripts";
+import { Analytics } from "@vercel/analytics/next";
+import { useEffect, useState } from "react";
+
+export function VercelAnalytics() {
+  const granted = useConsentCategory("analytics");
+  const [ready, setReady] = useState(false);
+  const [started, setStarted] = useState(false);
+
+  useEffect(() => {
+    getCookieYes().integrationsReady.then(() => setReady(true));
+  }, []);
+  useEffect(() => {
+    if (ready && granted) setStarted(true);
+  }, [ready, granted]);
+
+  // Kept after a withdrawal: vercelBeforeSend drops its events, and a new grant
+  // does not count the current page twice.
+  return started ? <Analytics beforeSend={vercelBeforeSend} /> : null;
+}
+```
+
+</Framework>
+<Framework when="react">
+
+Replace Vercel's `<Analytics />` with this component:
+
+```tsx title="app/vercel-analytics.tsx"
+import { getCookieYes, useConsentCategory } from "@cookieyes/react";
+import { vercelBeforeSend } from "@cookieyes/scripts";
+import { Analytics } from "@vercel/analytics/react";
+import { useEffect, useState } from "react";
+
+export function VercelAnalytics() {
+  const granted = useConsentCategory("analytics");
+  const [ready, setReady] = useState(false);
+  const [started, setStarted] = useState(false);
+
+  useEffect(() => {
+    getCookieYes().integrationsReady.then(() => setReady(true));
+  }, []);
+  useEffect(() => {
+    if (ready && granted) setStarted(true);
+  }, [ready, granted]);
+
+  // Kept after a withdrawal: vercelBeforeSend drops its events, and a new grant
+  // does not count the current page twice.
+  return started ? <Analytics beforeSend={vercelBeforeSend} /> : null;
+}
+```
+
+</Framework>
+<Framework when="vue">
+
+Replace Vercel's `<Analytics />` in `App.vue` with this component. Vercel's Vue component needs `vue-router` installed.
+
+```vue title="src/components/VercelAnalytics.vue"
+<script setup lang="ts">
+import { getCookieYes, useConsentCategory } from "@cookieyes/vue";
+import { vercelBeforeSend } from "@cookieyes/scripts";
+import { Analytics } from "@vercel/analytics/vue";
+import { onMounted, ref, watch } from "vue";
+
+const granted = useConsentCategory("analytics");
+const ready = ref(false);
+// Kept after a withdrawal: vercelBeforeSend drops its events, and a new grant
+// does not count the current page twice.
+const started = ref(false);
+
+onMounted(() => {
+  getCookieYes().integrationsReady.then(() => {
+    ready.value = true;
+  });
+});
+watch([ready, granted], () => {
+  if (ready.value && granted.value) started.value = true;
+});
+</script>
+
+<template>
+  <Analytics v-if="started" :before-send="vercelBeforeSend" />
+</template>
+```
+
+</Framework>
+<Framework when="nuxt">
+
+Remove `"@vercel/analytics"` from `modules` in `nuxt.config.ts`: Vercel's module starts it for every visitor and has no option to wait. Add this component and render `<VercelAnalytics />` in `app/app.vue`:
+
+```vue title="app/components/VercelAnalytics.vue"
+<script setup lang="ts">
+import { vercelBeforeSend } from "@cookieyes/scripts";
+import { Analytics } from "@vercel/analytics/nuxt/runtime";
+
+const granted = useConsentCategory("analytics");
+const ready = ref(false);
+// Kept after a withdrawal: vercelBeforeSend drops its events, and a new grant
+// does not count the current page twice.
+const started = ref(false);
+
+onMounted(() => {
+  getCookieYes().integrationsReady.then(() => {
+    ready.value = true;
+  });
+});
+watch([ready, granted], () => {
+  if (ready.value && granted.value) started.value = true;
+});
+</script>
+
+<template>
+  <Analytics v-if="started" :before-send="vercelBeforeSend" />
+</template>
+```
+
+</Framework>
+<Framework when="svelte">
+
+Add this component and render `<VercelAnalytics />` inside `<CookieYesProvider>`:
+
+```svelte title="src/lib/VercelAnalytics.svelte"
+<script lang="ts">
+  import { getCookieYes, useConsentCategory } from "@cookieyes/svelte";
+  import { vercelBeforeSend } from "@cookieyes/scripts";
+  import { inject } from "@vercel/analytics";
+
+  const analytics = useConsentCategory("analytics");
+  let ready = $state(false);
+
+  $effect(() => {
+    getCookieYes().integrationsReady.then(() => (ready = true));
+  });
+  $effect(() => {
+    if (ready && analytics.current) inject({ beforeSend: vercelBeforeSend });
+  });
+</script>
+```
+
+</Framework>
+<Framework when="sveltekit">
+
+Remove Vercel's own `injectAnalytics()` call. Add this component and render `<VercelAnalytics />` inside `<CookieYesRoot>` in `src/routes/+layout.svelte`:
+
+```svelte title="src/lib/VercelAnalytics.svelte"
+<script lang="ts">
+  import { getCookieYes, useConsentCategory } from "@cookieyes/sveltekit";
+  import { vercelBeforeSend } from "@cookieyes/scripts";
+  import { injectAnalytics } from "@vercel/analytics/sveltekit";
+
+  const analytics = useConsentCategory("analytics");
+  let ready = $state(false);
+  // injectAnalytics() adds a page listener on every call, so call it once.
+  let started = false;
+
+  $effect(() => {
+    getCookieYes().integrationsReady.then(() => (ready = true));
+  });
+  $effect(() => {
+    if (ready && analytics.current && !started) {
+      started = true;
+      injectAnalytics({ beforeSend: vercelBeforeSend });
+    }
+  });
+</script>
+```
+
+</Framework>
+<Framework when="astro">
+
+Replace Vercel's `<Analytics />` with this script in your layout. Vercel's Astro component starts Vercel on every page load, before consent, so the script uses Vercel's plain `inject()`.
+
+```astro title="src/layouts/Layout.astro"
+<script>
+  import { getCookieYes, onConsentChange } from "@cookieyes/astro/client";
+  import { vercelBeforeSend } from "@cookieyes/scripts";
+  import { inject } from "@vercel/analytics";
+
+  getCookieYes()
+    .then((runtime) => runtime.integrationsReady)
+    .then(() => {
+      onConsentChange("change", ({ categories }) => {
+        if (categories.analytics) inject({ beforeSend: vercelBeforeSend });
+      });
+    });
+</script>
+```
+
+</Framework>
+<Framework when="core">
+
+Remove Vercel's `<script>` tag from your page, and start Vercel from the same file:
+
+```ts title="src/consent.ts"
+import { initCookieYes } from "@cookieyes/core";
+import { vercelAnalytics, vercelBeforeSend } from "@cookieyes/scripts";
+import { inject } from "@vercel/analytics";
+
+const { consentStore, integrationsReady } = initCookieYes({
+  mode: "cookie-only",
+  regulation: "GDPR",
+  integrations: [vercelAnalytics()],
+});
+
+integrationsReady.then(() => {
+  consentStore.on("change", ({ categories }) => {
+    if (categories.analytics) inject({ beforeSend: vercelBeforeSend });
+  });
+});
+```
+
+</Framework>
+
+Waiting for `integrationsReady` matters. Without it, a returning visitor's first page view can reach `vercelBeforeSend` before CookieYes has set it up, and is dropped.
+
+### Use your own beforeSend too
+
+Vercel keeps only one `beforeSend`. To change events as well, call `vercelBeforeSend` first, in a function declared outside your component:
+
+```ts
+import { vercelBeforeSend } from "@cookieyes/scripts";
+import type { BeforeSendEvent } from "@vercel/analytics";
+
+export const beforeSend = (event: BeforeSendEvent) =>
+  vercelBeforeSend(event) && { ...event, url: event.url.replace(/\?.*$/, "") };
+```
+
+Pass `beforeSend` where the examples above pass `vercelBeforeSend`.
+
+## Options
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `category` | `"analytics"` | The category the visitor must grant. Check the same category where you start Vercel |
+
+## Good to know
+
+- **Withdrawal keeps the script but stops all sending.** Vercel's script cannot be removed once it runs. `vercelBeforeSend` drops every page view and event until the visitor accepts again.
+- **Vercel only sends from a Vercel deployment.** In development it loads a debug script that only logs to the console, and it sends nothing from a browser driven by automation tools.
+- **Vercel Web Analytics sets no cookies.** Whether it needs consent on your site is a question for your own legal advice; this setup waits for consent either way.
+- **Custom events** sent with Vercel's `track()` are dropped without consent. With pre-release 2.1 versions of `@vercel/analytics`, `track()`, `identify()` and `group()` calls made before the visitor accepts are held and sent once they accept, so call them only after consent. `identify()` and `group()` also keep the ID in localStorage until you call Vercel's `reset()`.
+- **Server-side `track()`** from `@vercel/analytics/server` does not pass through `vercelBeforeSend`. Check consent on your server first: see [Read a returning visitor's consent on the server](/docs/hooks/low-level-hooks#read-a-returning-visitors-consent-on-the-server).
+<Framework when="astro">
+- **No route grouping.** Vercel's plain `inject()` reports each page by its path, not by its route pattern. A `<ClientRouter />` navigation that replaces the history entry is not counted.
+</Framework>
+
+## Check it works
+
+Open your Vercel deployment in a private window and filter the Network tab to `_vercel/insights`.
+
+1. Before a decision: no request.
+2. Accept: `script.js` loads and a `view` request is sent.
+3. Withdraw consent in the preferences dialog, then move to another page: no new `view` request.
+4. Accept again: `view` requests start again, with no reload.
+
+<Framework when="nextjs react">
+
+The [devtools panel](/docs/devtools) shows the integration as `active`, or `silenced` while consent is withdrawn.
+
+</Framework>
+
+## Common mistakes
+
+**Vercel sends page views before the visitor accepts.**
+Vercel is still started somewhere else, for example its `<Analytics />` in a layout or its HTML snippet. Remove it and keep only the code above.
+
+**Nothing reaches Vercel after the visitor accepts.**
+`vercelAnalytics()` is missing from your integrations. In development the console says so.
+
+**Withdrawing consent does not stop page views.**
+`vercelBeforeSend` is not passed, or another `beforeSend` set elsewhere replaced it.
+
+## Next steps
+
+- [Overview](/docs/integrations): the other integrations

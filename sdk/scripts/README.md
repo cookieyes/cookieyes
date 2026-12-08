@@ -53,6 +53,7 @@ already use.
 | `microsoftUet(config)` | Microsoft Advertising UET (conversion tracking), consent-gated, with Microsoft's consent signal. |
 | `tiktokPixel(config)` | TikTok Pixel (conversion tracking), consent-gated, with TikTok's consent calls. |
 | `mixpanel(config)` / `mixpanelSync(config)` | Mixpanel (product analytics), consent-gated, with Mixpanel's own opt-in and opt-out. |
+| `vercelAnalytics(config)` / `vercelBeforeSend` | Vercel Web Analytics (cookie-free): you keep `@vercel/analytics`, we drop its events without consent. |
 | `customScript(config)` | Gate any third-party `<script>` that has no dedicated preset. |
 | `createQueue()` / `flushQueue()` | The queue/stub pattern most tracking scripts use, so early calls aren't lost. |
 
@@ -593,6 +594,26 @@ mixpanelSync({ deleteProfileOnWithdraw: true });
 - **Do Not Track:** Mixpanel honours it by default, so a DNT visitor is not tracked even
   after accepting; `initOptions: { ignore_dnt: true }` changes that.
 
+### `vercelAnalytics(config)` / `vercelBeforeSend`
+
+Vercel Web Analytics, loaded by Vercel's own `@vercel/analytics`. The integration loads nothing:
+it tells `vercelBeforeSend` whether the visitor has granted the category.
+
+```ts
+vercelAnalytics({
+  category: "analytics", // optional: the category that gates it (default "analytics")
+});
+```
+
+- **Start Vercel only after consent**, and after `integrationsReady` has resolved, with
+  `beforeSend: vercelBeforeSend`. Without the wait, a returning visitor's first page view can
+  be dropped. Code for each framework:
+  [Vercel Web Analytics](https://developers.cookieyes.com/docs/nextjs/integrations/vercel-analytics).
+- **`onRevoke: "silence"`:** Vercel's script cannot be unloaded, so after a withdrawal
+  `vercelBeforeSend` drops every page view and event. No reload. A re-grant sends again.
+- **Your own `beforeSend`:** Vercel keeps only one, so call ours first:
+  `(event) => vercelBeforeSend(event) && redact(event)`.
+
 ### `customScript(config)`
 
 Gate any one-off third-party script behind consent.
@@ -711,6 +732,7 @@ Whether you must guard a vendor call depends on what the preset does on revoke:
 | **Matomo** | `window._paq` | Use `matomoEvent()` / `matomoPageView()`, or guard a direct push: `window._paq?.push(…)`. `_paq` does not exist until the tracker loads (in `"consent"` mode, until consent). After a withdrawal Matomo holds pushed calls in memory and the integration discards them on re-grant. |
 | **Microsoft UET** | `window.uetq` | Use `uetEvent()` / `uetPageLoad()`, or guard a direct push: `window.uetq?.push(…)`. In `"basic"` mode `uetq` does not exist until consent, and after a withdrawal the silenced tag drops every push. In `"advanced"` mode a push while denied sends a cookieless beacon. |
 | **TikTok Pixel** | `window.ttq` | Use `tiktokTrack()` / `tiktokPage()` / `tiktokIdentify()`, or guard a direct call: `window.ttq?.track(…)`. `ttq` does not exist until consent. After a withdrawal the pixel drops direct calls too, but a call still makes it write a fresh `ttcsid` cookie, so prefer the helpers, which drop the call first. |
+| **Vercel** | `window.va` | Use Vercel's `track()` only after consent: up to 2.0 it does nothing before Vercel starts, but the 2.1 pre-releases hold it and send it on accept. `vercelBeforeSend` drops it after a withdrawal. |
 | **Mixpanel** | `window.mixpanel` | Use `mixpanelTrack()` and the other helpers, or guard a direct call: `window.mixpanel?.track(…)`. In `"stop"` mode `mixpanel` does not exist until consent. After a withdrawal Mixpanel's own opt-out drops direct calls, but `identify()` and `register()` keep their values in memory until a re-grant; the helpers drop those too. |
 
 ### Testing your integration

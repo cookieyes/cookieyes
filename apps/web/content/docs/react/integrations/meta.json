@@ -19,6 +19,7 @@
     "posthog",
     "segment",
     "tiktok-pixel",
+    "vercel-analytics",
     "--- Embeds ---",
     "youtube",
     "google-maps",
