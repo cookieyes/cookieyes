@@ -442,24 +442,12 @@ linkedinInsight({
 });
 ```
 
-- **`onRevoke: "silence"`:** nothing loads until consent (`load: "afterConsent"`): no script,
-  no `lintrk`, no partner id on the page, nothing stored. On withdrawal `window.lintrk` is
-  replaced by a function that drops calls, so no conversion is sent; the partner id and the
-  visitor's hashed email are cleared; and `li_adsId`, `li_hem`, `li_fat_id` and `li_giant` are
-  deleted. A re-grant on the same page puts `lintrk` and the partner id back; the script is
-  never loaded twice.
-- **LinkedIn offers no supported way to switch its tag off.** Its own page-visit, click and
-  time-on-page reports go on, without your partner id, until the next page load. **Set
-  `reloadOnRevoke: true`** to reload at once.
-- **Reload notice instead:** call `registerStopHandler({ id: "linkedin-insight", category:
-  "advertisement", needsReload: true })` **before** `initCookieYes()` (it reads the list once,
-  at start) and render `<ReloadNotice />`. The deprecated
-  `builtInIntegrations: [{ vendor: "linkedin" }]` loaded nothing and did only this.
-- **Send conversions** with `linkedinTrack(conversionId, { eventId })` (`eventId` sent as
-  `event_id`), for example `linkedinTrack(9876543, { eventId: "order-1001" })`, and the
-  visitor's email for enhanced matching with `linkedinSetUserData({ email })`. Both do nothing
-  before consent or after withdrawal (one console message in development). Calls outside
-  consent are dropped, never queued.
+- **`onRevoke: "silence"`:** nothing loads or is stored until consent. On withdrawal,
+  conversions stop and the tag's data on your site is deleted.
+- **Set `reloadOnRevoke: true`.** LinkedIn offers no supported way to stop its tag, so without
+  a reload it keeps reporting page visits until the next page load.
+- **Send conversions** with `linkedinTrack(9876543, { eventId: "order-1001" })`, and an email
+  for enhanced matching with `linkedinSetUserData({ email })`. Both do nothing without consent.
 
 ### `matomoAnalytics(config)`
 
