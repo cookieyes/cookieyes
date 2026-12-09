@@ -1,0 +1,417 @@
+---
+title: Vercel Speed Insights
+description: Start Vercel Speed Insights only after performance consent, and stop it sending when consent is withdrawn.
+frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit, astro, core]
+---
+
+`vercelSpeedInsights()` and `speedInsightsBeforeSend` keep Vercel Speed Insights from sending anything until the visitor grants the performance category. You keep Vercel's own `@vercel/speed-insights` package and start it only after consent. When consent is withdrawn, nothing more is sent from that page.
+
+## Set it up
+
+<Framework when="nextjs react core">
+
+Install the integrations package and add `vercelSpeedInsights()` to the `initCookieYes()` call you already have:
+
+</Framework>
+<Framework when="vue">
+
+Install the integrations package and add `vercelSpeedInsights()` to the config you pass to `app.use(CookieYes, config)`:
+
+</Framework>
+<Framework when="astro">
+
+Install the integrations package and add `vercelSpeedInsights()` to `integrations` in `src/cookieyes.client.ts`:
+
+</Framework>
+<Framework when="nuxt">
+
+Install the integrations package and add `vercelSpeedInsights()` to `cookieyes.integrations` in `app/app.config.ts`:
+
+</Framework>
+<Framework when="svelte">
+
+Install the integrations package and add `vercelSpeedInsights()` to the config you pass to `<CookieYesProvider>`:
+
+</Framework>
+<Framework when="sveltekit">
+
+Install the integrations package and add `vercelSpeedInsights()` to the config in `src/lib/cookieyes.ts`:
+
+</Framework>
+
+```npm
+npm install @cookieyes/scripts
+```
+
+<Framework when="nextjs react">
+
+```tsx title="app/consent-manager.tsx"
+"use client";
+
+import { initCookieYes } from "@cookieyes/react";
+import { vercelSpeedInsights } from "@cookieyes/scripts";
+
+initCookieYes({
+  mode: "cookie-only",
+  regulation: "GDPR",
+  integrations: [vercelSpeedInsights()],
+});
+```
+
+</Framework>
+<Framework when="vue">
+
+```ts title="src/consent-manager.ts"
+import type { App } from "vue";
+import { CookieYes, type CookieYesConfig } from "@cookieyes/vue";
+import { vercelSpeedInsights } from "@cookieyes/scripts";
+import "@cookieyes/vue/styles.css";
+
+const config: CookieYesConfig = {
+  mode: "cookie-only",
+  regulation: "GDPR",
+  integrations: [vercelSpeedInsights()],
+};
+
+export function setupConsent(app: App): void {
+  app.use(CookieYes, config);
+}
+```
+
+</Framework>
+<Framework when="astro">
+
+```ts title="src/cookieyes.client.ts"
+import type { CookieYesConfig } from "@cookieyes/astro";
+import { vercelSpeedInsights } from "@cookieyes/scripts";
+
+export default {
+  integrations: [vercelSpeedInsights()],
+} satisfies Partial<CookieYesConfig>;
+```
+
+</Framework>
+<Framework when="nuxt">
+
+```ts title="app/app.config.ts"
+import { vercelSpeedInsights } from "@cookieyes/scripts";
+
+export default defineAppConfig({
+  cookieyes: {
+    integrations: [vercelSpeedInsights()],
+  },
+});
+```
+
+</Framework>
+<Framework when="svelte">
+
+```ts title="src/lib/cookieyes.ts"
+import type { CookieYesConfig } from "@cookieyes/svelte";
+import { vercelSpeedInsights } from "@cookieyes/scripts";
+
+export const config: CookieYesConfig = {
+  mode: "cookie-only",
+  regulation: "GDPR",
+  integrations: [vercelSpeedInsights()],
+};
+```
+
+</Framework>
+<Framework when="sveltekit">
+
+```ts title="src/lib/cookieyes.ts"
+import type { CookieYesConfig } from "@cookieyes/sveltekit";
+import { vercelSpeedInsights } from "@cookieyes/scripts";
+
+export const config: CookieYesConfig = {
+  mode: "cookie-only",
+  regulation: "GDPR",
+  integrations: [vercelSpeedInsights()],
+};
+```
+
+</Framework>
+
+### Start Vercel after consent
+
+<Framework when="nextjs">
+
+Replace Vercel's `<SpeedInsights />` in `app/layout.tsx` with this component:
+
+```tsx title="app/vercel-speed-insights.tsx"
+"use client";
+
+import { getCookieYes, useConsentCategory } from "@cookieyes/react";
+import { speedInsightsBeforeSend } from "@cookieyes/scripts";
+import { SpeedInsights } from "@vercel/speed-insights/next";
+import { useEffect, useState } from "react";
+
+export function VercelSpeedInsights() {
+  const granted = useConsentCategory("performance");
+  const [ready, setReady] = useState(false);
+  const [started, setStarted] = useState(false);
+
+  useEffect(() => {
+    getCookieYes().integrationsReady.then(() => setReady(true));
+  }, []);
+  useEffect(() => {
+    if (ready && granted) setStarted(true);
+  }, [ready, granted]);
+
+  // Kept after a withdrawal: Vercel's script cannot be removed, and
+  // speedInsightsBeforeSend drops its reports.
+  return started ? <SpeedInsights beforeSend={speedInsightsBeforeSend} /> : null;
+}
+```
+
+</Framework>
+<Framework when="react">
+
+Replace Vercel's `<SpeedInsights />` with this component:
+
+```tsx title="app/vercel-speed-insights.tsx"
+import { getCookieYes, useConsentCategory } from "@cookieyes/react";
+import { speedInsightsBeforeSend } from "@cookieyes/scripts";
+import { SpeedInsights } from "@vercel/speed-insights/react";
+import { useEffect, useState } from "react";
+
+export function VercelSpeedInsights() {
+  const granted = useConsentCategory("performance");
+  const [ready, setReady] = useState(false);
+  const [started, setStarted] = useState(false);
+
+  useEffect(() => {
+    getCookieYes().integrationsReady.then(() => setReady(true));
+  }, []);
+  useEffect(() => {
+    if (ready && granted) setStarted(true);
+  }, [ready, granted]);
+
+  // Kept after a withdrawal: Vercel's script cannot be removed, and
+  // speedInsightsBeforeSend drops its reports.
+  return started ? <SpeedInsights beforeSend={speedInsightsBeforeSend} /> : null;
+}
+```
+
+</Framework>
+<Framework when="vue">
+
+Replace Vercel's `<SpeedInsights />` in `App.vue` with this component. Vercel's Vue component needs `vue-router` installed.
+
+```vue title="src/components/VercelSpeedInsights.vue"
+<script setup lang="ts">
+import { getCookieYes, useConsentCategory } from "@cookieyes/vue";
+import { speedInsightsBeforeSend } from "@cookieyes/scripts";
+import { SpeedInsights } from "@vercel/speed-insights/vue";
+import { onMounted, ref, watch } from "vue";
+
+const granted = useConsentCategory("performance");
+const ready = ref(false);
+// Kept after a withdrawal: Vercel's script cannot be removed, and
+// speedInsightsBeforeSend drops its reports.
+const started = ref(false);
+
+onMounted(() => {
+  getCookieYes().integrationsReady.then(() => {
+    ready.value = true;
+  });
+});
+watch([ready, granted], () => {
+  if (ready.value && granted.value) started.value = true;
+});
+</script>
+
+<template>
+  <SpeedInsights v-if="started" :before-send="speedInsightsBeforeSend" />
+</template>
+```
+
+</Framework>
+<Framework when="nuxt">
+
+Remove `"@vercel/speed-insights"` from `modules` in `nuxt.config.ts`: Vercel's module starts it for every visitor and cannot take `beforeSend`. Add this component and render `<VercelSpeedInsights />` in `app/app.vue`:
+
+```vue title="app/components/VercelSpeedInsights.vue"
+<script setup lang="ts">
+import { speedInsightsBeforeSend } from "@cookieyes/scripts";
+import { SpeedInsights } from "@vercel/speed-insights/nuxt/runtime";
+
+const granted = useConsentCategory("performance");
+const ready = ref(false);
+// Kept after a withdrawal: Vercel's script cannot be removed, and
+// speedInsightsBeforeSend drops its reports.
+const started = ref(false);
+
+onMounted(() => {
+  getCookieYes().integrationsReady.then(() => {
+    ready.value = true;
+  });
+});
+watch([ready, granted], () => {
+  if (ready.value && granted.value) started.value = true;
+});
+</script>
+
+<template>
+  <SpeedInsights v-if="started" :before-send="speedInsightsBeforeSend" />
+</template>
+```
+
+</Framework>
+<Framework when="svelte">
+
+Add this component and render `<VercelSpeedInsights />` inside `<CookieYesProvider>`:
+
+```svelte title="src/lib/VercelSpeedInsights.svelte"
+<script lang="ts">
+  import { getCookieYes, useConsentCategory } from "@cookieyes/svelte";
+  import { speedInsightsBeforeSend } from "@cookieyes/scripts";
+  import { injectSpeedInsights } from "@vercel/speed-insights";
+
+  const granted = useConsentCategory("performance");
+  let ready = $state(false);
+
+  $effect(() => {
+    getCookieYes().integrationsReady.then(() => (ready = true));
+  });
+  $effect(() => {
+    if (ready && granted.current) injectSpeedInsights({ beforeSend: speedInsightsBeforeSend });
+  });
+</script>
+```
+
+</Framework>
+<Framework when="sveltekit">
+
+Remove Vercel's own `injectSpeedInsights()` call. Add this component and render `<VercelSpeedInsights />` inside `<CookieYesRoot>` in `src/routes/+layout.svelte`:
+
+```svelte title="src/lib/VercelSpeedInsights.svelte"
+<script lang="ts">
+  import { getCookieYes, useConsentCategory } from "@cookieyes/sveltekit";
+  import { speedInsightsBeforeSend } from "@cookieyes/scripts";
+  import { injectSpeedInsights } from "@vercel/speed-insights/sveltekit";
+
+  const granted = useConsentCategory("performance");
+  let ready = $state(false);
+
+  $effect(() => {
+    getCookieYes().integrationsReady.then(() => (ready = true));
+  });
+  $effect(() => {
+    if (ready && granted.current) injectSpeedInsights({ beforeSend: speedInsightsBeforeSend });
+  });
+</script>
+```
+
+</Framework>
+<Framework when="astro">
+
+Replace Vercel's `<SpeedInsights />` with this script in your layout. Vercel's Astro component starts Vercel on every page load, before consent, so the script uses Vercel's plain `injectSpeedInsights()`.
+
+```astro title="src/layouts/Layout.astro"
+<script>
+  import { getCookieYes, onConsentChange } from "@cookieyes/astro/client";
+  import { speedInsightsBeforeSend } from "@cookieyes/scripts";
+  import { injectSpeedInsights } from "@vercel/speed-insights";
+
+  getCookieYes()
+    .then((runtime) => runtime.integrationsReady)
+    .then(() => {
+      onConsentChange("change", ({ categories }) => {
+        if (categories.performance) injectSpeedInsights({ beforeSend: speedInsightsBeforeSend });
+      });
+    });
+</script>
+```
+
+</Framework>
+<Framework when="core">
+
+Remove Vercel's `<script>` tag from your page, and start Vercel from the same file:
+
+```ts title="src/consent.ts"
+import { initCookieYes } from "@cookieyes/core";
+import { speedInsightsBeforeSend, vercelSpeedInsights } from "@cookieyes/scripts";
+import { injectSpeedInsights } from "@vercel/speed-insights";
+
+const { consentStore, integrationsReady } = initCookieYes({
+  mode: "cookie-only",
+  regulation: "GDPR",
+  integrations: [vercelSpeedInsights()],
+});
+
+integrationsReady.then(() => {
+  consentStore.on("change", ({ categories }) => {
+    if (categories.performance) injectSpeedInsights({ beforeSend: speedInsightsBeforeSend });
+  });
+});
+```
+
+</Framework>
+
+Waiting for `integrationsReady` matters. Without it, a returning visitor's first reports can reach `speedInsightsBeforeSend` before CookieYes has set it up, and are dropped.
+
+### Use your own beforeSend too
+
+Vercel keeps only one `beforeSend`. To change reports as well, call `speedInsightsBeforeSend` first, in a function declared outside your component:
+
+```ts
+import { speedInsightsBeforeSend } from "@cookieyes/scripts";
+import type { BeforeSendMiddleware } from "@vercel/speed-insights";
+
+export const beforeSend: BeforeSendMiddleware = (data) =>
+  speedInsightsBeforeSend(data) && { ...data, url: data.url.replace(/\?.*$/, "") };
+```
+
+Pass `beforeSend` where the examples above pass `speedInsightsBeforeSend`.
+
+## Options
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `category` | `"performance"` | The category the visitor must grant. Check the same category where you start Vercel |
+
+## Good to know
+
+- **The page where the visitor accepts is reported too.** Vercel measures from the start of the page, so after the visitor accepts it also reports how fast that page loaded, and how quickly it answered the first click or key press and any slow ones made before accepting. It can name the field that was used, but never what was typed.
+- **After a withdrawal, nothing more is sent from that page, even if the visitor accepts again.** Reports start again on the next full page load. Vercel's script keeps what it measured while consent was off and would send it later, so the gate stays closed.
+- **Vercel's script sets no cookies and stores nothing in the browser.** Whether it needs consent on your site is a question for your own legal advice; this setup waits for consent either way.
+- **Vercel only sends from a Vercel deployment.** In development it loads a debug script that logs reports to the console instead of sending them, and it sends nothing from a browser driven by automation tools.
+<Framework when="react">
+- **Reports are grouped by page address.** Vercel's React component does not know your routes. To group them by route, pass its `route` prop, for example `route="/blog/[slug]"`.
+</Framework>
+<Framework when="svelte astro core">
+- **Reports are grouped by page address, not by route.** Vercel's plain `injectSpeedInsights()` does not know your routes.
+</Framework>
+
+## Check it works
+
+Open your Vercel deployment in a private window and filter the Network tab to `vitals`. Vercel sends reports when the tab is hidden, so switch to another tab and back after each step.
+
+1. Before a decision: no request.
+2. Accept: a `vitals` request is sent.
+3. Withdraw consent in the preferences dialog: no new `vitals` request.
+4. Accept again: still no request from this page. Reload: `vitals` requests start again.
+
+<Framework when="nextjs react">
+
+The [devtools panel](/docs/devtools) shows the integration as `active`, or `silenced` while consent is withdrawn.
+
+</Framework>
+
+## Common mistakes
+
+**Vercel sends reports before the visitor accepts.**
+Vercel is still started somewhere else, for example its `<SpeedInsights />` in a layout or its HTML snippet. Remove it and keep only the code above.
+
+**Nothing reaches Vercel after the visitor accepts.**
+`vercelSpeedInsights()` is missing from your integrations, or the visitor accepted analytics but not performance. In development the console says when `vercelSpeedInsights()` is missing.
+
+**Withdrawing consent does not stop reports.**
+`speedInsightsBeforeSend` is not passed, or another `beforeSend` set elsewhere replaced it.
+
+## Next steps
+
+- [Vercel Web Analytics](/docs/integrations/vercel-analytics): the same setup for page views
+- [Overview](/docs/integrations): the other integrations

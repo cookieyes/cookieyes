@@ -90,6 +90,7 @@ const ENABLED_FILES = [
   "integrations/tiktok-pixel.mdx",
   "integrations/linkedin-insight.mdx",
   "integrations/vercel-analytics.mdx",
+  "integrations/vercel-speed-insights.mdx",
   "integrations/youtube.mdx",
   "integrations/google-maps.mdx",
   "integrations/mixpanel.mdx",
@@ -401,8 +402,9 @@ function writeBaseTsconfig() {
 // which `strict` would otherwise reject.
 // The Self-host pages mount `@cookieyes/backend` in the reader's own server and
 // database client; those, and the Bun and Deno globals, are stubbed the same way.
-// The Vercel Web Analytics page starts the reader's own `@vercel/analytics`. Its stub types
-// the event, so the page's own-beforeSend example is checked; the subpaths are untyped.
+// The Vercel Web Analytics and Speed Insights pages start the reader's own `@vercel/analytics`
+// and `@vercel/speed-insights`. Their stubs type the event, so each page's own-beforeSend
+// example is checked; the subpaths are untyped.
 const READER_TOOLING = [
   'declare module "@/*";',
   'declare module "@testing-library/react";',
@@ -433,6 +435,14 @@ const READER_TOOLING = [
   "  export const inject: (props?: Record<string, unknown>) => void;",
   "}",
   'declare module "@vercel/analytics/*";',
+  'declare module "@vercel/speed-insights" {',
+  '  type BeforeSendEvent = { type: "vital"; url: string; route?: string };',
+  "  export type BeforeSendMiddleware = (",
+  "    event: BeforeSendEvent,",
+  "  ) => BeforeSendEvent | null | undefined | false;",
+  "  export const injectSpeedInsights: (props?: Record<string, unknown>) => void;",
+  "}",
+  'declare module "@vercel/speed-insights/*";',
   "declare const Bun: { serve(options: { fetch: (request: Request) => Promise<Response> }): unknown };",
   "declare const Deno: { serve(handler: (request: Request) => Promise<Response>): unknown };",
   "",

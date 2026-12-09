@@ -680,8 +680,8 @@
                                  dark mark; see .cy-logo-ahrefs below), tiktok-pixel
                                  (the designer's mark takes the ink colour of the theme)
                                  and mixpanel (a light and a dark mark again), and
-                                 vercel-analytics (Vercel's own black and white symbols,
-                                 unchanged, as its brand rules ask)
+                                 vercel-analytics and vercel-speed-insights (Vercel's own
+                                 black and white symbols, unchanged, as its brand rules ask)
 
    Brand hexes are fixed in both themes, never a --cy-doc-* token — the same rule
    SidebarControls.tsx documents for its framework logos: "a brand mark that flips
@@ -709,7 +709,8 @@
 #nd-sidebar a[href$="/integrations/posthog"]::before,
 #nd-sidebar a[href$="/integrations/segment"]::before,
 #nd-sidebar a[href$="/integrations/tiktok-pixel"]::before,
-#nd-sidebar a[href$="/integrations/vercel-analytics"]::before {
+#nd-sidebar a[href$="/integrations/vercel-analytics"]::before,
+#nd-sidebar a[href$="/integrations/vercel-speed-insights"]::before {
   content: "";
   display: inline-block;
   width: 18px;
@@ -799,12 +800,14 @@
 }
 
 .cy-logo-vercel,
-#nd-sidebar a[href$="/integrations/vercel-analytics"]::before {
+#nd-sidebar a[href$="/integrations/vercel-analytics"]::before,
+#nd-sidebar a[href$="/integrations/vercel-speed-insights"]::before {
   background: url(/figma-logos/vercel-analytics-light.svg) center / contain no-repeat;
 }
 
 .dark .cy-logo-vercel,
-.dark #nd-sidebar a[href$="/integrations/vercel-analytics"]::before {
+.dark #nd-sidebar a[href$="/integrations/vercel-analytics"]::before,
+.dark #nd-sidebar a[href$="/integrations/vercel-speed-insights"]::before {
   background-image: url(/figma-logos/vercel-analytics-dark.svg);
 }
 
