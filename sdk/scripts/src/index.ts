@@ -81,3 +81,8 @@ export {
   vercelAnalytics,
   vercelBeforeSend,
 } from "./vercel-analytics.js";
+export {
+  speedInsightsBeforeSend,
+  type VercelSpeedInsightsConfig,
+  vercelSpeedInsights,
+} from "./vercel-speed-insights.js";
