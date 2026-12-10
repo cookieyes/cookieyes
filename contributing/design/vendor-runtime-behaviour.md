@@ -246,3 +246,51 @@ inject with `beforeSend: () => null`, then call `history.pushState` to a new pat
 `va("event", { name: "x" })`: no request may reach `/_vercel/insights/view` or `/event`. Swap in
 `(e) => e` and repeat: both are sent. Also check that the npm package still never sends
 `enableCookie`.
+
+## Vercel Speed Insights (`sdk/scripts/src/vercel-speed-insights.ts`)
+
+The site loads Vercel's script with Vercel's own `@vercel/speed-insights` package; the integration
+only answers `speedInsightsBeforeSend`. `beforeSend` is documented by Vercel; the details below are
+not.
+
+**What we rely on.** The hosted `script.js` (script version 0.1.3) is served at
+`/_vercel/speed-insights/script.js` and sends to `/_vercel/speed-insights/vitals`; a Next.js app
+built on Vercel gets a random path instead, such as `/4b2ba749ad03c978/script.js` and `.../vitals`.
+It calls the current `beforeSend` for each report at the
+moment it sends, with `{ type: "vital", url, route, navigationType }` and no metric name, and drops
+the report when it returns any falsy value. A `beforeSend` that throws does not drop: the batch is
+kept and sent later. An async `beforeSend` gates nothing, because a promise is truthy. Only the
+returned `url` is used. It keeps one `beforeSend`, and a later registration replaces it without a
+signal; the package's `injectSpeedInsights()` registers it only when it adds the script, so a
+second call changes nothing. Nothing unloads the script and nothing else stops it, so `beforeSend`
+is the only stop. It sets no cookie and writes no localStorage, sessionStorage or IndexedDB. The
+production script exits at once when `navigator.webdriver` is set or the user agent contains
+`Headless`; the development script never sends and does not log dropped reports.
+
+**Why the gate stays closed until the next page load.** Reports measured while the gate is closed
+but not yet sent stay in the script and go out once it opens again. With no flush during a
+withdrawal (no tab hide, no 30-second timer, no page leave), the first request after a new grant
+carried an in-app route the visitor opened only while consent was off. No clean way to empty the
+script at withdrawal was found, so the integration keeps the gate closed for the rest of the page.
+The engine calls `silence()` on a withdrawal and also when the SDK is stopped for a restart, so the
+integration closes the gate only when consent is really off.
+
+**The page where the visitor accepts.** Started after a grant in the middle of a page, the script
+reports the past: TTFB and FCP at once, then LCP, CLS and INP at the next tab hide or page leave.
+INP covers the page's first input and slow inputs made before the start: their duration, pointer or
+keyboard, and for typing the field's selector, never the keys. The integration cannot filter this,
+because `beforeSend` is not told which metric it judges; the docs say so instead.
+
+**Last checked:** December 2026, first in a local browser lab (the hosted script, unchanged, served
+from a local stand-in to Chrome 158, repeated with a second, independent set of scripts), then live
+on a Vercel deployment of a Next.js 16.5 app with `@vercel/speed-insights/next` 2.1.1 and the built
+integration, in Chrome with `navigator.webdriver` and the user agent overridden. Live: nothing before
+a decision; reports after accepting; none after a withdrawal, nor after accepting again on the same
+page, while the same flush triggers did send with consent; reports again after a reload, with
+`route: "/blog/[slug]"` on a dynamic page. No `Set-Cookie` on the script or `vitals` responses, no
+browser storage. Speed Insights was not enabled in that project, yet both paths answered 200; the
+dashboard was not checked. Not checked in Firefox or Safari.
+
+**How to re-check.** On a page with the hosted script, override `navigator.webdriver`, register
+`beforeSend: () => null` and switch to another tab: no request may reach `vitals`. Swap in `(d) => d`, click once and switch tabs again: only
+reports measured after the swap are sent.

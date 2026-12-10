@@ -54,6 +54,7 @@ already use.
 | `tiktokPixel(config)` | TikTok Pixel (conversion tracking), consent-gated, with TikTok's consent calls. |
 | `mixpanel(config)` / `mixpanelSync(config)` | Mixpanel (product analytics), consent-gated, with Mixpanel's own opt-in and opt-out. |
 | `vercelAnalytics(config)` / `vercelBeforeSend` | Vercel Web Analytics (cookie-free): you keep `@vercel/analytics`, we drop its events without consent. |
+| `vercelSpeedInsights(config)` / `speedInsightsBeforeSend` | Vercel Speed Insights (cookie-free): you keep `@vercel/speed-insights`, we drop its reports without consent. |
 | `customScript(config)` | Gate any third-party `<script>` that has no dedicated preset. |
 | `createQueue()` / `flushQueue()` | The queue/stub pattern most tracking scripts use, so early calls aren't lost. |
 
@@ -613,6 +614,29 @@ vercelAnalytics({
   `vercelBeforeSend` drops every page view and event. No reload. A re-grant sends again.
 - **Your own `beforeSend`:** Vercel keeps only one, so call ours first:
   `(event) => vercelBeforeSend(event) && redact(event)`.
+
+### `vercelSpeedInsights(config)` / `speedInsightsBeforeSend`
+
+Vercel Speed Insights, loaded by Vercel's own `@vercel/speed-insights`. The integration loads
+nothing: it tells `speedInsightsBeforeSend` whether the visitor has granted the category.
+
+```ts
+vercelSpeedInsights({
+  category: "performance", // optional: the category that gates it (default "performance")
+});
+```
+
+- **Start Vercel only after consent**, and after `integrationsReady` has resolved, with
+  `beforeSend: speedInsightsBeforeSend`. Without the wait, a returning visitor's first reports can
+  be dropped. Code for each framework:
+  [Vercel Speed Insights](https://developers.cookieyes.com/docs/nextjs/integrations/vercel-speed-insights).
+- **`onRevoke: "silence"`:** Vercel's script cannot be unloaded, so after a withdrawal
+  `speedInsightsBeforeSend` drops every report until the next full page load, even after a new
+  grant: the script keeps what it measured while consent was off and would send it then.
+- **The page where the visitor accepts is reported too:** its load speed, and the first and slow
+  clicks or key presses made before accepting (never what was typed).
+- **Your own `beforeSend`:** Vercel keeps only one, so call ours first:
+  `(data) => speedInsightsBeforeSend(data) && redact(data)`.
 
 ### `customScript(config)`
 
