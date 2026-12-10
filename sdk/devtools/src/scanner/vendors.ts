@@ -353,8 +353,9 @@ export const VENDORS: readonly Vendor[] = [
     id: "reddit",
     name: "Reddit Pixel",
     category: AD,
-    hosts: ["redditstatic.com", "alb.reddit.com"],
-    cookies: ["_rdt_uuid"],
+    hosts: ["redditstatic.com", "alb.reddit.com", "pixel-config.reddit.com"],
+    cookies: ["_rdt_uuid", "_rdt_cid", "_rdt_em", "_rdt_pn", "_rdt_cfg"],
+    preset: 'redditPixel({ pixelId: "…" })',
   },
   { id: "quora", name: "Quora Pixel", category: AD, hosts: ["q.quora.com"] },
   {

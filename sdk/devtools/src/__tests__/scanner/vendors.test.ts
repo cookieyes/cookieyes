@@ -73,6 +73,7 @@ describe("VENDORS", () => {
     "tiktokPixel",
     "linkedinInsight",
     "mixpanel",
+    "redditPixel",
   ];
 
   it("has unique ids and a built-in category for every vendor", () => {
