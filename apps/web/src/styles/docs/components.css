@@ -674,7 +674,9 @@
      - flat mask + brand hex   : ga4, google-tag-manager, hotjar
      - flat mask + currentColor: google-ads, segment (no brand hex for these)
      - positioned background   : meta-pixel (not a flat silhouette)
-     - content: url(...)       : posthog, microsoft-clarity, matomo, microsoft-uet, linkedin-insight
+     - content: url(...)       : posthog, microsoft-clarity, matomo, microsoft-uet, linkedin-insight,
+                                 reddit-pixel (Reddit's round icon from Simple Icons, CC0, in
+                                 Reddit's orange on a white face, as Reddit's brand guide shows it)
                                  (multi-colour marks)
      - one image per theme     : ahrefs-analytics (the designer supplied a light and a
                                  dark mark; see .cy-logo-ahrefs below), tiktok-pixel
@@ -707,6 +709,7 @@
 #nd-sidebar a[href$="/integrations/microsoft-clarity"]::before,
 #nd-sidebar a[href$="/integrations/mixpanel"]::before,
 #nd-sidebar a[href$="/integrations/posthog"]::before,
+#nd-sidebar a[href$="/integrations/reddit-pixel"]::before,
 #nd-sidebar a[href$="/integrations/segment"]::before,
 #nd-sidebar a[href$="/integrations/tiktok-pixel"]::before,
 #nd-sidebar a[href$="/integrations/vercel-analytics"]::before,
@@ -748,6 +751,10 @@
 }
 #nd-sidebar a[href$="/integrations/linkedin-insight"]::before {
   content: url(/figma-logos/linkedin-insight.svg);
+}
+
+#nd-sidebar a[href$="/integrations/reddit-pixel"]::before {
+  content: url(/figma-logos/reddit-pixel.svg);
 }
 
 /* No brand hex exists for these two: the mock's #sbInt doesn't list them at all.

@@ -1,0 +1,387 @@
+---
+title: Reddit Pixel
+description: Load the Reddit Pixel only after advertising consent, send events only with consent, and stop it when consent is withdrawn.
+frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit, astro, core]
+---
+
+`redditPixel()` loads the Reddit Pixel only after the visitor grants the advertising category. When consent is withdrawn, it stops sending and its cookies are deleted, with no reload.
+
+## Set it up
+
+<Framework when="nextjs react core">
+
+Install the integrations package and add `redditPixel()` to the `initCookieYes()` call you already have. `pixelId` is the value in `rdt("init", "…")` in the base code from Reddit's Events Manager:
+
+</Framework>
+<Framework when="vue">
+
+Install the integrations package and add `redditPixel()` to the config you pass to `app.use(CookieYes, config)`. `pixelId` is the value in `rdt("init", "…")` in the base code from Reddit's Events Manager:
+
+</Framework>
+<Framework when="astro">
+
+Install the integrations package and add `redditPixel()` to `integrations` in `src/cookieyes.client.ts`. `pixelId` is the value in `rdt("init", "…")` in the base code from Reddit's Events Manager:
+
+</Framework>
+<Framework when="nuxt">
+
+Install the integrations package and add `redditPixel()` to `cookieyes.integrations` in `app/app.config.ts`. `pixelId` is the value in `rdt("init", "…")` in the base code from Reddit's Events Manager:
+
+</Framework>
+<Framework when="svelte">
+
+Install the integrations package and add `redditPixel()` to the config you pass to `<CookieYesProvider>`. `pixelId` is the value in `rdt("init", "…")` in the base code from Reddit's Events Manager:
+
+</Framework>
+<Framework when="sveltekit">
+
+Install the integrations package and add `redditPixel()` to the config in `src/lib/cookieyes.ts`. `pixelId` is the value in `rdt("init", "…")` in the base code from Reddit's Events Manager:
+
+</Framework>
+
+```npm
+npm install @cookieyes/scripts
+```
+
+<Framework when="nextjs react">
+
+```tsx title="app/consent-manager.tsx"
+"use client";
+
+import { initCookieYes } from "@cookieyes/react";
+import { redditPixel } from "@cookieyes/scripts";
+
+initCookieYes({
+  mode: "cookie-only",
+  regulation: "GDPR",
+  integrations: [redditPixel({ pixelId: "a2_abc123def456" })],
+});
+```
+
+</Framework>
+<Framework when="vue">
+
+```ts title="src/consent-manager.ts"
+import type { App } from "vue";
+import { CookieYes, type CookieYesConfig } from "@cookieyes/vue";
+import { redditPixel } from "@cookieyes/scripts";
+import "@cookieyes/vue/styles.css";
+
+const config: CookieYesConfig = {
+  mode: "cookie-only",
+  regulation: "GDPR",
+  integrations: [redditPixel({ pixelId: "a2_abc123def456" })],
+};
+
+export function setupConsent(app: App): void {
+  app.use(CookieYes, config);
+}
+```
+
+This is the `consent-manager.ts` from [Installation](/docs/getting-started/installation) with the integration added.
+
+</Framework>
+<Framework when="astro">
+
+```ts title="src/cookieyes.client.ts"
+import type { CookieYesConfig } from "@cookieyes/astro";
+import { redditPixel } from "@cookieyes/scripts";
+
+export default {
+  integrations: [redditPixel({ pixelId: "a2_abc123def456" })],
+} satisfies Partial<CookieYesConfig>;
+```
+
+`integrations` holds functions, so it goes in `src/cookieyes.client.ts`, not in the Astro config, which reaches the browser as JSON and drops functions. The integration merges the two, so `regulation` and the rest of your configuration stay in `astro.config.ts` from [Installation](/docs/getting-started/installation).
+
+</Framework>
+<Framework when="nuxt">
+
+```ts title="app/app.config.ts"
+import { redditPixel } from "@cookieyes/scripts";
+
+export default defineAppConfig({
+  cookieyes: {
+    integrations: [redditPixel({ pixelId: "a2_abc123def456" })],
+  },
+});
+```
+
+`integrations` holds functions, so it goes in `app.config.ts`, not `nuxt.config.ts`. The module merges it with the `cookieyes` key in `nuxt.config.ts` from [Installation](/docs/getting-started/installation), where `regulation` and the rest of your configuration stay.
+
+</Framework>
+<Framework when="svelte">
+
+```ts title="src/lib/cookieyes.ts"
+import type { CookieYesConfig } from "@cookieyes/svelte";
+import { redditPixel } from "@cookieyes/scripts";
+
+export const config: CookieYesConfig = {
+  mode: "cookie-only",
+  regulation: "GDPR",
+  integrations: [redditPixel({ pixelId: "a2_abc123def456" })],
+};
+```
+
+This is the `src/lib/cookieyes.ts` from [Installation](/docs/getting-started/installation) with the integration added.
+
+</Framework>
+<Framework when="sveltekit">
+
+```ts title="src/lib/cookieyes.ts"
+import type { CookieYesConfig } from "@cookieyes/sveltekit";
+import { redditPixel } from "@cookieyes/scripts";
+
+export const config: CookieYesConfig = {
+  mode: "cookie-only",
+  regulation: "GDPR",
+  integrations: [redditPixel({ pixelId: "a2_abc123def456" })],
+};
+```
+
+This is the `src/lib/cookieyes.ts` from [Installation](/docs/getting-started/installation) with the integration added.
+
+</Framework>
+<Framework when="core">
+
+```ts title="src/consent.ts"
+import { initCookieYes } from "@cookieyes/core";
+import { redditPixel } from "@cookieyes/scripts";
+
+initCookieYes({
+  mode: "cookie-only",
+  regulation: "GDPR",
+  integrations: [redditPixel({ pixelId: "a2_abc123def456" })],
+});
+```
+
+</Framework>
+
+### Single-page apps
+
+Reddit counts no route changes by itself. The integration counts the first page; call `redditTrack("PageVisit")` on every route change after it:
+
+<Framework when="nextjs">
+
+```tsx title="app/reddit-page-visits.tsx"
+"use client";
+
+import { redditTrack } from "@cookieyes/scripts";
+import { usePathname } from "next/navigation";
+import { useEffect, useRef } from "react";
+
+export function RedditPageVisits() {
+  const pathname = usePathname();
+  // Starts at the first page, which the integration counts.
+  const last = useRef(pathname);
+  useEffect(() => {
+    if (last.current === pathname) return;
+    last.current = pathname;
+    redditTrack("PageVisit");
+  }, [pathname]);
+  return null;
+}
+```
+
+Render `<RedditPageVisits />` once in your root layout.
+
+</Framework>
+<Framework when="react">
+
+With React Router:
+
+```tsx title="src/reddit-page-visits.tsx" check="false"
+import { redditTrack } from "@cookieyes/scripts";
+import { useEffect, useRef } from "react";
+import { useLocation } from "react-router-dom";
+
+export function RedditPageVisits() {
+  const { pathname } = useLocation();
+  // Starts at the first page, which the integration counts.
+  const last = useRef(pathname);
+  useEffect(() => {
+    if (last.current === pathname) return;
+    last.current = pathname;
+    redditTrack("PageVisit");
+  }, [pathname]);
+  return null;
+}
+```
+
+Render `<RedditPageVisits />` once inside your router.
+
+</Framework>
+<Framework when="vue">
+
+With Vue Router:
+
+```vue title="src/components/RedditPageVisits.vue" check="false"
+<script setup lang="ts">
+import { redditTrack } from "@cookieyes/scripts";
+import { START_LOCATION, useRouter } from "vue-router";
+
+// Skips the first navigation: the integration counts the first page.
+useRouter().afterEach((to, from, failure) => {
+  if (!failure && from !== START_LOCATION && to.path !== from.path) redditTrack("PageVisit");
+});
+</script>
+
+<template></template>
+```
+
+Render `<RedditPageVisits />` once in `App.vue`, next to `<RouterView />`.
+
+</Framework>
+<Framework when="nuxt">
+
+With Nuxt's router:
+
+```vue title="app/components/RedditPageVisits.vue"
+<script setup lang="ts">
+import { redditTrack } from "@cookieyes/scripts";
+
+const route = useRoute();
+
+// A watcher does not run for the first page: the integration counts it.
+watch(
+  () => route.path,
+  () => redditTrack("PageVisit"),
+);
+</script>
+
+<template></template>
+```
+
+Render `<RedditPageVisits />` once in `app/app.vue`, next to `<NuxtPage />`.
+
+</Framework>
+<Framework when="astro">
+
+Without `<ClientRouter />` every navigation loads a full page, and the integration counts each one. With it, pages change without a load, so count each route change:
+
+```astro title="src/components/RedditPageVisits.astro"
+<script>
+  import { redditTrack } from "@cookieyes/scripts";
+
+  let first = true;
+  document.addEventListener("astro:page-load", () => {
+    // The first page is counted by the integration.
+    if (first) {
+      first = false;
+      return;
+    }
+    redditTrack("PageVisit");
+  });
+</script>
+```
+
+Render `<RedditPageVisits />` once in the layout that holds `<ClientRouter />`. Astro runs this script once, so the listener is added once.
+
+</Framework>
+<Framework when="svelte">
+
+Svelte has no router of its own. Call `redditTrack("PageVisit")` from your router's navigation callback, after each client-side route change. Skip the first page: the integration counts it.
+
+</Framework>
+<Framework when="sveltekit">
+
+With SvelteKit's router:
+
+```svelte title="src/lib/RedditPageVisits.svelte"
+<script lang="ts">
+  import { afterNavigate } from "$app/navigation";
+  import { redditTrack } from "@cookieyes/scripts";
+
+  afterNavigate(({ type }) => {
+    // "enter" is the first page, which the integration counts.
+    if (type !== "enter") redditTrack("PageVisit");
+  });
+</script>
+```
+
+Render `<RedditPageVisits />` once in `src/routes/+layout.svelte`, inside `<CookieYesRoot>`.
+
+</Framework>
+<Framework when="core">
+
+```ts
+import { redditTrack } from "@cookieyes/scripts";
+
+redditTrack("PageVisit");
+```
+
+Call it after each client-side route change, not on the first page.
+
+</Framework>
+
+### Events
+
+```ts
+import { redditTrack } from "@cookieyes/scripts";
+
+redditTrack("Purchase", { value: 49.99, currency: "USD", itemCount: 1 });
+redditTrack("Custom", { customEventName: "NewsletterSignup" });
+```
+
+`redditTrack()` takes Reddit's standard events and `Custom` with a `customEventName` (Reddit allows 64 characters). Without consent, the call is dropped, not sent later.
+
+### Matching a logged-in visitor
+
+```ts
+import { redditTrack } from "@cookieyes/scripts";
+
+redditTrack("SignUp", { email: "jane@example.com", phoneNumber: "+15551234567", externalId: "user-42" });
+```
+
+Pass these only for a visitor who is logged in or typed them on this page. The pixel hashes them in the browser and keeps the email and phone hashes in its cookies for later events.
+
+## Options
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `pixelId` | required | The value in `rdt("init", "…")` from Events Manager |
+| `autoPageVisit` | `true` | Send a `PageVisit` when the pixel loads. Set `false` to call `redditTrack("PageVisit")` yourself |
+| `limitedDataUse` | unset | Reddit's Limited Data Use. Unset: on for CCPA visitors |
+| `reloadOnRevoke` | `false` | Reload the page when consent is withdrawn |
+| `category` | `"advertisement"` | The category the visitor must grant |
+
+## Good to know
+
+- **Cookies.** `_rdt_uuid`, `_rdt_cid`, `_rdt_em` and `_rdt_pn` on your domain for 90 days, and `_rdt_cfg` in sessionStorage. All are deleted on withdrawal. Reddit's own `rbu` cookie on `.reddit.com` (390 days) cannot be deleted by your site.
+- **Console errors after a withdrawal.** Reddit's script stays on the page. It sends nothing more, but if you set up events in Reddit's Events Manager or use automatic matching, it can log errors such as `window.rdt.sendEvent is not a function` until the next page load. `reloadOnRevoke: true` avoids them.
+- **Automatic matching.** This Reddit setting makes the pixel read email addresses and phone numbers from the page, including typed and hidden fields, and send them hashed. The integration cannot turn it off; do that in Reddit's Events Manager.
+- **What the pixel sends.** The page address, the previous page address and, if Reddit's settings turn it on, the page title, description and structured data.
+- **Ad clicks.** Reddit's click ID is not stored before consent. If the visitor accepts on the next page, reached by a full page load, the pixel reads it from the previous page address. After a client-side route change, it is lost.
+- **US privacy.** For a CCPA visitor, the integration turns on Reddit's Limited Data Use, with the country and state when the SDK knows the region. What Reddit does with it on its servers was not tested.
+- **Conversions API.** A visitor who refused advertising must be skipped on your server too. See [Read a returning visitor's consent on the server](/docs/hooks/low-level-hooks#read-a-returning-visitors-consent-on-the-server).
+
+## Check it works
+
+Open your site in a private window, filter the Network tab to `reddit` and watch the cookies.
+
+1. Before a decision: no request, and no cookie starting with `_rdt`.
+2. Accept: `pixel.js` loads, a request to `alb.reddit.com/rp` carries `PageVisit`, and `_rdt_uuid` appears.
+3. Withdraw consent in the preferences dialog: the `_rdt` cookies are gone. Change route and call `redditTrack()`: no new request.
+4. Accept again: events are sent again, with no second `pixel.js`.
+
+<Framework when="nextjs react">
+
+The [devtools panel](/docs/devtools) shows the integration as `active`, or `silenced` while consent is withdrawn.
+
+</Framework>
+
+## Common mistakes
+
+**The pixel tracks before the visitor accepts.**
+Reddit's base code, or a Reddit tag in a tag manager, is still on the page. Remove it.
+
+**Every page visit arrives twice.**
+Reddit's base code is still on the page, or you call `redditTrack("PageVisit")` on the first page while `autoPageVisit` is on.
+
+**`rdt is not defined` in the console.**
+A direct `rdt()` call ran before consent. Use `redditTrack()` instead.
+
+## Next steps
+
+- [Overview](/docs/integrations): the other integrations
+- [TikTok Pixel](/docs/integrations/tiktok-pixel): the same pattern for TikTok
