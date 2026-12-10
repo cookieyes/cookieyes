@@ -55,6 +55,7 @@ already use.
 | `mixpanel(config)` / `mixpanelSync(config)` | Mixpanel (product analytics), consent-gated, with Mixpanel's own opt-in and opt-out. |
 | `vercelAnalytics(config)` / `vercelBeforeSend` | Vercel Web Analytics (cookie-free): you keep `@vercel/analytics`, we drop its events without consent. |
 | `vercelSpeedInsights(config)` / `speedInsightsBeforeSend` | Vercel Speed Insights (cookie-free): you keep `@vercel/speed-insights`, we drop its reports without consent. |
+| `redditPixel(config)` | Reddit Pixel (conversion tracking), consent-gated, stopped on withdrawal without a reload. |
 | `customScript(config)` | Gate any third-party `<script>` that has no dedicated preset. |
 | `createQueue()` / `flushQueue()` | The queue/stub pattern most tracking scripts use, so early calls aren't lost. |
 
@@ -450,6 +451,30 @@ linkedinInsight({
   a reload it keeps reporting page visits until the next page load.
 - **Send conversions** with `linkedinTrack(9876543, { eventId: "order-1001" })`, and an email
   for enhanced matching with `linkedinSetUserData({ email })`. Both do nothing without consent.
+
+### `redditPixel(config)`
+
+Reddit Pixel (`rdt`), consent-gated.
+
+```ts
+redditPixel({
+  pixelId: "a2_abc123def456", // required: the value in rdt("init", "…") from Events Manager
+  autoPageVisit: true,        // optional: send a PageVisit when the pixel loads (default true)
+  limitedDataUse: true,       // optional: force Limited Data Use on or off (default: on for CCPA visitors)
+  reloadOnRevoke: false,      // optional: reload on withdrawal (default false)
+  category: "advertisement",  // optional: the category that gates it (default "advertisement")
+});
+```
+
+- **`onRevoke: "silence"`:** nothing loads or is stored until consent. Reddit has no consent
+  switch, so on withdrawal we turn its cookies off, swap `window.rdt` for an empty function
+  and delete its cookies and `_rdt_cfg`. Nothing more is sent, with no reload; Reddit's
+  leftover code can log console errors until the next page load (`reloadOnRevoke: true`
+  avoids them). A re-grant puts the real `rdt` back, without a second copy.
+- **Send events** with `redditTrack("Purchase", { value, currency })`. It does nothing
+  without consent. Reddit counts no route changes: call `redditTrack("PageVisit")` on each.
+- **Limited Data Use:** on for a US opt-out visitor (CCPA), with the country and state when
+  the region is known.
 
 ### `matomoAnalytics(config)`
 

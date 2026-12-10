@@ -46,6 +46,7 @@ Remove any vendor snippet that was pasted into the HTML by hand. The integration
 | Mixpanel | `mixpanel({ token })` | the project token from `mixpanel.init("…")` | `analytics` |
 | Vercel Web Analytics | `vercelAnalytics()`, plus `vercelBeforeSend` passed to Vercel | none | `analytics` |
 | Vercel Speed Insights | `vercelSpeedInsights()`, plus `speedInsightsBeforeSend` passed to Vercel | none | `performance` |
+| Reddit Pixel | `redditPixel({ pixelId })` | the id in `rdt("init", "…")` from Reddit's Events Manager | `advertisement` |
 | Any other script | `customScript({ id, src, category })` | script URL and a category | as given |
 
 The default categories are `necessary`, `functional`, `analytics`, `performance` and `advertisement`. Pass `category` to any integration to change it.
@@ -140,6 +141,7 @@ export const myVendor: Integration = {
 - Mixpanel: the default `onReject: "stop"` loads nothing until consent; `"silence"` loads it opted out on every page. Withdrawal uses Mixpanel's opt-out and, by default, deletes an identified user's profile (`deleteProfileOnWithdraw`). Send events with `mixpanelTrack("signup", { plan })`; it does nothing without consent.
 - Vercel Web Analytics: keep Vercel's own `@vercel/analytics`. Render its `<Analytics />` (or call its `inject()`) only once `integrationsReady` has resolved and the analytics category is granted, with `beforeSend={vercelBeforeSend}`, and remove every other place that starts Vercel (another `<Analytics />`, `inject()` or `injectAnalytics()`, or its HTML snippet); keep `track()` calls. In Nuxt, remove Vercel's module. Withdrawal drops every later event, with no reload. Full code per framework: https://developers.cookieyes.com/docs/nextjs/integrations/vercel-analytics
 - Vercel Speed Insights: the same pattern with Vercel's own `@vercel/speed-insights`. Render its `<SpeedInsights />` (or call its `injectSpeedInsights()`) only once `integrationsReady` has resolved and the performance category is granted, with `beforeSend={speedInsightsBeforeSend}`, and remove every other place that starts it. In Nuxt, remove Vercel's module. After a withdrawal no report is sent until the next full page load, even if the visitor accepts again. Full code per framework: https://developers.cookieyes.com/docs/nextjs/integrations/vercel-speed-insights
+- Reddit Pixel: nothing loads until consent. Reddit has no stop command, so on withdrawal the integration turns its cookies off, swaps `window.rdt` for an empty function and deletes its storage: nothing more is sent, with no reload, but Reddit's leftover code can log console errors until the next page load (`reloadOnRevoke: true` reloads instead). Reddit counts no route changes: call `redditTrack("PageVisit")` on each. Send events with `redditTrack("Purchase", { value, currency })`; it does nothing without consent.
 - A custom category must exist in the site's `categories` list, or the integration waits forever; the SDK logs a warning naming it.
 
 ## Verify

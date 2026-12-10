@@ -209,6 +209,55 @@ each `POST /wa/` body (gzip, then base64) must show `pids: []` and `hem: null`. 
 partner id or a hash means LinkedIn now keeps them in memory, and the withdrawal needs a reload.
 Also check that `insight.min.js` is still the full script, not a loader.
 
+## Reddit Pixel (`sdk/scripts/src/reddit-pixel.ts`)
+
+`rdt` accepts four commands, `init`, `track`, `disableFirstPartyCookies` and
+`enableFirstPartyCookies`: the script has no consent or stop command. The `optOut` init option only
+adds `opt_out=1` to each event; sending, cookies and page scanning go on. The behaviour below comes
+from `pixel.js` and a closed browser lab.
+
+**What we rely on.** `pixel.js` adds `sendEvent` to whatever `window.rdt` is, then sends the calls
+in `window.rdt.callQueue`; with no queue it throws there and starts nothing. Every send, from our
+helper, site code, events set up in Reddit's Events Manager and its page scanner, goes through
+`window.rdt`, so swapping it for an empty function stops all of them: after the swap, route changes,
+typed and pasted emails, dashboard clicks and direct calls sent nothing. A reference to the real
+`rdt` kept elsewhere still sends and can rewrite cookies. The stand-in must stay empty: one that
+copies `sendEvent` and `config` silences the page errors, but lets the scanner write `_rdt_em` again
+after the deletion. `disableFirstPartyCookies` deletes the cookies and stops writing them; it only
+works when called on the real `rdt`, so it goes first. Removing the script tag changes nothing. The
+script keeps running after the swap: its timers and scanner throw `window.rdt.sendEvent is not a
+function` and `Cannot set properties of undefined (setting 'auto_em')` where dashboard events or
+automatic matching are set up. Loading `pixel.js` a second time doubles every dashboard event, so a
+re-grant puts the real `rdt` back and calls `enableFirstPartyCookies`. The cookies `_rdt_uuid`,
+`_rdt_cid`, `_rdt_em` and `_rdt_pn` are written for 90 days on the widest parent domain, Secure and
+SameSite=Strict; `_rdt_cfg` stays in sessionStorage after the cookies are turned off. When `fetch`
+fails, an event is sent again as a `GET alb.reddit.com/rp.gif` image, so blocking `fetch` does not
+stop it. `dpm`, `dpcc` and `dprc` passed to `init` go with every event. The script reads no Global
+Privacy Control or Do Not Track signal.
+
+**What the pixel collects by itself.** On start it fetches its config from
+`pixel-config.reddit.com`. The config can switch on automatic matching, which reads email addresses
+and phone numbers from shown text, prefilled, typed, pasted, hidden and password fields, and sends
+them hashed with the next event; no init option turns it off. Every event carries the page address,
+keeping only the `rdt_cid` and `utm_*` parameters, and the previous page address; the config can add
+the page title, description, Open Graph and structured data. Before consent nothing is stored, but a
+pixel started on the page after an ad landing, reached by a full page load, reads the click id from
+the referrer and stores `_rdt_cid`; after a client-side route change it is lost. Reddit's servers
+answer events with a third-party `rbu` cookie on `.reddit.com` for 390 days (seen on live sites, not
+in the lab).
+
+**Last checked:** December 2026, in `pixel.js` (build `rdt_ee540af4`) and in a closed browser lab in
+Chrome with a made-up pixel id, every Reddit request answered locally, the deciding runs repeated in
+a fresh session, then through the built integration with the real `pixel.js`, every dashboard
+feature on: nothing before consent, nothing after a withdrawal, exactly one event per action after a
+re-grant. Not checked against Reddit's servers: what they do with `opt_out`, Limited Data Use and
+the hashed values.
+
+**How to re-check.** On a page with a placeholder pixel id and Reddit's requests answered locally,
+give consent, then run the integration's withdrawal and change the route, type an email into a
+field, and call `window.rdt("track", "Purchase")`. No request may reach `alb.reddit.com`, and no
+`_rdt_` cookie may come back. Then re-grant and click once: exactly one event per action.
+
 ## Vercel Web Analytics (`sdk/scripts/src/vercel-analytics.ts`)
 
 The site loads Vercel's script with Vercel's own `@vercel/analytics` package; the integration only
