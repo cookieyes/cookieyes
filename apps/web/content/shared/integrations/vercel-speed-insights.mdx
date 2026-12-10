@@ -261,7 +261,7 @@ watch([ready, granted], () => {
 </Framework>
 <Framework when="svelte">
 
-Add this component and render `<VercelSpeedInsights />` inside `<CookieYesProvider>`:
+Remove Vercel's own `injectSpeedInsights()` call. Add this component and render `<VercelSpeedInsights />` inside `<CookieYesProvider>`:
 
 ```svelte title="src/lib/VercelSpeedInsights.svelte"
 <script lang="ts">
@@ -350,7 +350,7 @@ integrationsReady.then(() => {
 
 </Framework>
 
-Waiting for `integrationsReady` matters. Without it, a returning visitor's first reports can reach `speedInsightsBeforeSend` before CookieYes has set it up, and are dropped.
+Wait for `integrationsReady` as shown. Before it, `speedInsightsBeforeSend` drops a returning visitor's reports.
 
 ### Use your own beforeSend too
 
@@ -374,12 +374,12 @@ Pass `beforeSend` where the examples above pass `speedInsightsBeforeSend`.
 
 ## Good to know
 
-- **The page where the visitor accepts is reported too.** Vercel measures from the start of the page, so after the visitor accepts it also reports how fast that page loaded, and how quickly it answered the first click or key press and any slow ones made before accepting. It can name the field that was used, but never what was typed.
-- **After a withdrawal, nothing more is sent from that page, even if the visitor accepts again.** Reports start again on the next full page load. Vercel's script keeps what it measured while consent was off and would send it later, so the gate stays closed.
-- **Vercel's script sets no cookies and stores nothing in the browser.** Whether it needs consent on your site is a question for your own legal advice; this setup waits for consent either way.
-- **Vercel only sends from a Vercel deployment.** In development it loads a debug script that logs reports to the console instead of sending them, and it sends nothing from a browser driven by automation tools.
+- **The page where the visitor accepts is reported too.** Vercel measures from page load, so it also reports how fast that page loaded and responded to the first and slow clicks or key presses made before accepting. For typing, it can name the field, never the text.
+- **Accepting again on the same page does not restart reports.** Vercel's script would also send what it measured while consent was off, so reports resume on the next full page load.
+- **No cookies.** Vercel's script sets no cookies and stores nothing in the browser. Whether it needs consent is your decision; this setup always waits for it.
+- **Vercel only sends from a Vercel deployment.** It sends nothing in development or from a browser driven by automation tools.
 <Framework when="react">
-- **Reports are grouped by page address.** Vercel's React component does not know your routes. To group them by route, pass its `route` prop, for example `route="/blog/[slug]"`.
+- **Reports are grouped by page address** unless you pass the component's `route` prop, for example `route="/blog/[slug]"`.
 </Framework>
 <Framework when="svelte astro core">
 - **Reports are grouped by page address, not by route.** Vercel's plain `injectSpeedInsights()` does not know your routes.
