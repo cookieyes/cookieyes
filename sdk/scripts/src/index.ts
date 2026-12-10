@@ -63,6 +63,14 @@ export {
   posthogSync,
 } from "./posthog.js";
 export { createQueue, flushQueue, type QueueStub } from "./queue.js";
+export {
+  type RedditEventParams,
+  type RedditPixelConfig,
+  type RedditProduct,
+  type RedditStandardEvent,
+  redditPixel,
+  redditTrack,
+} from "./reddit-pixel.js";
 export { safeCall } from "./safe-call.js";
 export { type SegmentConfig, segment } from "./segment.js";
 export {
