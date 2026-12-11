@@ -184,6 +184,7 @@ export const VENDORS: readonly Vendor[] = [
     category: A,
     hosts: ["amplitude.com"],
     cookies: ["AMP_", "amp_"],
+    preset: 'amplitudeAnalytics({ apiKey: "…" })',
   },
   {
     id: "heap",
