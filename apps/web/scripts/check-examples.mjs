@@ -89,6 +89,7 @@ const ENABLED_FILES = [
   "integrations/microsoft-uet.mdx",
   "integrations/tiktok-pixel.mdx",
   "integrations/reddit-pixel.mdx",
+  "integrations/plausible-analytics.mdx",
   "integrations/linkedin-insight.mdx",
   "integrations/vercel-analytics.mdx",
   "integrations/vercel-speed-insights.mdx",
@@ -405,7 +406,8 @@ function writeBaseTsconfig() {
 // database client; those, and the Bun and Deno globals, are stubbed the same way.
 // The Vercel Web Analytics and Speed Insights pages start the reader's own `@vercel/analytics`
 // and `@vercel/speed-insights`. Their stubs type the event, so each page's own-beforeSend
-// example is checked; the subpaths are untyped.
+// example is checked; the subpaths are untyped. The Plausible page loads the reader's own
+// `@plausible-analytics/tracker`, untyped here as well.
 const READER_TOOLING = [
   'declare module "@/*";',
   'declare module "@testing-library/react";',
@@ -444,6 +446,7 @@ const READER_TOOLING = [
   "  export const injectSpeedInsights: (props?: Record<string, unknown>) => void;",
   "}",
   'declare module "@vercel/speed-insights/*";',
+  'declare module "@plausible-analytics/tracker";',
   "declare const Bun: { serve(options: { fetch: (request: Request) => Promise<Response> }): unknown };",
   "declare const Deno: { serve(handler: (request: Request) => Promise<Response>): unknown };",
   "",

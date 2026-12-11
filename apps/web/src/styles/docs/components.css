@@ -676,7 +676,8 @@
      - positioned background   : meta-pixel (not a flat silhouette)
      - content: url(...)       : posthog, microsoft-clarity, matomo, microsoft-uet, linkedin-insight,
                                  reddit-pixel (Reddit's round icon from Simple Icons, CC0, in
-                                 Reddit's orange on a white face, as Reddit's brand guide shows it)
+                                 Reddit's orange on a white face, as Reddit's brand guide shows it),
+                                 plausible-analytics (Simple Icons, CC0, in Plausible's #5850EC)
                                  (multi-colour marks)
      - one image per theme     : ahrefs-analytics (the designer supplied a light and a
                                  dark mark; see .cy-logo-ahrefs below), tiktok-pixel
@@ -708,6 +709,7 @@
 #nd-sidebar a[href$="/integrations/meta-pixel"]::before,
 #nd-sidebar a[href$="/integrations/microsoft-clarity"]::before,
 #nd-sidebar a[href$="/integrations/mixpanel"]::before,
+#nd-sidebar a[href$="/integrations/plausible-analytics"]::before,
 #nd-sidebar a[href$="/integrations/posthog"]::before,
 #nd-sidebar a[href$="/integrations/reddit-pixel"]::before,
 #nd-sidebar a[href$="/integrations/segment"]::before,
@@ -755,6 +757,10 @@
 
 #nd-sidebar a[href$="/integrations/reddit-pixel"]::before {
   content: url(/figma-logos/reddit-pixel.svg);
+}
+
+#nd-sidebar a[href$="/integrations/plausible-analytics"]::before {
+  content: url(/figma-logos/plausible-analytics.svg);
 }
 
 /* No brand hex exists for these two: the mock's #sbInt doesn't list them at all.

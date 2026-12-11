@@ -1,0 +1,237 @@
+---
+title: Plausible Analytics
+description: Load Plausible Analytics only after analytics consent, and stop it sending when consent is withdrawn.
+frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit, astro, core]
+---
+
+`plausibleAnalytics()` loads Plausible Analytics only after the visitor grants the analytics category. When consent is withdrawn, Plausible stops sending, time on page included, with no reload.
+
+## Set it up
+
+<Framework when="nextjs react core">
+
+Install the integrations package and add `plausibleAnalytics()` to the `initCookieYes()` call you already have. `scriptId` is the `pa-…` id in the script address of your Plausible snippet:
+
+</Framework>
+<Framework when="vue">
+
+Install the integrations package and add `plausibleAnalytics()` to the config you pass to `app.use(CookieYes, config)`. `scriptId` is the `pa-…` id in the script address of your Plausible snippet:
+
+</Framework>
+<Framework when="astro">
+
+Install the integrations package and add `plausibleAnalytics()` to `integrations` in `src/cookieyes.client.ts`. `scriptId` is the `pa-…` id in the script address of your Plausible snippet:
+
+</Framework>
+<Framework when="nuxt">
+
+Install the integrations package and add `plausibleAnalytics()` to `cookieyes.integrations` in `app/app.config.ts`. `scriptId` is the `pa-…` id in the script address of your Plausible snippet:
+
+</Framework>
+<Framework when="svelte">
+
+Install the integrations package and add `plausibleAnalytics()` to the config you pass to `<CookieYesProvider>`. `scriptId` is the `pa-…` id in the script address of your Plausible snippet:
+
+</Framework>
+<Framework when="sveltekit">
+
+Install the integrations package and add `plausibleAnalytics()` to the config in `src/lib/cookieyes.ts`. `scriptId` is the `pa-…` id in the script address of your Plausible snippet:
+
+</Framework>
+
+```npm
+npm install @cookieyes/scripts
+```
+
+<Framework when="nextjs react">
+
+```tsx title="app/consent-manager.tsx"
+"use client";
+
+import { initCookieYes } from "@cookieyes/react";
+import { plausibleAnalytics } from "@cookieyes/scripts";
+
+initCookieYes({
+  mode: "cookie-only",
+  regulation: "GDPR",
+  integrations: [plausibleAnalytics({ scriptId: "pa-abc123def456" })],
+});
+```
+
+</Framework>
+<Framework when="vue">
+
+```ts title="src/consent-manager.ts"
+import type { App } from "vue";
+import { CookieYes, type CookieYesConfig } from "@cookieyes/vue";
+import { plausibleAnalytics } from "@cookieyes/scripts";
+import "@cookieyes/vue/styles.css";
+
+const config: CookieYesConfig = {
+  mode: "cookie-only",
+  regulation: "GDPR",
+  integrations: [plausibleAnalytics({ scriptId: "pa-abc123def456" })],
+};
+
+export function setupConsent(app: App): void {
+  app.use(CookieYes, config);
+}
+```
+
+</Framework>
+<Framework when="astro">
+
+```ts title="src/cookieyes.client.ts"
+import type { CookieYesConfig } from "@cookieyes/astro";
+import { plausibleAnalytics } from "@cookieyes/scripts";
+
+export default {
+  integrations: [plausibleAnalytics({ scriptId: "pa-abc123def456" })],
+} satisfies Partial<CookieYesConfig>;
+```
+
+</Framework>
+<Framework when="nuxt">
+
+```ts title="app/app.config.ts"
+import { plausibleAnalytics } from "@cookieyes/scripts";
+
+export default defineAppConfig({
+  cookieyes: {
+    integrations: [plausibleAnalytics({ scriptId: "pa-abc123def456" })],
+  },
+});
+```
+
+</Framework>
+<Framework when="svelte">
+
+```ts title="src/lib/cookieyes.ts"
+import type { CookieYesConfig } from "@cookieyes/svelte";
+import { plausibleAnalytics } from "@cookieyes/scripts";
+
+export const config: CookieYesConfig = {
+  mode: "cookie-only",
+  regulation: "GDPR",
+  integrations: [plausibleAnalytics({ scriptId: "pa-abc123def456" })],
+};
+```
+
+</Framework>
+<Framework when="sveltekit">
+
+```ts title="src/lib/cookieyes.ts"
+import type { CookieYesConfig } from "@cookieyes/sveltekit";
+import { plausibleAnalytics } from "@cookieyes/scripts";
+
+export const config: CookieYesConfig = {
+  mode: "cookie-only",
+  regulation: "GDPR",
+  integrations: [plausibleAnalytics({ scriptId: "pa-abc123def456" })],
+};
+```
+
+</Framework>
+<Framework when="core">
+
+```ts title="src/consent.ts"
+import { initCookieYes } from "@cookieyes/core";
+import { plausibleAnalytics } from "@cookieyes/scripts";
+
+initCookieYes({
+  mode: "cookie-only",
+  regulation: "GDPR",
+  integrations: [plausibleAnalytics({ scriptId: "pa-abc123def456" })],
+});
+```
+
+</Framework>
+
+Page views, route changes in single-page apps included, are counted by Plausible itself.
+
+### Use the npm package instead
+
+To load Plausible from its npm package, pass a loader and your site's domain as added in Plausible, in place of `scriptId`. The package is downloaded only after consent:
+
+```npm
+npm install @plausible-analytics/tracker
+```
+
+```ts
+import { plausibleAnalytics } from "@cookieyes/scripts";
+
+plausibleAnalytics({
+  npm: () => import("@plausible-analytics/tracker"),
+  domain: "example.com",
+});
+```
+
+The integration calls the package's `init` once, after consent. Do not call it yourself.
+
+### Events
+
+```ts
+import { plausibleEvent } from "@cookieyes/scripts";
+
+plausibleEvent("Signup", { props: { plan: "pro" } });
+plausibleEvent("Purchase", { revenue: { amount: 49.99, currency: "USD" } });
+```
+
+Without consent, or before Plausible has loaded, the event is dropped, not sent later.
+
+## Options
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `scriptId` | required for the script | The `pa-…` id from your Plausible snippet |
+| `scriptUrl` | `https://plausible.io/js/<scriptId>.js` | Load the script from a proxy or self-hosted Plausible. Behind a proxy, set `endpoint` too |
+| `npm` | none | Loads Plausible's npm package, in place of `scriptId` |
+| `domain` | required with `npm` | Your site's domain as added in Plausible |
+| `endpoint` | Plausible's own | Where events are sent. A proxied script sends to plausible.io without it |
+| `outboundLinks`, `fileDownloads`, `formSubmissions` | your Plausible site settings; `false` with `npm` | Track outbound link clicks, file downloads and form submissions. `fileDownloads` also takes `{ fileExtensions: ["pdf"] }` |
+| `hashBasedRouting` | `false` | Count changes after `#` in the address as page views |
+| `autoCapturePageviews` | `true` | Count page views by itself. With `false`, send them with `plausibleEvent("pageview")` |
+| `customProperties` | none | Properties added to every event, or a function of the event name that returns them |
+| `captureOnLocalhost` | `false` | Also send from `localhost` and from browsers driven by automation tools |
+| `logging` | `true` | Log each ignored event in the console |
+| `transformRequest` | none | Change an event or return `null` to drop it. Runs only for events consent lets through |
+| `category` | `"analytics"` | The category the visitor must grant |
+
+## Good to know
+
+- **Withdrawal.** Plausible's script stays on the page but sends nothing more from it. It sends one last time-on-page event, for the time before the withdrawal. Each event it drops logs `Ignoring Event: transformRequest` in the console; `logging: false` hides that. If the visitor accepts again, counting resumes at the next page view.
+- **No cookies.** Plausible sets no cookies and stores nothing in the browser, so there is nothing to delete on withdrawal.
+
+## Check it works
+
+Open your site on its real domain in a private window, and filter the Network tab to `event`:
+
+1. Before a decision: no request to plausible.io (or your proxy).
+2. Accept: a request to `/api/event` with `"n":"pageview"` in its payload.
+3. Withdraw consent in the preferences dialog: at most one more request, an `engagement` event, then nothing, even when you change route or switch tabs.
+4. Accept again: one `pageview` at the next route change.
+
+<Framework when="nextjs react">
+
+The [devtools panel](/docs/devtools) shows the integration as `active`, or `silenced` while consent is withdrawn.
+
+</Framework>
+
+## Common mistakes
+
+**The console says `Plausible's own snippet is on the page`.**
+The integration loads Plausible itself and does not start while Plausible's snippet is also on the page. Remove the snippet.
+
+**`plausible.init() can only be called once` in the console.**
+Your code also calls the npm package's `init`. Remove that call.
+
+**`plausible is not defined` in the console.**
+A direct `plausible()` call ran before consent. Use `plausibleEvent()` instead.
+
+**No data in Plausible while testing.**
+Plausible ignores `localhost` and browsers driven by automation tools. Test on a real domain, or set `captureOnLocalhost: true` while testing.
+
+## Next steps
+
+- [Overview](/docs/integrations): the other integrations
+- [Ahrefs Web Analytics](/docs/integrations/ahrefs-analytics): another cookie-free analytics tool

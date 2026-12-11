@@ -15,6 +15,7 @@
     "microsoft-uet",
     "microsoft-clarity",
     "mixpanel",
+    "plausible-analytics",
     "posthog",
     "reddit-pixel",
     "segment",
