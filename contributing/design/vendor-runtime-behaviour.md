@@ -472,3 +472,84 @@ and move `Date.now` 31 minutes ahead: no request and no write. Re-grant and call
 once: one event with a new device ID and no second script. Before bumping the pinned version,
 check the plugin names in its `browser-client.js` and the integrity hash in its snippet against
 the downloaded file.
+
+## Sentry (`sdk/scripts/src/sentry.ts`)
+
+The site starts Sentry with its own `Sentry.init`; `sentryOptions()` adds consent gates to the
+options, and `sentry()` and `sentryReplay()` open and close them. The hooks are documented Sentry
+options; the details below are not.
+
+**What we rely on.** `beforeSend`, `beforeBreadcrumb`, `beforeSendLog` and `beforeSendMetric` are
+read from the client's options for each item, and `null` drops it; `tracesSampler` is called for
+each new root span, and adding one turns tracing on, so it is added only when the site set
+`tracesSampler` or `tracesSampleRate`. The tracing integrations (`browserTracingIntegration` in
+10.67, `fetchTracingIntegration` and `xhrTracingIntegration` in 11) keep a reference to
+`tracePropagationTargets` and match every request against that same array, so emptying and
+refilling our array switches the `sentry-trace` and `baggage` headers. A list replaces Sentry's
+same-origin default; `/^\//` reproduces it, because Sentry also matches a same-origin request's
+path. `integrations` given as a function receives Sentry's defaults, and Sentry runs `setup` and
+then `afterAllSetup` in list order, so our integration, placed last, gets the client and sees
+Replay's sampling decision. `client.on("beforeEnvelope")` is called with the envelope that is then
+sent: replacing its item list changes what is sent, and an envelope left empty is not sent. While
+the gate is closed this drops what no hook can: `session` and `sessions` (`beforeSendSession` cannot
+drop), `client_report`, and `span`, `transaction`, `profile` and `profile_chunk` items of a trace
+sampled before a withdrawal; in the lab a click after the withdrawal added a `Click` and a `Layout
+shift` span to the page-load trace. Replay calls the transport directly and never reaches this
+hook. `dataCollection`, IP inference (`infer_ip`), `sendClientReports` and the integration list
+are fixed when the client is built; a field left out of a given `dataCollection` means "collect
+everything" in 10.67 and 11. In 10.67, `httpContextIntegration` ignores `dataCollection` and puts
+the full URL, `Referer` and `User-Agent` on every error event, so `beforeSend` strips them itself.
+`BrowserSession` added with `client.addIntegration` after start runs as on a fresh page: a session
+is started and sent once the page is idle. It defaults to `lifecycle: "route"` in 10.67 (a new
+session on every route change) and `"page"` in 11; both send again when the user id changes.
+Replay added with `client.addIntegration` reads `replaysSessionSampleRate` and
+`replaysOnErrorSampleRate` from the client options and samples; `getRecordingMode()` returns the
+decision. `stop({ flush: false })` (10.67 and later) stops without the final upload and deletes
+`sentryReplaySession`; `start()` and `startBuffering()` begin a new recording with a new id and
+ignore the sample rates. A second `replayIntegration()` instance throws, so a re-grant reuses the
+first.
+
+**What Sentry collects by itself.** An error report carries the user set with `setUser`, the page
+address with its query, `User-Agent`, breadcrumbs (console lines, clicks, fetches, navigation) and,
+when `dataCollection.userInfo` is on (the 11 default), an instruction to Sentry's servers to infer
+the IP address. A session carries the user id and, with `userInfo`, the IP placeholder. Spans carry
+the address and web vitals. Replay records the page with text and inputs masked by default and
+keeps `sentryReplaySession` in sessionStorage. The first replay upload after a grant in the middle
+of a page holds `performanceSpan` entries measured before consent: the page-load navigation with
+its full address, resource timings, and LCP, CLS and INP. Replay's only filter,
+`beforeAddRecordingEvent`, is an option of `replayIntegration()`; reaching it on the site's
+instance needs Sentry's private `_initialOptions`, so the integration does not filter and the docs
+say so. In the lab, a filter set there that drops `performanceSpan` events starting before the
+grant removed the navigation and web-vital entries in both versions. On a page that started with
+consent, counts of items dropped while consent was off go out in a `client_report` after a new
+grant (seen: one span). The feedback widget sends a `feedback` envelope when the visitor submits
+it, consent or not.
+
+**Last checked:** December 2026, against `@sentry/browser` 11.26.0 and 10.67.0 from npm, in a
+closed browser lab (Chrome 158 headless, made-up DSN, every ingest request answered locally), with
+the built `sentryOptions()` and the built integrations in two separate bundles, in `"stop"` and
+`"minimal"` mode. In both versions: before consent nothing was sent in `"stop"` mode, and in
+`"minimal"` mode only error events without user, query string, fragment, headers or breadcrumbs,
+with `infer_ip: "never"`; no session, client report, span, transaction or replay, no
+`sentry-trace` header and nothing stored. A grant in the middle of the page sent the visit report,
+errors, spans (11) or a transaction (10.67), logs, metrics and replay uploads, and added the
+headers. With consent stored on an earlier page, the error thrown right after `Sentry.init`, before
+any CookieYes code ran, and the page-load trace were sent. After a withdrawal no request was sent
+while the page changed route, changed the user, clicked, threw and hid the tab; in 10.67 Sentry
+tried to send three visit reports in that time, and the envelope filter dropped them. In
+`"minimal"` mode a
+page that started without consent went on sending stripped errors, and one that started with
+consent sent none. A new grant resumed everything with a new replay id. Also checked in a
+Next.js 16.2.11 app (Turbopack) with `@sentry/nextjs` 11.26.0, a wizard-style
+`instrumentation-client` and the packed packages: the same results, including the
+`instrumentation-client` error of a returning visitor. Not checked: what Sentry's servers do with
+`infer_ip: "never"`, Firefox and Safari, profiling, the feedback widget and the Loader Script.
+
+**How to re-check.** On a page with a made-up DSN and Sentry's ingest answered locally, start Sentry
+with `sentryOptions()` and the CookieYes runtime with `sentry()` and `sentryReplay()`, with tracing,
+Replay and a release set. Before consent, throw an error, click, fetch a same-origin URL and hide
+the tab: no ingest request in `"stop"` mode, and only error events without `user`, query string,
+headers or breadcrumbs, with `infer_ip: "never"`, in `"minimal"` mode; no `sentry-trace` header on
+the fetch. Accept: a session, the error, spans or a transaction, and replay uploads. Withdraw, then
+change the route, change the user with `setUser`, click, throw and hide the tab: no ingest request
+(`"stop"`) and `sentryReplaySession` gone. Accept again: everything resumes with a new replay id.

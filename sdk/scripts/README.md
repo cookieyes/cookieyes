@@ -57,6 +57,7 @@ already use.
 | `vercelSpeedInsights(config)` / `speedInsightsBeforeSend` | Vercel Speed Insights (cookie-free): you keep `@vercel/speed-insights`, we drop its reports without consent. |
 | `redditPixel(config)` | Reddit Pixel (conversion tracking), consent-gated, stopped on withdrawal without a reload. |
 | `amplitudeAnalytics(config)` | Amplitude Analytics (product analytics), consent-gated, opted out and cleaned up on withdrawal without a reload. |
+| `sentryOptions(options, settings)` / `sentry()` / `sentryReplay()` | Sentry (errors, tracing, Session Replay): you keep your `Sentry.init`, we gate what it sends on consent. |
 | `plausibleAnalytics(config)` / `plausibleEvent` | Plausible Analytics (cookie-free), consent-gated, from its script or its npm package, stopped on withdrawal without a reload. |
 | `customScript(config)` | Gate any third-party `<script>` that has no dedicated preset. |
 | `createQueue()` / `flushQueue()` | The queue/stub pattern most tracking scripts use, so early calls aren't lost. |
@@ -735,6 +736,46 @@ vercelSpeedInsights({
   clicks or key presses made before accepting (never what was typed).
 - **Your own `beforeSend`:** Vercel keeps only one, so call ours first:
   `(data) => speedInsightsBeforeSend(data) && redact(data)`.
+
+### `sentryOptions(options, settings)` / `sentry(config)` / `sentryReplay(config)`
+
+Sentry, started by your own `Sentry.init`. `sentryOptions()` wraps its options with consent
+gates; the two integrations load nothing and tell those gates what the visitor has granted.
+
+```ts
+// Where Sentry starts in the browser (Next.js: instrumentation-client.ts):
+Sentry.init(
+  sentryOptions(
+    { dsn: "https://…", integrations: [Sentry.replayIntegration()], tracesSampleRate: 0.2 },
+    {
+      onReject: "stop",                             // required: "stop" or "minimal"
+      categories,                                   // optional: your own categories, if any
+      category: "performance",                      // optional: as given to sentry()
+      replayCategory: ["performance", "analytics"], // optional: as given to sentryReplay()
+    },
+  ),
+);
+
+// In your CookieYes config:
+integrations: [
+  sentry({ category: "performance" }),                       // optional category (default "performance")
+  sentryReplay({ category: ["performance", "analytics"] }),  // optional (default both, all required)
+];
+```
+
+- **Gated at send time:** error reports, breadcrumbs, logs, metrics, tracing and its request
+  headers, and the visit report wait for `sentry()`'s category. Session Replay is taken out of
+  your options and started after consent with your sample rates. A visitor who consented on an
+  earlier page is read from the consent cookie, so the page-load error and trace are kept.
+- **`onReject` is required:** `"stop"` sends nothing without consent; `"minimal"` sends error
+  reports without the user, IP address, cookies, headers, query string and breadcrumbs. Sentry
+  fixes these settings when it starts, so they stay minimal for the rest of a page where the
+  visitor accepts. A missing value warns and acts as `"stop"`.
+- **`onRevoke: "silence"`:** a withdrawal closes every gate at once, with no reload, and stops
+  Session Replay without its final upload. A new grant opens them again and starts a new replay.
+  With `"minimal"`, stripped reports go on, except on a page that started with consent.
+- **Sentry 10.67 and later, and 11**, with any Sentry framework SDK. Code for each framework:
+  [Sentry](https://developers.cookieyes.com/docs/nextjs/integrations/sentry).
 
 ### `customScript(config)`
 
