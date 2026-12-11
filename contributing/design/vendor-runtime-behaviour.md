@@ -407,3 +407,68 @@ tab, scroll, `history.pushState` to a new path and call `plausible("x")`: no req
 stub. Set `window.gate = true` and push another path: exactly one `pageview`. If engagement events
 keep arriving after the gate closes, the stop no longer works. Also check that a second
 `plausible.init()` still does nothing while `window.plausible.l` is set.
+
+## Amplitude (`sdk/scripts/src/amplitude.ts`)
+
+The integration loads Amplitude's Browser SDK 2 from the versioned CDN file
+`analytics-browser-2.52.0-min.js.gz`, or from the site's own `@amplitude/analytics-browser`. The
+CDN file is byte-identical to the npm build `lib/scripts/amplitude-min.js`, and its sha384 hash is
+the one in Amplitude's own snippet for that version. The behaviour below comes from the 2.52.0
+and 2.53.0 sources and a closed browser lab.
+
+**What we rely on.** `init` writes the `AMP_<first 10 characters of the key>` cookie (device ID,
+session, `optOut`, 365 days, on the widest writable parent domain) even with `optOut: true`, so
+the integration never calls `init` without consent. A stored `optOut` wins at the next `init`
+unless `init` passes `optOut`, so the integration always passes `optOut: false`. At `init`
+Amplitude sends the events it finds in localStorage `AMP_unsent_<key10>` without checking its
+opt-out, and it reuses the device ID of an opted-out record; the integration keeps what Amplitude
+stored only when the identity record exists and is not opted out, and otherwise deletes it all.
+`setOptOut(true)` drops new events when they are dispatched, but events already accepted are
+still processed and sent, and that writes the cookie and `AMP_unsent_` again after a cleanup in
+the same tick; `flush()` settles once they are sent, so the integration deletes everything once
+more then, and only then reloads with `reloadOnRevoke`. Opted out, the automatic plugins keep
+writing: route changes rewrite `AMP_URL_INFO` and `AMP_PAGE_VIEW`, and an automatic event after
+the 30-minute session ends rewrites the cookie. `remove(name)` stops them; the 11 names come from
+`browser-client.js`, and Amplitude logs a warning for each one that was never added (6 with the
+default settings). They cannot be added back, because their factories are not exported, so a
+re-grant calls `reset()` and `setOptOut(false)` and adds the site's own plugins again; automatic
+tracking returns on the next page load. Removed and added again, the Session Replay plugin picks
+up the new device ID; after `reset()` alone it kept the old one. `setUserId()`, `setDeviceId()`,
+`reset()` and `extendSession()` write the cookie even while opted out, so after a withdrawal only
+the helpers are safe. The CDN script copies the SDK onto the existing `window.amplitude` object
+and runs its `_q` when `invoked` is set; it reads `_iq` too. Deleting the `AMP_diagnostics_<key10>`
+database waits while Amplitude keeps it open, and completes when the page unloads. Nothing in the
+SDK reads Do Not Track, Global Privacy Control, `navigator.webdriver` or a headless user agent.
+
+**What Amplitude collects by itself.** With no options: page views on the first page and on every
+URL change, sessions, form starts and submits, file downloads, and campaign attribution (UTM tags
+and click IDs such as `gclid`, kept in the `AMP_MKTG_<key10>` cookie for 365 days). Each event
+carries the page URL and `ip: "$remote"` unless `trackingOptions.ipAddress` is `false`. Remote
+configuration is on by default: every `init` fetches `sr-client-cfg.amplitude.com/config/<key>`,
+and the project's settings can turn on more autocapture and Session Replay, or loosen replay
+masking, without a deploy (`remoteConfig: { fetchRemoteConfig: false }` turns that off). Session
+Replay records nothing unless `sampleRate` or the project setting turns it on; at opt-out it
+uploads once more what it recorded with consent.
+
+**Last checked:** 11 December 2026, in the 2.52.0 npm tarball and CDN file and the 2.53.0
+sources, and in a closed browser lab: system Chrome, headless, the built integration bundled with
+the built core, the real CDN file, a made-up key, every Amplitude request answered locally.
+Nothing before consent. Accept: one script, the cookie and the first events. Withdrawal: an event
+accepted in the same tick was sent once, then no `AMP_` cookie, local or session storage entry
+remained; route changes, form typing, helper calls and a simulated session expiry (`Date.now`
+moved 31 minutes ahead) wrote and sent nothing. Re-grant on the same page: a new device ID, no
+user ID, no second script, one event per helper call. With `reloadOnRevoke` the reloaded page held
+nothing, the diagnostics database included. A leftover `AMP_unsent_` with no identity record, or
+with an opted-out one, was not sent on the next page; a consented visitor's was. A restart with
+consent still granted loaded and initialised nothing twice. Session Replay uploaded once at
+withdrawal, nothing while withdrawn, and with the new device ID after a re-grant. The npm path
+(the package's own build loaded as a module) behaved the same. Not checked: Amplitude's servers,
+an EU key, Firefox and Safari.
+
+**How to re-check.** On a page with a made-up key and every `*.amplitude.com` request answered
+locally, accept, then call `amplitudeTrack()` and withdraw in the same tick. A second later no
+`AMP_` cookie or storage entry may remain. Change the route, type into a form, call the helpers
+and move `Date.now` 31 minutes ahead: no request and no write. Re-grant and call `amplitudeTrack()`
+once: one event with a new device ID and no second script. Before bumping the pinned version,
+check the plugin names in its `browser-client.js` and the integrity hash in its snippet against
+the downloaded file.

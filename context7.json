@@ -66,7 +66,7 @@
     "In Next.js, call initCookieYes() in a file that starts with \"use client\" and render it from the root layout, which stays a Server Component.",
     "Use mode: \"cookie-only\" (no backend) or mode: \"self-hosted\" with an apiUrl. mode: \"offline\" is deprecated; write \"cookie-only\".",
     "Set regulation to \"GDPR\" (opt-in) or \"CCPA\" (opt-out).",
-    "Load third-party tools with presets from @cookieyes/scripts (ga4, googleTagManager, googleAds, metaPixel, clarity, posthog, segment, ahrefsAnalytics, hotjar, matomoAnalytics, microsoftUet, tiktokPixel, linkedinInsight, mixpanel, vercelAnalytics, vercelSpeedInsights, redditPixel, plausibleAnalytics, customScript) in the integrations option. builtInIntegrations is deprecated.",
+    "Load third-party tools with presets from @cookieyes/scripts (ga4, googleTagManager, googleAds, metaPixel, clarity, posthog, segment, ahrefsAnalytics, amplitudeAnalytics, hotjar, matomoAnalytics, microsoftUet, tiktokPixel, linkedinInsight, mixpanel, vercelAnalytics, vercelSpeedInsights, redditPixel, plausibleAnalytics, customScript) in the integrations option. builtInIntegrations is deprecated.",
     "Remove vendor snippets pasted into the HTML by hand; the integration adds the script itself.",
     "Vercel Web Analytics keeps Vercel's own @vercel/analytics: add vercelAnalytics() to integrations, start Vercel only after integrationsReady resolves and analytics is granted, and pass vercelBeforeSend as its beforeSend.",
     "Vercel Speed Insights keeps Vercel's own @vercel/speed-insights: add vercelSpeedInsights() to integrations, start Vercel only after integrationsReady resolves and performance is granted, and pass speedInsightsBeforeSend as its beforeSend.",
