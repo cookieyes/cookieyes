@@ -56,6 +56,13 @@ export {
   mixpanelTrack,
 } from "./mixpanel.js";
 export {
+  type PlausibleAnalyticsConfig,
+  type PlausibleEventOptions,
+  type PlausibleRequestPayload,
+  plausibleAnalytics,
+  plausibleEvent,
+} from "./plausible.js";
+export {
   type PostHogConfig,
   type PostHogRegion,
   type PostHogSyncConfig,

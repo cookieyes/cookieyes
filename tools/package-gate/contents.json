@@ -538,6 +538,7 @@
     "src/meta.ts",
     "src/microsoft-uet.ts",
     "src/mixpanel.ts",
+    "src/plausible.ts",
     "src/posthog.ts",
     "src/queue.ts",
     "src/reddit-pixel.ts",
