@@ -1,6 +1,6 @@
 # Vendor behaviour the integrations rely on
 
-Eight integrations in `@cookieyes/scripts` depend on how the vendor's script behaves today, not
+The integrations below, in `@cookieyes/scripts`, depend on how the vendor's script behaves today, not
 only on a documented API. If the vendor changes that behaviour, the
 integration keeps passing its tests (they use a stub, not the vendor's script) while the real
 vendor keeps tracking after the visitor said no. Re-check both against the live script before a
@@ -343,3 +343,67 @@ dashboard was not checked. Not checked in Firefox or Safari.
 **How to re-check.** On a page with the hosted script, override `navigator.webdriver`, register
 `beforeSend: () => null` and switch to another tab: no request may reach `vitals`. Swap in `(d) => d`, click once and switch tabs again: only
 reports measured after the swap are sent.
+
+## Plausible Analytics (`sdk/scripts/src/plausible.ts`)
+
+The integration loads Plausible's per-site `pa-…` script, or calls the site's own
+`@plausible-analytics/tracker` package, and passes `init` a `transformRequest` gate.
+`transformRequest` is documented by Plausible; the details below are not.
+
+**What we rely on.** The per-site script starts nothing until `plausible.init()` is called: it only
+exposes `init`, and starts by itself only when Plausible's inline snippet stored options in
+`plausible.o`. Once `window.plausible.l` is set it skips any later `init`, so with Plausible's own
+snippet left on the page our `init`, and our gate, would be skipped; the integration refuses to
+start then. The npm package's `init` throws on a second call. Every page view, outbound link,
+file download, form submission, tagged event and custom event passes through `transformRequest`
+and is dropped, with `Ignoring Event: transformRequest` logged, when it returns a falsy value.
+Engagement events (scroll depth and time on page, sent when the tab is hidden or loses focus and at
+each in-app page change) do not: `engagement.js` sends them directly. They stop only while the
+current page view is marked ignored: a page view dropped by `transformRequest` sets
+`currentEngagementIgnored`, and no engagement is sent until a page view goes through again. Calling
+`track("pageview")` first sends one engagement for the time measured so far, then marks the page
+ignored. So withdrawal closes the gate and calls `track("pageview", {})` once, and a re-grant counts
+again from the next page view, with nothing from the withdrawn time. Removing the script tag stops
+nothing: the history patch, the click, submit, scroll, visibility and focus listeners and the
+`ResizeObserver` stay. Plausible's inline snippet queues calls in `plausible.q` and the script sends
+them when it starts, so the integration never creates `window.plausible` before consent. Options
+passed to `init` override the per-site script's built-in settings (`endpoint`, `outboundLinks`,
+`fileDownloads`, `formSubmissions`), except `domain`; the built-in `endpoint` is Plausible's own, so
+a proxied script needs `endpoint`. Plausible writes no cookie, localStorage, sessionStorage or
+IndexedDB; it only reads `localStorage.plausible_ignore`. It reads no Global Privacy Control or Do
+Not Track signal, and ignores `localhost` and browsers with `navigator.webdriver` unless
+`captureOnLocalhost` is set.
+
+**What Plausible collects by itself.** Each event carries the full page address, query string and
+hash included (Plausible drops most query parameters on its server), the full referrer and the
+domain. Engagement adds scroll depth and engaged time, read from the viewport height, scroll
+position and document height. No screen size. Plausible counts visitors on its servers from a
+daily salted hash of IP address, user agent and domain. Outbound link clicks, file downloads and
+form submissions follow the site's Plausible settings or the `init` options; elements with a
+`plausible-event-name=` class send tagged events in every setup.
+
+**Last checked:** December 2026, in the tracker source (`tracker/src` on GitHub, last changed in
+August 2026, tracker version 37) and the npm package 0.4.7, then in a closed browser lab in headless
+Chrome with `navigator.webdriver` overridden and every Plausible request answered locally, through
+the built integration: once with plausible.io's own per-site script (downloaded on 11 December 2026
+and served under a made-up id), once with the npm package. Both runs: nothing before consent (no
+script, no `window.plausible`, the npm package not downloaded); after accepting, one page view, then
+page views, outbound links, downloads, tagged events, form submissions, custom events and
+engagement; at a withdrawal after 3.2 s on the page, exactly one engagement event and no page view;
+while withdrawn, nothing through 6.4 s, two tab hides, a scroll, a route change, outbound, download
+and tagged clicks, a form submit, `plausibleEvent` and a direct `window.plausible()` call; after
+accepting again on the same page, nothing until the next route change, which sent one page view,
+then engagement resumed; an SDK restart with consent still granted sent nothing and loaded and
+initialised nothing again. No cookie or storage from Plausible at any point. Not checked: Firefox
+and Safari, real tab switches (visibility was simulated), and whether Plausible's servers set
+cookies.
+
+**How to re-check.** On a page served from a real hostname, with `navigator.webdriver` overridden
+(or `captureOnLocalhost: true`) and `/api/event` answered by a local stub, load the current `pa-…`
+script and call `plausible.init({ transformRequest: (p) => (window.gate ? p : null) })` with
+`window.gate = true`. Scroll and wait 3 s, then set `window.gate = false` and call
+`plausible("pageview")`: at most one `engagement` request may follow. Wait 3 s, hide and show the
+tab, scroll, `history.pushState` to a new path and call `plausible("x")`: no request may reach the
+stub. Set `window.gate = true` and push another path: exactly one `pageview`. If engagement events
+keep arriving after the gate closes, the stop no longer works. Also check that a second
+`plausible.init()` still does nothing while `window.plausible.l` is set.

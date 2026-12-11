@@ -56,6 +56,7 @@ already use.
 | `vercelAnalytics(config)` / `vercelBeforeSend` | Vercel Web Analytics (cookie-free): you keep `@vercel/analytics`, we drop its events without consent. |
 | `vercelSpeedInsights(config)` / `speedInsightsBeforeSend` | Vercel Speed Insights (cookie-free): you keep `@vercel/speed-insights`, we drop its reports without consent. |
 | `redditPixel(config)` | Reddit Pixel (conversion tracking), consent-gated, stopped on withdrawal without a reload. |
+| `plausibleAnalytics(config)` / `plausibleEvent` | Plausible Analytics (cookie-free), consent-gated, from its script or its npm package, stopped on withdrawal without a reload. |
 | `customScript(config)` | Gate any third-party `<script>` that has no dedicated preset. |
 | `createQueue()` / `flushQueue()` | The queue/stub pattern most tracking scripts use, so early calls aren't lost. |
 
@@ -476,6 +477,44 @@ redditPixel({
 - **Limited Data Use:** on for a US opt-out visitor (CCPA), with the country and state when
   the region is known.
 
+### `plausibleAnalytics(config)` / `plausibleEvent`
+
+Plausible Analytics, consent-gated, from Plausible's per-site script or your own copy of its npm
+package.
+
+```ts
+// (a) Plausible's per-site script:
+plausibleAnalytics({
+  scriptId: "pa-abc123def456", // required: the pa-… id in your Plausible snippet's script address
+  scriptUrl: "/js/script.js",  // optional: a proxy or self-hosted Plausible (default https://plausible.io/js/<scriptId>.js)
+  endpoint: "/api/event",      // optional: needed behind a proxy, or the script sends to plausible.io
+  outboundLinks: true,         // optional: Plausible's own init options pass through
+  category: "analytics",       // optional: the category that gates it (default "analytics")
+});
+
+// (b) your own copy of Plausible's npm package, downloaded only after consent:
+plausibleAnalytics({
+  npm: () => import("@plausible-analytics/tracker"),
+  domain: "example.com", // required with npm: your site's domain as added in Plausible
+});
+```
+
+- **`onRevoke: "silence"`:** nothing loads until consent: no script, no `window.plausible`. On
+  grant we call Plausible's `init` once, with a `transformRequest` that drops every event unless
+  the category is granted when it is sent; your own `transformRequest` runs after it. Plausible
+  cannot be unloaded, and its scroll-depth and time-on-page events skip `transformRequest`, so on
+  withdrawal we also send it one page view, which the gate drops: Plausible then ends that
+  reporting for the page, after one last event for the time before the withdrawal. No reload. A
+  re-grant counts the next page view.
+- **Cookie-free:** Plausible stores nothing in the browser, so there is nothing to delete.
+- **Send events** with `plausibleEvent("Signup", { props: { plan: "pro" } })`. It does nothing
+  without consent or before Plausible has loaded. Plausible counts page views itself, route
+  changes included.
+- **Plausible's own snippet** must not stay on the page: the integration does not start while it
+  is there, and says so in the console.
+- **Testing:** Plausible sends nothing from `localhost` or from automated browsers unless
+  `captureOnLocalhost: true`.
+
 ### `matomoAnalytics(config)`
 
 Matomo (web analytics), consent-gated, in one of Matomo's two consent models.
@@ -783,6 +822,7 @@ Whether you must guard a vendor call depends on what the preset does on revoke:
 | **TikTok Pixel** | `window.ttq` | Use `tiktokTrack()` / `tiktokPage()` / `tiktokIdentify()`, or guard a direct call: `window.ttq?.track(…)`. `ttq` does not exist until consent. After a withdrawal the pixel drops direct calls too, but a call still makes it write a fresh `ttcsid` cookie, so prefer the helpers, which drop the call first. |
 | **Vercel** | `window.va` | Use Vercel's `track()` only after consent: up to 2.0 it does nothing before Vercel starts, but the 2.1 pre-releases hold it and send it on accept. `vercelBeforeSend` drops it after a withdrawal. |
 | **Mixpanel** | `window.mixpanel` | Use `mixpanelTrack()` and the other helpers, or guard a direct call: `window.mixpanel?.track(…)`. In `"stop"` mode `mixpanel` does not exist until consent. After a withdrawal Mixpanel's own opt-out drops direct calls, but `identify()` and `register()` keep their values in memory until a re-grant; the helpers drop those too. |
+| **Plausible** | `window.plausible` | Use `plausibleEvent()`. `window.plausible` does not exist until consent, so a direct call throws before it. After a withdrawal Plausible drops direct calls too, logging `Ignoring Event: transformRequest`. |
 
 ### Testing your integration
 
