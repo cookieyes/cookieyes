@@ -3,12 +3,12 @@
   "pages": [
     "overview",
     "theme-tokens",
-    "color-scheme",
-    "custom-css",
     "part-and-state-contract",
+    "custom-css",
     "tailwind",
-    "critical-css",
+    "color-scheme",
     "csp",
+    "critical-css",
     "css-variables"
   ],
   "defaultOpen": true,

@@ -1,7 +1,57 @@
-// Ported from design/cydev/CookieYes Landing.dc.html — section "Hero".
+// Ported from the landing design's "Hero" section.
 // Markup mirrors the design file; change the design and re-port rather than diverging here.
 import releaseDates from "../../../../../tools/changelog/release-dates.json";
 import sdkManifest from "../../../../../sdk/react/package.json";
+import { BANNER_SIZE, SIZE_BASIS } from "@/lib/bundle-size";
+import { FRAMEWORK_LABEL, type Framework } from "@/lib/framework-docs";
+import { AgentInstallPill } from "./AgentInstallPill";
+import { BRAND, PATHS } from "./FrameworksMenu";
+
+const QUICKSTARTS: readonly Framework[] = ["nextjs", "react", "vue", "nuxt"];
+
+function QuickstartLink({ framework }: { framework: Framework }) {
+  return (
+    <a
+      href={`/docs/${framework}/getting-started/installation`}
+      style={{ "--brand": BRAND[framework] } as React.CSSProperties}
+    >
+      <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+        <path d={PATHS[framework]} fill="currentColor" />
+      </svg>
+      {FRAMEWORK_LABEL[framework]}
+    </a>
+  );
+}
+
+/** The "Or follow the quickstart for ..." line; the hero and the install CTA both show it. */
+export function QuickstartByline() {
+  // The paragraph is a wrapping flex row: its gaps space the words, so the spaces in the text
+  // only keep it readable when copied or read aloud. Each comma and the full stop share an
+  // item with the link before them, so no gap opens before them.
+  return (
+    <p className="cy-hero-byline">
+      {"Or follow the quickstart for "}
+      <span>
+        <QuickstartLink framework="nextjs" />
+        {", "}
+      </span>
+      <span>
+        <QuickstartLink framework="react" />
+        {", "}
+      </span>
+      <span>
+        <QuickstartLink framework="vue" />
+        {", "}
+      </span>
+      <QuickstartLink framework="nuxt" />
+      {" or "}
+      <span>
+        <a href="/docs">another framework</a>
+        {"."}
+      </span>
+    </p>
+  );
+}
 
 // The pill names this release, so it opens this release's own changelog page. A version not
 // dated yet has no page, so it falls back to the changelog index.
@@ -96,7 +146,6 @@ export function Hero() {
         </div>{" "}
         <a
           href={RELEASE_HREF}
-          aria-label="What's new"
           className="scp4"
           style={{
             display: "inline-flex",
@@ -206,282 +255,72 @@ export function Hero() {
           style={{
             display: "flex",
             flexDirection: "column",
-            padding: "var(--cy-space-24) 0 var(--cy-space-32)",
+            padding: "0 0 var(--cy-space-32)",
             alignItems: "flex-start",
             width: "100%",
             maxWidth: "480px",
           }}
         >
-          {" "}
-          <div style={{ display: "flex", flexFlow: "wrap", gap: "var(--cy-space-12)" }}>
-            {" "}
-            <a
-              href="/docs/nextjs/getting-started/installation"
-              className="scp5 scp6"
-              style={{
-                height: "52px",
-                padding: "0 var(--cy-space-24)",
-                boxSizing: "border-box",
-                borderRadius: "6px",
-                background: "var(--cy-accent)",
-                display: "inline-flex",
-                flexDirection: "row",
-                alignItems: "center",
-                gap: "var(--cy-space-8)",
-                textDecoration: "none",
-                color: "var(--cy-on-accent)",
-                boxShadow:
-                  "rgba(255, 255, 255, 0.28) 0px 1px 0px inset, rgba(var(--cy-shadow-rgb), 0.18) 0px 1px 2px",
-                transition: "background 0.2s, transform 0.12s",
-              }}
-            >
+          <AgentInstallPill />
+          <QuickstartByline />
+          <div className="cy-hero-quick" data-hero-tiles="">
+            <p className="cy-hero-quick-label">Or follow a quickstart</p>
+            <nav className="cy-hero-strip" aria-label="Quickstarts">
+              {QUICKSTARTS.map((framework) => (
+                <a key={framework} href={`/docs/${framework}/getting-started/installation`}>
+                  <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d={PATHS[framework]} fill="currentColor" />
+                  </svg>
+                  {FRAMEWORK_LABEL[framework]}
+                </a>
+              ))}
+            </nav>
+            <a href="/docs" className="cy-hero-all">
+              All frameworks
               <svg
-                width="17"
-                height="17"
+                width="14"
+                height="14"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
-                strokeWidth="1.4"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
                 aria-hidden="true"
               >
-                <circle cx="12" cy="12" r="9" />
-                <path d="M9 8.2 V15.8 M9 8.2 L15.4 16.6 M15 8.2 V12.8" />
+                <path d="M5 12h14" />
+                <path d="m13 6 6 6-6 6" />
               </svg>
-              <span
-                style={{
-                  fontFamily: "Poppins, Inter, sans-serif",
-                  fontWeight: "500",
-                  fontSize: "1rem",
-                  lineHeight: "20px",
-                  letterSpacing: "0.1px",
-                }}
+            </a>
+          </div>
+          <ul className="cy-hero-proof" data-rsp="proof-row" aria-label="Package facts">
+            <li>
+              <a
+                href="https://github.com/cookieyes/cookieyes/blob/main/LICENSE"
+                target="_blank"
+                rel="noopener"
+                title="Read the Apache 2.0 licence on GitHub"
               >
-                {"Next.js"}
-              </span>
-            </a>{" "}
-            <a
-              href="/docs/react/getting-started/installation"
-              className="scp7 scp6"
-              style={{
-                height: "52px",
-                padding: "0 var(--cy-space-24)",
-                boxSizing: "border-box",
-                borderRadius: "6px",
-                background: "var(--cy-surface)",
-                border: "1px solid var(--cy-faint)",
-                display: "inline-flex",
-                flexDirection: "row",
-                alignItems: "center",
-                gap: "var(--cy-space-8)",
-                textDecoration: "none",
-                color: "var(--cy-fg)",
-                transition: "background 0.2s, border-color 0.2s, transform 0.12s",
-              }}
-            >
-              <svg
-                width="17"
-                height="17"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1"
-                aria-hidden="true"
+                Apache 2.0 licence
+              </a>
+            </li>
+            <li>
+              <a href="/docs/react/getting-started/installation" title={`The banner, ${SIZE_BASIS}`}>
+                {`${BANNER_SIZE} gzip`}
+              </a>
+            </li>
+            <li>
+              <a
+                href="https://www.npmjs.com/package/@cookieyes/core"
+                target="_blank"
+                rel="noopener"
+                title="@cookieyes/core on npm"
               >
-                <circle cx="12" cy="12" r="1.8" fill="currentColor" stroke="none" />
-                <ellipse cx="12" cy="12" rx="10" ry="4" />
-                <ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)" />
-                <ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(120 12 12)" />
-              </svg>
-              <span
-                style={{
-                  fontFamily: "Poppins, Inter, sans-serif",
-                  fontWeight: "500",
-                  fontSize: "1rem",
-                  lineHeight: "20px",
-                  letterSpacing: "0.1px",
-                }}
-              >
-                {"React"}
-              </span>
-            </a>{" "}
-          </div>{" "}
-          <div
-            data-rsp="install-row"
-            style={{
-              marginTop: "var(--cy-space-20)",
-              display: "flex",
-              flexDirection: "row",
-              flexWrap: "wrap", // the Copy button drops below the command on narrow phones
-              alignItems: "center",
-              gap: "var(--cy-space-8)",
-            }}
-          >
-            {" "}
-            <span
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                height: "44px",
-                padding: "0 var(--cy-space-16)",
-                borderRadius: "4px",
-                background: "rgba(var(--cy-muted-rgb),0.12)",
-                boxSizing: "border-box",
-                fontFamily: '"Geist Mono", ui-monospace, Menlo, monospace',
-                fontWeight: "400",
-                fontSize: "0.875rem",
-                lineHeight: "20px",
-                color: "var(--cy-fg)",
-                whiteSpace: "pre", // keeps the space after "npx", which a flex item would trim
-                overflow: "hidden",
-              }}
-            >
-              {"npx "}
-              <span className="sc-interp">{"@cookieyes/cli init"}</span>
-            </span>{" "}
-            <div
-              aria-label="Copy command"
-              role="button"
-              tabIndex={0}
-              className="scp8 scp9"
-              style={{
-                height: "44px",
-                padding: "0 var(--cy-space-12)",
-                borderRadius: "4px",
-                display: "inline-flex",
-                flexDirection: "row",
-                alignItems: "center",
-                gap: "var(--cy-space-8)",
-                cursor: "pointer",
-                color: "var(--cy-muted)",
-                transition: "background 0.15s, color 0.15s",
-              }}
-            >
-              {" "}
-              <span
-                style={{
-                  position: "relative",
-                  width: "16px",
-                  height: "16px",
-                  display: "inline-flex",
-                  flexShrink: "0",
-                }}
-              >
-                <svg
-                  width="16"
-                  height="16"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  aria-hidden="true"
-                  style={{
-                    position: "absolute",
-                    left: "0px",
-                    top: "0px",
-                    opacity: "1",
-                    transform: "scale(1)",
-                    transition: "opacity 0.15s, transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1)",
-                  }}
-                >
-                  <rect
-                    x="8"
-                    y="8"
-                    width="12"
-                    height="12"
-                    rx="2"
-                    stroke="currentColor"
-                    strokeWidth="1.8"
-                  />
-                  <path
-                    d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"
-                    stroke="currentColor"
-                    strokeWidth="1.8"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-                <svg
-                  width="16"
-                  height="16"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  aria-hidden="true"
-                  style={{
-                    position: "absolute",
-                    left: "0px",
-                    top: "0px",
-                    opacity: "0",
-                    transform: "scale(0.5)",
-                    transition: "opacity 0.15s, transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1)",
-                  }}
-                >
-                  <path
-                    d="M5 12.5l4.5 4.5L19 7.5"
-                    stroke="var(--cy-ok)"
-                    strokeWidth="2.2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-              </span>{" "}
-              <span
-                style={{
-                  position: "relative",
-                  display: "inline-flex",
-                  fontFamily: 'Inter, -apple-system, "Segoe UI", sans-serif',
-                  fontWeight: "500",
-                  fontSize: "1rem",
-                  lineHeight: "20px",
-                }}
-              >
-                <span aria-hidden="true" style={{ visibility: "hidden" }}>
-                  {"Copied"}
-                </span>
-                <span style={{ position: "absolute", left: "0px", top: "0px" }}>
-                  <span className="sc-interp">{"Copy"}</span>
-                </span>
-              </span>{" "}
-            </div>{" "}
-          </div>{" "}
-          <a
-            /* The neutral docs landing, which offers each framework; the two buttons
-               above already go straight to Next.js and React. */
-            href="/docs"
-            className="scp1"
-            style={{
-              marginTop: "var(--cy-space-16)",
-              display: "inline-flex",
-              flexDirection: "row",
-              alignItems: "center",
-              gap: "var(--cy-space-8)",
-              padding: "var(--cy-space-4) 0",
-              fontFamily: 'Inter, -apple-system, "Segoe UI", sans-serif',
-              fontWeight: "400",
-              fontSize: "0.875rem",
-              lineHeight: "20px",
-              color: "var(--cy-muted)",
-              textDecorationLine: "underline",
-              textDecorationThickness: "initial",
-              textDecorationStyle: "initial",
-              textDecorationColor: "rgba(var(--cy-muted-rgb),0.3)",
-              textUnderlineOffset: "4px",
-              transition: "color 0.15s",
-            }}
-          >
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.6"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" />
-              <path d="M14 3v5h5" />
-            </svg>
-            {"Read documentation"}
-          </a>{" "}
+                Zero-dependency core
+              </a>
+            </li>
+            <li>No account</li>
+          </ul>
         </div>{" "}
       </div>{" "}
     </section>

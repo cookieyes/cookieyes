@@ -1,0 +1,62 @@
+---
+title: Rendering & selector contract
+description: Where the banner, dialogs and recall button render in the page, how they stack, and which selectors you can rely on in CSS and tests.
+frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit, astro, core]
+---
+
+## Where things render
+
+<Framework when="nextjs react vue nuxt svelte sveltekit core">
+
+The banner and the recall button render into `#cookieyes-portal-root`, a container that is a child of `<body>`. That keeps them above your page content wherever the component sits in your tree. The preferences and opt-out dialogs exist in the page only while they are open.
+
+</Framework>
+
+<Framework when="astro">
+
+The banner and the recall button render into `#cookieyes-portal-root`, the container `<CookieYesRoot />` writes. The preferences and opt-out dialogs exist in the page only while they are open.
+
+</Framework>
+
+## Stacking
+
+Each surface is positioned with `position: fixed`. The stylesheet gives them these `z-index` values:
+
+| Surface | Selector | `z-index` |
+| --- | --- | --- |
+| Banner | `.cy-banner` | `9999999` |
+| Preferences and opt-out overlay | `.cy-dialog-overlay` | `99999999` |
+| Recall button | `.cy-widget` | `99999999` |
+| Reload notice | `.cy-reload-notice` | `99999999` |
+
+The dialogs and the notice sit above the banner. If your own header or chat widget covers the banner, raise the `z-index` on the banner's class, rather than lowering yours below the dialogs. [Custom CSS](/docs/styling/custom-css) shows how to write rules on the parts.
+
+## Selectors you can rely on
+
+Prefer `data-cy-part`. Every element you would style or test carries one, except a few plain wrappers (`Preferences.Categories`, `Preferences.Description`, `OptOut.Buttons`). The names are stable across minor versions: the structure around them may change, the names do not.
+
+```css title="consent.css"
+[data-cy-part="banner"] [data-cy-part="accept-all"] {
+  font-weight: 600;
+}
+```
+
+```ts title="tests/consent.spec.ts" check="false"
+await page.locator('[data-cy-part="accept-all"]').click();
+```
+
+Five names appear on more than one surface: `title`, `close`, `accept-all`, `reject-all` and `branding`. When you mean one surface, put its root in front, as above. The complete list is on [Part & state contract](/docs/styling/part-and-state-contract).
+
+Besides the parts, these are stable:
+
+- `#cookieyes-portal-root`, the container of the banner and the recall button.
+- `[data-cky-banner]`, the visible banner card.
+- `data-cy-state="on"` or `"off"`, on the preferences switch (`data-cy-part="toggle"`) only.
+- The `cy-*` class names and `--cy-*` custom properties. Prefer parts; `.cy-frame-placeholder`, the `GatedFrame` placeholder, is the one element that has no part.
+
+## Next steps
+
+- [Part & state contract](/docs/styling/part-and-state-contract): every part name
+- [Headless overview (asChild, part contract)](/docs/headless): build the surfaces from pieces
+- [Architecture overview](/docs/architecture): how the packages fit together
+- [Custom CSS](/docs/styling/custom-css): rules on the parts

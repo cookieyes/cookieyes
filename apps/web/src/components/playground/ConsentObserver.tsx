@@ -27,7 +27,7 @@ function storeReason(
  * Turns real SDK state into the console's event stream.
  *
  * Renders nothing. Everything it reports is a transition it actually watched on the
- * snapshot — a dialog opening, a toggle moving, consent being committed — so no line
+ * snapshot, a dialog opening, a toggle moving, consent being committed, so no line
  * claims something the runtime did not do. Script lines are the exception in the other
  * direction: `run` is written by the script's own load callback in PreviewApp, never here.
  */
@@ -53,7 +53,7 @@ export function ConsentObserver({ categories, log }: { categories: string[]; log
     // reported by the consent lines below instead.
     if (wasOpen && !isOpen && !decided && snapshot.hasActed) log("info", "dialog.close");
 
-    // A banner that goes away without a decision was dismissed, not answered — worth
+    // A banner that goes away without a decision was dismissed, not answered: worth
     // saying, because nothing was stored and every gated tag is still held.
     if (!snapshot.hasActed && wasOpen && !isOpen) {
       log("info", "banner.dismiss", "no decision recorded, tags stay held");

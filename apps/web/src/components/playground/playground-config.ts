@@ -5,13 +5,13 @@ import { DEFAULT_CATEGORIES, defaultTranslations, type TranslationMap } from "@c
  *
  * One module owns this because the preview and the generated code are both derived from
  * it. If they read different objects, the code a visitor copies can disagree with the
- * banner they just approved — the single failure this page exists to prevent.
+ * banner they just approved: the single failure this page exists to prevent.
  */
 
 /**
  * The wording fields the playground exposes, keyed by the SDK's own translation keys.
  *
- * Both regulations are covered because the banner renders different text for each — see
+ * Both regulations are covered because the banner renders different text for each: see
  * WORDING_FIELDS in ControlsPanel for which are offered when.
  */
 export type PlaygroundText = Pick<
@@ -37,7 +37,7 @@ export type PlaygroundConfig = {
   text: PlaygroundText;
   /** Ordered category ids. `necessary` is always first and cannot be removed. */
   categories: string[];
-  /** Labels for ids the visitor added. Built-in ids are absent — they translate themselves. */
+  /** Labels for ids the visitor added. Built-in ids are absent: they translate themselves. */
   customLabels: Record<string, string>;
 };
 
@@ -45,8 +45,8 @@ export type PlaygroundConfig = {
  * Inter and Poppins are already loaded by the site's root layout as `--font-inter` and
  * `--font-poppins`, so the preview costs no extra font request.
  *
- * The generated code cannot use those variables — they exist on this site, not in the
- * visitor's project — so each choice carries a second, portable value for the output.
+ * The generated code cannot use those variables: they exist on this site, not in the
+ * visitor's project, so each choice carries a second, portable value for the output.
  */
 export const FONTS: Record<FontChoice, { label: string; preview?: string; code?: string }> = {
   system: { label: "System" },
@@ -65,7 +65,7 @@ export const FONTS: Record<FontChoice, { label: string; preview?: string; code?:
 export const BUILT_IN_CATEGORY_IDS: string[] = DEFAULT_CATEGORIES.map((category) => category.id);
 
 /**
- * What to call a category on screen — the same name the preferences dialog shows, so the
+ * What to call a category on screen: the same name the preferences dialog shows, so the
  * controls and the preview never disagree about what a row is.
  */
 export function categoryLabel(id: string, customLabels: Record<string, string>): string {
@@ -80,8 +80,8 @@ export function categoryLabel(id: string, customLabels: Record<string, string>):
  * the rule rather than restating it. Two per gated category shows that a category is what
  * gates, not the individual script.
  *
- * Named generically and served from this site. The design names real vendors — analytics
- * and ad products it never loads — which is the one thing a consent company should not be
+ * Named generically and served from this site. The design names real vendors: analytics
+ * and ad products it never loads, which is the one thing a consent company should not be
  * caught doing.
  */
 export const DEMO_SCRIPTS = [
@@ -129,7 +129,7 @@ export type LogEvent = {
  */
 export type LogEntry = LogEvent & { seq: number };
 
-/** The one category that can never be switched off — removing it would invalidate the set. */
+/** The one category that can never be switched off: removing it would invalidate the set. */
 export const REQUIRED_CATEGORY_ID = "necessary";
 
 /** Corner rounding runs 0–20px, the range the design's slider offers. */
@@ -139,7 +139,7 @@ export const MAX_RADIUS = 20;
 export const COLOUR_SWATCHES = ["#136fe8", "#14142a", "#00754e", "#8250df"];
 
 /**
- * What the playground starts on — deliberately not what the SDK falls back to.
+ * What the playground starts on: deliberately not what the SDK falls back to.
  *
  * `colorScheme` defaults to `"system"` in the SDK and `regulation` is resolved by region
  * detection. Neither can be *shown*: one depends on the visitor's OS, the other on where
@@ -185,7 +185,7 @@ export const PREVIEW_WIDTH = 1000;
  * How small the scaled-down desktop preview is allowed to get before it stops being one.
  *
  * Once the panel goes full width on a phone, a 1280px page shrinks to under a third and the
- * banner's own text is unreadable — at which point the honest preview is the banner at its
+ * banner's own text is unreadable: at which point the honest preview is the banner at its
  * real size, which is what a visitor on that phone would see anyway.
  */
 export const MIN_PREVIEW_SCALE = 0.5;
@@ -226,7 +226,7 @@ export function logReply(entry: LogEvent): PreviewReply {
 
 /**
  * Both ends run same-origin, so a message that fails either check came from somewhere
- * else on the page — another embed, an extension — and is ignored rather than trusted.
+ * else on the page, another embed, an extension, and is ignored rather than trusted.
  */
 function isOurs(event: MessageEvent): boolean {
   return (

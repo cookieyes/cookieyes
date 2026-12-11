@@ -2,10 +2,10 @@
   "title": "Getting Started",
   "pages": [
     "installation",
-    "vanilla",
     "configuration",
-    "self-hosted",
-    "which-api"
+    "which-api",
+    "vanilla",
+    "self-hosted"
   ],
   "defaultOpen": true,
   "collapsible": false

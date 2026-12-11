@@ -12,7 +12,7 @@ import {
  *
  * Two rules decide everything here. The output must match what the quick start teaches,
  * because a visitor who finds the two disagreeing has found a bug in one of them. And a
- * field is omitted only when leaving it out would not change behaviour — brevity that
+ * field is omitted only when leaving it out would not change behaviour: brevity that
  * alters the result is a trap, not a kindness.
  */
 
@@ -93,7 +93,7 @@ function categoriesBlock(config: PlaygroundConfig, depth: number): string[] {
 }
 
 /**
- * The inside of the config object — the one region the Code tab lets a visitor edit.
+ * The inside of the config object: the one region the Code tab lets a visitor edit.
  *
  * The braces stay in the fixed text either side, so the block reads as the single
  * `initCookieYes({ … });` call the quick start shows rather than a box wedged between two

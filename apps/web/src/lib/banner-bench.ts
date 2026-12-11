@@ -5,7 +5,7 @@
  * The benchmark publishes a site, not a package, so there is nothing to generate
  * from: these figures are transcribed from the run at {@link BENCH.runUrl} and
  * refreshed together whenever a newer run is published. `measured` names the
- * version that run actually loaded — a figure is only citable beside the version
+ * version that run actually loaded: a figure is only citable beside the version
  * it came from, and ours move faster than the benchmark re-runs.
  *
  * Every figure is the p75 of 20 loads on the throttled-mobile, cold-cache condition,
@@ -60,7 +60,7 @@ export function logWidth(value: number, all: number[]): string {
   return `${Math.round(11 + position * 53)}%`;
 }
 
-/** "1.2 s" past a second, "241 ms" below it — the benchmark's own way of writing them. */
+/** "1.2 s" past a second, "241 ms" below it, the benchmark's own way of writing them. */
 export function formatMs(ms: number): { count: string; suffix: string } {
   return ms >= 1000
     ? { count: String(Math.round(ms / 100) / 10), suffix: " s" }

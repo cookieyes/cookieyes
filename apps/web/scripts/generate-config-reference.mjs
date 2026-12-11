@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Extracts the structural facts of `CookieYesConfig` (and its four nested config
-// objects — theme/region/i18n/networkBlocker) via the TypeScript compiler API,
+// objects: theme/region/i18n/networkBlocker) via the TypeScript compiler API,
 // joins them against the hand-maintained sidecar (configuration.sidecar.ts), and
 // writes the merged result to `.generated/config-reference.json` for the
 // `<ConfigOptionsTable>`/`<ConfigNestedTable>` MDX components to render.
@@ -63,7 +63,7 @@ function findTypeAlias(sourceFile, name) {
 
 /**
  * Some nested config types (`NetworkBlockerConfig`) are declared in a sibling
- * module and only re-exported (as a type reference) from `types.ts` — search
+ * module and only re-exported (as a type reference) from `types.ts`: search
  * every first-party source file the program pulled in, not just `entry`.
  */
 function findTypeAliasInProgram(program, name) {
@@ -88,7 +88,7 @@ function dedupe(values) {
 
 /**
  * `mode`'s type differs across branches (`"cookie-only" | "offline"` on the
- * offline/cookie-only branch, `"self-hosted"` on the other) — this is the exact
+ * offline/cookie-only branch, `"self-hosted"` on the other): this is the exact
  * case fail-closed check 2 guards. `"offline"` is a known-deprecated alias for
  * `"cookie-only"` (see `DeprecatedOfflineMode` in types.ts) and is intentionally
  * excluded from the displayed type: the assertion below proves the merge
@@ -103,7 +103,7 @@ function mergeModeType(typeStrings) {
   }
   if (!literals.has(DEPRECATED_MODE_LITERAL)) {
     fail(
-      `mode — expected the deprecated "offline" literal to be present in the raw merged type ` +
+      `mode: expected the deprecated "offline" literal to be present in the raw merged type ` +
         `(got: ${[...literals].join(" | ")}); the merge silently dropped it instead of surfacing it.`,
     );
   }
@@ -113,7 +113,7 @@ function mergeModeType(typeStrings) {
 
 /**
  * Walks `CookieYesConfig`'s union constituents *separately* and unions their
- * properties back together, keyed by name — flattening the union first (e.g.
+ * properties back together, keyed by name: flattening the union first (e.g.
  * via `checker.getPropertiesOfType(unionType)`) makes the last constituent win
  * and silently drops fields (and, for `mode`, literals) unique to earlier
  * branches. See design §2.1, fail-closed check 2.
@@ -190,7 +190,7 @@ async function main() {
   // Fail-closed check 1: extraction yields zero options.
   if (topLevel.size === 0) {
     fail(
-      `compiler-API extraction of "${TOP_LEVEL_TYPE_NAME}" yielded zero options — refusing to ` +
+      `compiler-API extraction of "${TOP_LEVEL_TYPE_NAME}" yielded zero options: refusing to ` +
         `publish an empty table.`,
     );
   }
@@ -198,14 +198,14 @@ async function main() {
   // Fail-closed check 2: mode's merged type must be exactly this (see mergeModeType).
   const modeFact = topLevel.get("mode");
   if (!modeFact)
-    fail(`"mode" was not found in the extracted options — the discriminant is missing.`);
+    fail(`"mode" was not found in the extracted options: the discriminant is missing.`);
   const EXPECTED_MODE_TYPE = '"cookie-only" | "self-hosted"';
   if (modeFact.type !== EXPECTED_MODE_TYPE) {
     fail(
-      `mode — merged type is ${JSON.stringify(modeFact.type)}, expected ` +
+      `mode: merged type is ${JSON.stringify(modeFact.type)}, expected ` +
         `${JSON.stringify(EXPECTED_MODE_TYPE)}. This is the regression guard for flattening ` +
         `CookieYesConfig's union naively (the last branch wins and "mode" reports as only ` +
-        `"self-hosted") — the generator must walk each union constituent separately.`,
+        `"self-hosted"): the generator must walk each union constituent separately.`,
     );
   }
 
@@ -259,7 +259,7 @@ async function main() {
   console.log(
     `[generate-config-reference] wrote ${sidecarEntries.length} option(s) (` +
       `${GROUP_IDS.map((id) => `${id}: ${groups[id].length}`).join(", ")}; ` +
-      `nested — ${NESTED_PATHS.map((id) => `${id}: ${nested[id].length}`).join(", ")}) to ` +
+      `nested: ${NESTED_PATHS.map((id) => `${id}: ${nested[id].length}`).join(", ")}) to ` +
       `${outFile.replace(`${repoRoot}/`, "")}`,
   );
 }

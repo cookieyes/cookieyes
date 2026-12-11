@@ -15,7 +15,7 @@ export declare class DesignMotion {
 
   /**
    * The element the globe renders into. Set to null to make an in-flight, asynchronous
-   * globe build abandon itself — the design's own code guards on this reference.
+   * globe build abandon itself: the design's own code guards on this reference.
    */
   _globeMount: HTMLElement | null;
 }

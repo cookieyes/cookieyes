@@ -1,4 +1,4 @@
-// Decorative column frame behind the page — the two hairlines at the 1152px
+// Decorative column frame behind the page: the two hairlines at the 1152px
 // content edges. The design also paints per-section background bands here, but
 // only when the `sectionLines` option is on; the default (`cy-nolines`) hides
 // them, so they are not ported. Purely decorative, hidden from assistive tech.

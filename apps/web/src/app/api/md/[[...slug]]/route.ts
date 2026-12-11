@@ -15,8 +15,8 @@ import { source } from "@/lib/source";
  *
  * Backs the "Copy as Markdown" and "View as Markdown" actions in the page meta row:
  * Fumadocs' MarkdownCopyButton fetches this URL, and ViewOptionsPopover links to it.
- * Serving Markdown — rather than re-serialising the rendered DOM the way the design
- * prototype does — keeps the frontmatter, MDX components and code fences intact, which
+ * Serving Markdown, rather than re-serialising the rendered DOM the way the design
+ * prototype does: keeps the frontmatter, MDX components and code fences intact, which
  * is what someone pasting this into an LLM actually wants.
  *
  * A framework page's own file is a generated wrapper around a shared body

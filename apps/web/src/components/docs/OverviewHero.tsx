@@ -4,14 +4,14 @@ interface OverviewHeroProps {
   title: string;
   /** One-line positioning statement under the title. */
   subtitle?: ReactNode;
-  /** Short mono chips — bundle size, licence, supported frameworks. */
+  /** Short mono chips: bundle size, licence, supported frameworks. */
   badges?: string[];
   children?: ReactNode;
 }
 
 /**
  * Panel that opens the docs index. Deliberately a `<section>` with its own heading
- * level rather than an `h1` — `DocsTitle` already supplies the page's `h1`.
+ * level rather than an `h1`: `DocsTitle` already supplies the page's `h1`.
  */
 export function OverviewHero({ title, subtitle, badges, children }: OverviewHeroProps) {
   return (

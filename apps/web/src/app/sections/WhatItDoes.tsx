@@ -1,6 +1,5 @@
-// Ported from design/cydev/CookieYes Landing.dc.html — section "02 What it does".
+// Ported from the landing design's "02 What it does" section.
 // Markup mirrors the design file; change the design and re-port rather than diverging here.
-import type { CSSProperties } from "react";
 
 export function WhatItDoes() {
   return (
@@ -98,9 +97,10 @@ export function WhatItDoes() {
                 color: "var(--cy-fg)",
               }}
             >
-              {"Cookie consent features for React and Next.js"}
+              {"What it does"}
             </h2>{" "}
             <p
+              className="cy-section-intro"
               style={{
                 margin: "var(--cy-space-8) 0 0",
                 fontFamily: 'Inter, -apple-system, "Segoe UI", sans-serif',
@@ -139,7 +139,7 @@ export function WhatItDoes() {
               data-bento="0"
               style={{
                 background: "var(--cy-surface)",
-                border: "1px solid rgb(227, 229, 241)",
+                border: "1px solid var(--cy-border-soft)",
                 borderRadius: "16px",
                 padding: "var(--cy-space-24)",
                 boxSizing: "border-box",
@@ -202,11 +202,13 @@ export function WhatItDoes() {
                   }}
                 >
                   {
-                    "Pass the visitor’s region and CookieYes applies the right consent experience automatically."
+                    "Read the visitor’s region from your host’s geo headers and CookieYes applies the right regulation automatically."
                   }
                 </span>{" "}
               </div>{" "}
               <div
+                aria-hidden="true"
+                data-ill-cell=""
                 style={{
                   flex: "1 1 0px",
                   minWidth: "0px",
@@ -272,7 +274,7 @@ export function WhatItDoes() {
                       whiteSpace: "nowrap",
                     }}
                   >
-                    {"x-region: "}
+                    {"region: "}
                     <span
                       data-geo-val=""
                       style={{
@@ -281,7 +283,7 @@ export function WhatItDoes() {
                         transition: "opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1)",
                       }}
                     >
-                      {"eu"}
+                      {"DE"}
                     </span>
                   </div>{" "}
                   <div
@@ -347,7 +349,7 @@ export function WhatItDoes() {
               data-bento="2"
               style={{
                 background: "var(--cy-surface)",
-                border: "1px solid rgb(227, 229, 241)",
+                border: "1px solid var(--cy-border-soft)",
                 borderRadius: "16px",
                 padding: "var(--cy-space-24)",
                 boxSizing: "border-box",
@@ -415,6 +417,8 @@ export function WhatItDoes() {
                 </span>{" "}
               </div>{" "}
               <div
+                aria-hidden="true"
+                data-ill-cell=""
                 style={{
                   flex: "1 1 0px",
                   minWidth: "0px",
@@ -649,6 +653,7 @@ export function WhatItDoes() {
                     <circle cx="7" cy="17" r="2" fill="rgba(19,111,232,0.75)" />
                   </svg>{" "}
                   <div
+                    data-i18n-banner=""
                     style={{
                       alignSelf: "stretch",
                       borderRadius: "12px",
@@ -704,7 +709,7 @@ export function WhatItDoes() {
                         style={{
                           padding: "6px 14px",
                           borderRadius: "6px",
-                          border: "1px solid rgb(227, 229, 241)",
+                          border: "1px solid var(--cy-border-soft)",
                           boxSizing: "border-box",
                           fontFamily: 'Inter, -apple-system, "Segoe UI", sans-serif',
                           fontWeight: "400",
@@ -759,7 +764,7 @@ export function WhatItDoes() {
               data-bento="3"
               style={{
                 background: "var(--cy-surface)",
-                border: "1px solid rgb(227, 229, 241)",
+                border: "1px solid var(--cy-border-soft)",
                 borderRadius: "16px",
                 padding: "var(--cy-space-24)",
                 boxSizing: "border-box",
@@ -827,6 +832,8 @@ export function WhatItDoes() {
                 </span>{" "}
               </div>{" "}
               <div
+                aria-hidden="true"
+                data-ill-cell=""
                 style={{
                   flex: "1 1 0px",
                   minWidth: "0px",
@@ -988,7 +995,7 @@ export function WhatItDoes() {
                       style={{
                         alignSelf: "stretch",
                         borderRadius: "4px",
-                        border: "1px solid rgb(231, 234, 244)",
+                        border: "1px solid var(--cy-border-soft)",
                         boxSizing: "border-box",
                         background: "var(--cy-surface)",
                         boxShadow: "rgba(var(--cy-shadow-rgb), 0.14) 0px 12px 28px",
@@ -1098,7 +1105,7 @@ export function WhatItDoes() {
               data-bento="5"
               style={{
                 background: "var(--cy-surface)",
-                border: "1px solid rgb(227, 229, 241)",
+                border: "1px solid var(--cy-border-soft)",
                 borderRadius: "16px",
                 padding: "var(--cy-space-24)",
                 boxSizing: "border-box",
@@ -1134,7 +1141,7 @@ export function WhatItDoes() {
                     color: "rgba(var(--cy-muted-rgb),0.55)",
                   }}
                 >
-                  {"Agent ready"}
+                  {"Typed API"}
                 </span>{" "}
                 <span
                   style={{
@@ -1166,6 +1173,8 @@ export function WhatItDoes() {
                 </span>{" "}
               </div>{" "}
               <div
+                aria-hidden="true"
+                data-ill-cell=""
                 style={{
                   flex: "1 1 0px",
                   minWidth: "0px",
@@ -1227,7 +1236,7 @@ export function WhatItDoes() {
                       top: "8px",
                       width: "168px",
                       borderRadius: "10px",
-                      border: "1px solid rgb(231, 234, 244)",
+                      border: "1px solid var(--cy-border-soft)",
                       background: "var(--cy-surface)",
                       boxShadow: "rgba(var(--cy-shadow-rgb), 0.14) 0px 12px 28px",
                       overflow: "hidden",
@@ -1280,7 +1289,7 @@ export function WhatItDoes() {
                           color: "rgb(255, 255, 255)",
                         }}
                       >
-                        {"llms.txt"}
+                        {"categories"}
                       </span>
                     </div>{" "}
                     <div
@@ -1319,7 +1328,7 @@ export function WhatItDoes() {
                     <div
                       style={{
                         padding: "var(--cy-space-8) var(--cy-space-12)",
-                        color: "rgba(58, 65, 96, 0.4)",
+                        color: "var(--cy-faint)",
                       }}
                     >
                       {"necessary"}
@@ -1380,13 +1389,12 @@ export function WhatItDoes() {
                       }}
                     >
                       {" "}
-                      <span style={{ color: "rgb(138, 145, 166)" }}>{"agent reads"}</span>{" "}
+                      <span style={{ color: "rgb(138, 145, 166)" }}>{"autocomplete"}</span>{" "}
                       <span style={{ color: "rgb(255, 255, 255)", fontWeight: "600" }}>
-                        {"consent."}
+                        {"categories."}
                         <span data-ac-line="">{"marketing"}</span>
                       </span>{" "}
-                      <span style={{ color: "rgb(121, 184, 255)" }}>{"→ true"}</span>{" "}
-                      data-ill-edge="soft"
+                      <span style={{ color: "rgb(121, 184, 255)" }}>{"→ boolean"}</span>{" "}
                     </div>{" "}
                   </div>{" "}
                 </div>{" "}
@@ -1394,10 +1402,11 @@ export function WhatItDoes() {
             </div>{" "}
           </div>{" "}
           <div
+            data-ill-edge="soft"
             data-bento="4"
             style={{
               background: "var(--cy-surface)",
-              border: "1px solid rgb(227, 229, 241)",
+              border: "1px solid var(--cy-border-soft)",
               borderRadius: "16px",
               padding: "var(--cy-space-24)",
               boxSizing: "border-box",
@@ -1463,6 +1472,8 @@ export function WhatItDoes() {
               </span>{" "}
             </div>{" "}
             <div
+              aria-hidden="true"
+              data-ill-cell=""
               style={{
                 flex: "1 1 0%",
                 position: "relative",
@@ -1755,7 +1766,7 @@ export function WhatItDoes() {
                     style={{
                       height: "28px",
                       borderRadius: "8px",
-                      border: "1px solid rgb(231, 234, 244)",
+                      border: "1px solid var(--cy-border-soft)",
                       background: "var(--cy-surface)",
                       boxShadow: "rgba(var(--cy-shadow-rgb), 0.06) 0px 2px 8px",
                       display: "flex",
@@ -1776,7 +1787,7 @@ export function WhatItDoes() {
                         flexShrink: "0",
                         display: "block",
                         backgroundColor: "rgb(36, 111, 219)",
-                        mask: 'url("https://cdn.jsdelivr.net/npm/simple-icons@v11/icons/googletagmanager.svg") center center / contain no-repeat',
+                        mask: 'url("/figma-logos/google-tag-manager-mono.svg") center center / contain no-repeat',
                       }}
                     />
                     <span
@@ -1796,7 +1807,7 @@ export function WhatItDoes() {
                     style={{
                       height: "28px",
                       borderRadius: "8px",
-                      border: "1px solid rgb(231, 234, 244)",
+                      border: "1px solid var(--cy-border-soft)",
                       background: "var(--cy-surface)",
                       boxShadow: "rgba(var(--cy-shadow-rgb), 0.06) 0px 2px 8px",
                       display: "flex",
@@ -1817,7 +1828,7 @@ export function WhatItDoes() {
                         flexShrink: "0",
                         display: "block",
                         backgroundColor: "rgb(227, 116, 0)",
-                        mask: 'url("https://cdn.jsdelivr.net/npm/simple-icons@v11/icons/googleanalytics.svg") center center / contain no-repeat',
+                        mask: 'url("/figma-logos/google-analytics-mono.svg") center center / contain no-repeat',
                       }}
                     />
                     <span
@@ -1837,7 +1848,7 @@ export function WhatItDoes() {
                     style={{
                       height: "28px",
                       borderRadius: "8px",
-                      border: "1px solid rgb(231, 234, 244)",
+                      border: "1px solid var(--cy-border-soft)",
                       background: "var(--cy-surface)",
                       boxShadow: "rgba(var(--cy-shadow-rgb), 0.06) 0px 2px 8px",
                       display: "flex",
@@ -1858,7 +1869,7 @@ export function WhatItDoes() {
                         flexShrink: "0",
                         display: "block",
                         backgroundColor: "rgb(4, 103, 223)",
-                        mask: 'url("https://cdn.jsdelivr.net/npm/simple-icons@v11/icons/meta.svg") center center / contain no-repeat',
+                        mask: 'url("/figma-logos/meta-mono.svg") center center / contain no-repeat',
                       }}
                     />
                     <span
@@ -1878,7 +1889,7 @@ export function WhatItDoes() {
                     style={{
                       height: "28px",
                       borderRadius: "8px",
-                      border: "1px solid rgb(231, 234, 244)",
+                      border: "1px solid var(--cy-border-soft)",
                       background: "var(--cy-surface)",
                       boxShadow: "rgba(var(--cy-shadow-rgb), 0.06) 0px 2px 8px",
                       display: "flex",
@@ -1919,7 +1930,7 @@ export function WhatItDoes() {
                     style={{
                       height: "28px",
                       borderRadius: "8px",
-                      border: "1px solid rgb(231, 234, 244)",
+                      border: "1px solid var(--cy-border-soft)",
                       background: "var(--cy-surface)",
                       boxShadow: "rgba(var(--cy-shadow-rgb), 0.06) 0px 2px 8px",
                       display: "flex",
@@ -1960,7 +1971,7 @@ export function WhatItDoes() {
                     style={{
                       height: "28px",
                       borderRadius: "8px",
-                      border: "1px solid rgb(231, 234, 244)",
+                      border: "1px solid var(--cy-border-soft)",
                       background: "var(--cy-surface)",
                       boxShadow: "rgba(var(--cy-shadow-rgb), 0.06) 0px 2px 8px",
                       display: "flex",

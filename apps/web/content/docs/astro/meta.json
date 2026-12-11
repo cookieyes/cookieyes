@@ -5,12 +5,13 @@
     "getting-started",
     "self-host",
     "components",
-    "client-functions",
     "styling",
     "translations",
     "accessibility",
+    "rendering",
     "embeds",
     "network-blocking",
+    "client-functions",
     "troubleshooting",
     "ai-agents"
   ]

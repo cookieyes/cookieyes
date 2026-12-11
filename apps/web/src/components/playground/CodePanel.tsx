@@ -32,7 +32,7 @@ export function CodePanel({
   const [error, setError] = useState<string | null>(null);
 
   // Distinguishes a config we just produced from one the controls produced. Only the
-  // latter should rewrite the draft — otherwise typing would fight the cursor.
+  // latter should rewrite the draft: otherwise typing would fight the cursor.
   const emitted = useRef<PlaygroundConfig | null>(null);
   const [lastConfig, setLastConfig] = useState(config);
   if (config !== lastConfig) {
@@ -53,7 +53,7 @@ export function CodePanel({
   }, []);
 
   useEffect(() => {
-    // Text identical to what the config generates is valid by construction — and it is how
+    // Text identical to what the config generates is valid by construction, and it is how
     // someone undoes a mistake, so any standing error has to go with it.
     if (draft === generateConfigBody(config)) {
       setError(null);
@@ -79,7 +79,7 @@ export function CodePanel({
 
       // Compare by generated text, which is value equality for everything we hold. Without
       // this, text that means the same as the current config but is formatted differently
-      // — any hand-typed edit — would emit a new config object, re-run this effect through
+      // (any hand-typed edit) would emit a new config object, re-run this effect through
       // its `config` dependency, and remount the preview on a loop.
       if (generateConfigBody(read.config) === generateConfigBody(config)) return;
 
@@ -108,7 +108,7 @@ export function CodePanel({
       </p>
 
       <div className="cy-pg-editor">
-        {/* One text node rather than a node per line, and hidden from screen readers —
+        {/* One text node rather than a node per line, and hidden from screen readers:
             announcing every line number would bury the code itself. */}
         <pre className="cy-pg-gutter" aria-hidden="true">
           {Array.from({ length: totalLines }, (_, index) => index + 1).join("\n")}

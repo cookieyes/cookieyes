@@ -10,12 +10,12 @@
 // Sibling to `generate-config-reference.mjs`, following the same pattern
 // (compiler-API extraction -> join against a checked-in sidecar -> fail closed
 // -> write `.generated/*.json`) but as its own file, since none of the six
-// component prop types are discriminated unions the way `CookieYesConfig` is —
+// component prop types are discriminated unions the way `CookieYesConfig` is:
 // see ai-context/designs/component-reference-docs.md §2.1.
 //
 // Fails closed (process.exit(1), naming the offending item) on any of:
 //   1. compiler extraction yields zero props for a component
-//   2. COMPLETENESS — a listed component (see COMPONENTS) has zero extracted
+//   2. COMPLETENESS: a listed component (see COMPONENTS) has zero extracted
 //      props or zero sidecar entries
 //   3. an extracted prop has no matching sidecar entry (undocumented prop)
 //   4. a sidecar entry has no matching extracted prop (stale/removed prop)

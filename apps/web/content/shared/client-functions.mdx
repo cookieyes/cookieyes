@@ -136,6 +136,19 @@ console.log(consentStore.getLanguageInfo(), getIntegrations());
 
 It is a promise, unlike `getCookieYes()` in the other packages, which throws when it runs before the runtime exists. In Astro an island can hydrate before the page's own script runs, so waiting is the safe default. If a page has no `<CookieYesRoot />`, the SDK never starts and the promise never resolves.
 
+## Which function for which job
+
+| You want to | Use |
+| --- | --- |
+| Check a category once, to gate a script | `getConsentCategory()` |
+| Run code now and after every later decision | `onConsentChange()` |
+| Read the whole state, such as the regulation | `getConsent()` |
+| Accept, reject or save from your own buttons | `getConsentActions()` |
+| Open a dialog from your own link | `openPreferences()`, `openOptOut()` |
+| Reach the consent manager, the store or the integrations | `getCookieYes()` |
+
+All of them wait for the SDK, so the order in which scripts and islands run does not matter.
+
 ## Compared with the other packages
 
 The same jobs, under the names each package uses. Names come from each package's exports.
@@ -145,7 +158,7 @@ The same jobs, under the names each package uses. Names come from each package's
 | `getConsent()` | `useConsent()` | `useConsent()` | `useConsent()` |
 | `getConsentActions()` | `useConsentActions()` | `useConsentActions()` | `useConsentActions()` |
 | `getConsentCategory(id)` | `useConsentCategory(id)` | `useConsentCategory(id)` | `useConsentCategory(id)` |
-| `onConsentChange(type, listener, options)` | none | `useOnConsentChange` | `useOnConsentChange` |
+| `onConsentChange(type, listener, options)` | `useOnConsentChange(type, listener, options)` | `useOnConsentChange` | `useOnConsentChange` |
 | `openPreferences()` | `useConsentActions().showPreferences` | the same | the same |
 | `openOptOut()` | `useConsentActions().showOptOut` | the same | the same |
 | `getCookieYes()` | `getCookieYes()`, which is synchronous and throws before init | `getCookieYes()` | `getCookieYes()` |
@@ -154,7 +167,7 @@ The same jobs, under the names each package uses. Names come from each package's
 
 Three differences to know:
 
-- The Astro functions return promises, because they wait for the SDK. The hooks of the other packages return values and update the component.
+- The Astro functions return promises, because they wait for the SDK. In the other packages, the state hooks return values that update the component, and `useOnConsentChange` returns nothing: it subscribes for the life of the component and unsubscribes when it unmounts.
 - Nothing here updates your markup by itself. `getConsent()` is a snapshot: subscribe with `onConsentChange()` to follow later decisions.
 - A React, Vue or Svelte island inside an Astro page does not get `@cookieyes/react` hooks: there is no provider above it. Import these functions in the island instead.
 

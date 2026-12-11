@@ -1,16 +1,33 @@
-// Ported from design/cydev/CookieYes Landing.dc.html — section "05 Built to last".
+// Ported from the landing design's "05 Built to last" section.
 // Markup mirrors the design file; change the design and re-port rather than diverging here.
 //
 // The deliberate divergences: the bundle size is read from the measurement
 // (src/lib/bundle-size.ts) and the version from the SDK's manifest, rather than
-// copied from the design file.
-import { BANNER_SIZE } from "@/lib/bundle-size";
+// copied from the design file. The release count, the activity grid and the growth
+// line come from the dated release record (src/lib/project-health.ts), not from the design.
+import { BANNER_SIZE, SIZE_BASIS } from "@/lib/bundle-size";
+import {
+  activityOpacity,
+  formatMonthYear,
+  growthPath,
+  releaseActivity,
+  summarizeReleases,
+} from "@/lib/project-health";
+import releaseDates from "../../../../../tools/changelog/release-dates.json";
 import sdkManifest from "../../../../../sdk/react/package.json";
 
+const HEAT_DAYS = 98;
+const SPARK_WIDTH = 260;
+const SPARK_HEIGHT = 64;
+
 export function BuiltToLast() {
+  const summary = summarizeReleases(releaseDates);
+  const activity = releaseActivity(releaseDates, summary.latest, HEAT_DAYS);
+  const busiest = Math.max(...activity.map((cell) => cell.count));
+  const growth = growthPath(releaseDates, SPARK_WIDTH, SPARK_HEIGHT);
   return (
     <section
-      className="cy-band-light section--beveled section--beveled"
+      className="cy-band-light section--beveled"
       data-screen-label="05 Built to last"
       style={{
         position: "relative",
@@ -135,6 +152,7 @@ export function BuiltToLast() {
               {"Built to last"}
             </h2>{" "}
             <p
+              className="cy-section-intro"
               style={{
                 margin: "var(--cy-space-8) 0 0",
                 fontFamily: 'Inter, -apple-system, "Segoe UI", sans-serif',
@@ -240,9 +258,7 @@ export function BuiltToLast() {
                     textWrap: "pretty",
                   }}
                 >
-                  {
-                    "The whole banner, gzipped, with zero runtime dependencies. Nothing extra to break."
-                  }
+                  {`The whole banner, ${SIZE_BASIS}. The core underneath has zero runtime dependencies.`}
                 </span>{" "}
               </div>{" "}
               <div
@@ -268,7 +284,7 @@ export function BuiltToLast() {
                     whiteSpace: "nowrap",
                   }}
                 >
-                  {"1.5M sites"}
+                  {`since ${summary.first.slice(0, 4)}`}
                 </span>{" "}
                 <span
                   style={{
@@ -280,7 +296,7 @@ export function BuiltToLast() {
                     textWrap: "pretty",
                   }}
                 >
-                  {"Running consent since 2018. Maintained by CookieYes."}
+                  {`${summary.releases} releases of ${summary.packages} packages on npm since ${formatMonthYear(summary.first)}. Maintained by CookieYes.`}
                 </span>{" "}
               </div>{" "}
             </div>{" "}
@@ -389,6 +405,8 @@ export function BuiltToLast() {
               {" "}
               <div
                 data-btl-heat=""
+                role="img"
+                aria-label={`Releases per day over ${HEAT_DAYS} days to ${summary.latest}: ${activity.reduce((total, cell) => total + cell.count, 0)} in total`}
                 style={{
                   display: "grid",
                   gridTemplateColumns: "repeat(auto-fill, minmax(11px, 1fr))",
@@ -396,102 +414,16 @@ export function BuiltToLast() {
                   width: "100%",
                 }}
               >
-                <span style={{ aspectRatio: "1 / 1", background: "rgba(63, 185, 80, 0.25)" }} />
-                <span style={{ aspectRatio: "1 / 1", background: "rgba(63, 185, 80, 0.65)" }} />
-                <span style={{ aspectRatio: "1 / 1", background: "rgba(63, 185, 80, 0.38)" }} />
-                <span style={{ aspectRatio: "1 / 1", background: "rgba(63, 185, 80, 0.55)" }} />
-                <span style={{ aspectRatio: "1 / 1", background: "rgba(63, 185, 80, 0.5)" }} />
-                <span style={{ aspectRatio: "1 / 1", background: "rgba(63, 185, 80, 0.75)" }} />
-                <span style={{ aspectRatio: "1 / 1", background: "rgba(63, 185, 80, 0.35)" }} />
-                <span style={{ aspectRatio: "1 / 1", background: "rgba(63, 185, 80, 0.85)" }} />
-                <span style={{ aspectRatio: "1 / 1", background: "rgba(63, 185, 80, 0.48)" }} />
-                <span style={{ aspectRatio: "1 / 1", background: "rgba(63, 185, 80, 0.8)" }} />
-                <span style={{ aspectRatio: "1 / 1", background: "rgba(63, 185, 80, 0.4)" }} />
-                <span style={{ aspectRatio: "1 / 1", background: "rgba(63, 185, 80, 0.88)" }} />
-                <span style={{ aspectRatio: "1 / 1", background: "rgba(63, 185, 80, 0.45)" }} />
-                <span style={{ aspectRatio: "1 / 1", background: "rgba(63, 185, 80, 0.7)" }} />
-                <span style={{ aspectRatio: "1 / 1", background: "rgba(63, 185, 80, 0.33)" }} />
-                <span style={{ aspectRatio: "1 / 1", background: "rgba(63, 185, 80, 0.9)" }} />
-                <span style={{ aspectRatio: "1 / 1", background: "rgba(63, 185, 80, 0.28)" }} />
-                <span style={{ aspectRatio: "1 / 1", background: "rgba(63, 185, 80, 0.68)" }} />
-                <span style={{ aspectRatio: "1 / 1", background: "rgba(63, 185, 80, 0.3)" }} />
-                <span style={{ aspectRatio: "1 / 1", background: "rgba(63, 185, 80, 0.6)" }} />
-                <span style={{ aspectRatio: "1 / 1", background: "rgba(63, 185, 80, 0.25)" }} />
-                <span style={{ aspectRatio: "1 / 1", background: "rgba(63, 185, 80, 0.65)" }} />
-                <span style={{ aspectRatio: "1 / 1", background: "rgba(63, 185, 80, 0.38)" }} />
-                <span style={{ aspectRatio: "1 / 1", background: "rgba(63, 185, 80, 0.55)" }} />
-                <span style={{ aspectRatio: "1 / 1", background: "rgba(63, 185, 80, 0.6)" }} />
-                <span style={{ aspectRatio: "1 / 1", background: "rgba(63, 185, 80, 0.25)" }} />
-                <span style={{ aspectRatio: "1 / 1", background: "rgba(63, 185, 80, 0.65)" }} />
-                <span style={{ aspectRatio: "1 / 1", background: "rgba(63, 185, 80, 0.38)" }} />
-                <span style={{ aspectRatio: "1 / 1", background: "rgba(63, 185, 80, 0.55)" }} />
-                <span style={{ aspectRatio: "1 / 1", background: "rgba(63, 185, 80, 0.5)" }} />
-                <span style={{ aspectRatio: "1 / 1", background: "rgba(63, 185, 80, 0.75)" }} />
-                <span style={{ aspectRatio: "1 / 1", background: "rgba(63, 185, 80, 0.35)" }} />
-                <span style={{ aspectRatio: "1 / 1", background: "rgba(63, 185, 80, 0.85)" }} />
-                <span style={{ aspectRatio: "1 / 1", background: "rgba(63, 185, 80, 0.48)" }} />
-                <span style={{ aspectRatio: "1 / 1", background: "rgba(63, 185, 80, 0.8)" }} />
-                <span style={{ aspectRatio: "1 / 1", background: "rgba(63, 185, 80, 0.4)" }} />
-                <span style={{ aspectRatio: "1 / 1", background: "rgba(63, 185, 80, 0.88)" }} />
-                <span style={{ aspectRatio: "1 / 1", background: "rgba(63, 185, 80, 0.45)" }} />
-                <span style={{ aspectRatio: "1 / 1", background: "rgba(63, 185, 80, 0.7)" }} />
-                <span style={{ aspectRatio: "1 / 1", background: "rgba(63, 185, 80, 0.33)" }} />
-                <span style={{ aspectRatio: "1 / 1", background: "rgba(63, 185, 80, 0.9)" }} />
-                <span style={{ aspectRatio: "1 / 1", background: "rgba(63, 185, 80, 0.28)" }} />
-                <span style={{ aspectRatio: "1 / 1", background: "rgba(63, 185, 80, 0.68)" }} />
-                <span style={{ aspectRatio: "1 / 1", background: "rgba(63, 185, 80, 0.3)" }} />
-                <span style={{ aspectRatio: "1 / 1", background: "rgba(63, 185, 80, 0.6)" }} />
-                <span style={{ aspectRatio: "1 / 1", background: "rgba(63, 185, 80, 0.25)" }} />
-                <span style={{ aspectRatio: "1 / 1", background: "rgba(63, 185, 80, 0.65)" }} />
-                <span style={{ aspectRatio: "1 / 1", background: "rgba(63, 185, 80, 0.38)" }} />
-                <span style={{ aspectRatio: "1 / 1", background: "rgba(63, 185, 80, 0.3)" }} />
-                <span style={{ aspectRatio: "1 / 1", background: "rgba(63, 185, 80, 0.6)" }} />
-                <span style={{ aspectRatio: "1 / 1", background: "rgba(63, 185, 80, 0.25)" }} />
-                <span style={{ aspectRatio: "1 / 1", background: "rgba(63, 185, 80, 0.65)" }} />
-                <span style={{ aspectRatio: "1 / 1", background: "rgba(63, 185, 80, 0.38)" }} />
-                <span style={{ aspectRatio: "1 / 1", background: "rgba(63, 185, 80, 0.55)" }} />
-                <span style={{ aspectRatio: "1 / 1", background: "rgba(63, 185, 80, 0.5)" }} />
-                <span style={{ aspectRatio: "1 / 1", background: "rgba(63, 185, 80, 0.75)" }} />
-                <span style={{ aspectRatio: "1 / 1", background: "rgba(63, 185, 80, 0.35)" }} />
-                <span style={{ aspectRatio: "1 / 1", background: "rgba(63, 185, 80, 0.85)" }} />
-                <span style={{ aspectRatio: "1 / 1", background: "rgba(63, 185, 80, 0.48)" }} />
-                <span style={{ aspectRatio: "1 / 1", background: "rgba(63, 185, 80, 0.8)" }} />
-                <span style={{ aspectRatio: "1 / 1", background: "rgba(63, 185, 80, 0.4)" }} />
-                <span style={{ aspectRatio: "1 / 1", background: "rgba(63, 185, 80, 0.88)" }} />
-                <span style={{ aspectRatio: "1 / 1", background: "rgba(63, 185, 80, 0.45)" }} />
-                <span style={{ aspectRatio: "1 / 1", background: "rgba(63, 185, 80, 0.7)" }} />
-                <span style={{ aspectRatio: "1 / 1", background: "rgba(63, 185, 80, 0.33)" }} />
-                <span style={{ aspectRatio: "1 / 1", background: "rgba(63, 185, 80, 0.9)" }} />
-                <span style={{ aspectRatio: "1 / 1", background: "rgba(63, 185, 80, 0.28)" }} />
-                <span style={{ aspectRatio: "1 / 1", background: "rgba(63, 185, 80, 0.68)" }} />
-                <span style={{ aspectRatio: "1 / 1", background: "rgba(63, 185, 80, 0.3)" }} />
-                <span style={{ aspectRatio: "1 / 1", background: "rgba(63, 185, 80, 0.6)" }} />
-                <span style={{ aspectRatio: "1 / 1", background: "rgba(63, 185, 80, 0.25)" }} />
-                <span style={{ aspectRatio: "1 / 1", background: "rgba(63, 185, 80, 0.65)" }} />
-                <span style={{ aspectRatio: "1 / 1", background: "rgba(63, 185, 80, 0.68)" }} />
-                <span style={{ aspectRatio: "1 / 1", background: "rgba(63, 185, 80, 0.3)" }} />
-                <span style={{ aspectRatio: "1 / 1", background: "rgba(63, 185, 80, 0.6)" }} />
-                <span style={{ aspectRatio: "1 / 1", background: "rgba(63, 185, 80, 0.25)" }} />
-                <span style={{ aspectRatio: "1 / 1", background: "rgba(63, 185, 80, 0.65)" }} />
-                <span style={{ aspectRatio: "1 / 1", background: "rgba(63, 185, 80, 0.38)" }} />
-                <span style={{ aspectRatio: "1 / 1", background: "rgba(63, 185, 80, 0.55)" }} />
-                <span style={{ aspectRatio: "1 / 1", background: "rgba(63, 185, 80, 0.5)" }} />
-                <span style={{ aspectRatio: "1 / 1", background: "rgba(63, 185, 80, 0.75)" }} />
-                <span style={{ aspectRatio: "1 / 1", background: "rgba(63, 185, 80, 0.35)" }} />
-                <span style={{ aspectRatio: "1 / 1", background: "rgba(63, 185, 80, 0.85)" }} />
-                <span style={{ aspectRatio: "1 / 1", background: "rgba(63, 185, 80, 0.48)" }} />
-                <span style={{ aspectRatio: "1 / 1", background: "rgba(63, 185, 80, 0.8)" }} />
-                <span style={{ aspectRatio: "1 / 1", background: "rgba(63, 185, 80, 0.4)" }} />
-                <span style={{ aspectRatio: "1 / 1", background: "rgba(63, 185, 80, 0.88)" }} />
-                <span style={{ aspectRatio: "1 / 1", background: "rgba(63, 185, 80, 0.45)" }} />
-                <span style={{ aspectRatio: "1 / 1", background: "rgba(63, 185, 80, 0.7)" }} />
-                <span style={{ aspectRatio: "1 / 1", background: "rgba(63, 185, 80, 0.33)" }} />
-                <span style={{ aspectRatio: "1 / 1", background: "rgba(63, 185, 80, 0.9)" }} />
-                <span style={{ aspectRatio: "1 / 1", background: "rgba(63, 185, 80, 0.28)" }} />
-                <span style={{ aspectRatio: "1 / 1", background: "rgba(63, 185, 80, 0.68)" }} />
-                <span style={{ aspectRatio: "1 / 1", background: "rgba(63, 185, 80, 0.3)" }} />
-                <span style={{ aspectRatio: "1 / 1", background: "rgba(63, 185, 80, 0.6)" }} />
-                <span style={{ aspectRatio: "1 / 1", background: "rgba(63, 185, 80, 0.25)" }} />
+                {activity.map((cell) => (
+                  <span
+                    key={cell.date}
+                    title={`${cell.date}: ${cell.count} ${cell.count === 1 ? "release" : "releases"}`}
+                    style={{
+                      aspectRatio: "1 / 1",
+                      background: `rgba(var(--cy-live-rgb), ${activityOpacity(cell.count, busiest)})`,
+                    }}
+                  />
+                ))}
               </div>{" "}
               <span
                 style={{
@@ -501,14 +433,16 @@ export function BuiltToLast() {
                   color: "rgba(var(--cy-muted-rgb),0.6)",
                 }}
               >
-                {"commit activity · last 12 months"}
+                {`releases per day · ${HEAT_DAYS} days to ${summary.latest}`}
               </span>{" "}
             </div>{" "}
             <div style={{ width: "100%", paddingTop: "var(--cy-space-20)" }}>
               {" "}
               <svg
                 data-btl-spark=""
-                viewBox="0 0 260 64"
+                role="img"
+                aria-label={`Releases over time: ${summary.releases} across ${summary.packages} packages`}
+                viewBox={`0 0 ${SPARK_WIDTH} ${SPARK_HEIGHT}`}
                 preserveAspectRatio="none"
                 style={{ display: "block", width: "100%", height: "72px" }}
               >
@@ -520,25 +454,25 @@ export function BuiltToLast() {
                   </linearGradient>
                 </defs>{" "}
                 <path
-                  d="M0,58 C50,56 90,50 130,41 C170,32 205,22 230,13 C242,9 250,7 260,5 L260,64 L0,64 Z"
+                  d={growth.area}
                   style={{ fill: 'url("#cyGrowFill")' }}
                 />{" "}
                 <path
-                  d="M0,58 C50,56 90,50 130,41 C170,32 205,22 230,13 C242,9 250,7 260,5"
+                  d={growth.line}
                   vectorEffect="non-scaling-stroke"
                   style={{ fill: "none", stroke: "var(--cy-accent)", strokeWidth: "1.5" }}
                 />{" "}
                 <circle
                   data-btl-dot=""
-                  cx="254"
-                  cy="6"
+                  cx={growth.end.x - 6}
+                  cy={growth.end.y}
                   r="8"
                   style={{ fill: "rgba(var(--cy-accent-rgb),0.16)" }}
                 />{" "}
                 <circle
                   data-btl-dot=""
-                  cx="254"
-                  cy="6"
+                  cx={growth.end.x - 6}
+                  cy={growth.end.y}
                   r="3"
                   style={{ fill: "var(--cy-accent)" }}
                 />{" "}
@@ -555,8 +489,8 @@ export function BuiltToLast() {
                   color: "rgba(var(--cy-muted-rgb),0.6)",
                 }}
               >
-                <span>{"2026 · first commit"}</span>
-                <span style={{ color: "var(--cy-accent-dim)" }}>{"1.5M sites today"}</span>
+                <span>{`${summary.first} · first release`}</span>
+                <span style={{ color: "var(--cy-accent-dim)" }}>{`${summary.releases} releases`}</span>
               </div>{" "}
             </div>{" "}
           </div>{" "}

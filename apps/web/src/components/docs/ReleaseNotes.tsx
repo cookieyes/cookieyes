@@ -16,13 +16,13 @@ export function ReleaseBadges({ date, kind = "release" }: ReleaseBadgesProps) {
 }
 
 interface ReleaseSummaryProps {
-  /** Bold lead-in, e.g. "Critical CSS, Geo-Detection and Script Presets" — no trailing period. */
+  /** Bold lead-in, e.g. "Critical CSS, Geo-Detection and Script Presets": no trailing period. */
   headline: string;
   children: ReactNode;
 }
 
 /* A <div>, not a <p>: MDX wraps this component's block children in their own <p>, and a
-   <p> inside a <p> is invalid HTML — the browser closes the outer one, so the server and
+   <p> inside a <p> is invalid HTML: the browser closes the outer one, so the server and
    client trees diverge and hydration fails. The child paragraph is set inline in CSS so
    the bold headline and the prose still read as one continuous paragraph. */
 export function ReleaseSummary({ headline, children }: ReleaseSummaryProps) {
@@ -43,8 +43,14 @@ interface ReleasePackageVersion {
   version: string;
 }
 
-/** One npm-install row per package published in this release (§2.8). */
-export function ReleaseInstall({ packages }: { packages: ReleasePackageVersion[] }) {
+interface ReleaseInstallProps {
+  packages: ReleasePackageVersion[];
+  /** Release qualifier shown at the right of each row, the same one the badges show. */
+  kind?: "release" | "stable" | undefined;
+}
+
+/** One npm-install row per package published in this release, its kind at the right. */
+export function ReleaseInstall({ packages, kind = "release" }: ReleaseInstallProps) {
   return (
     <div className="cy-doc-rl-sec">
       {packages.map((pkg) => (
@@ -52,6 +58,7 @@ export function ReleaseInstall({ packages }: { packages: ReleasePackageVersion[]
           <span>
             npm i @cookieyes/{pkg.name}@{pkg.version}
           </span>
+          <span className="cy-doc-rl-inst-kind">{kind}</span>
         </div>
       ))}
     </div>

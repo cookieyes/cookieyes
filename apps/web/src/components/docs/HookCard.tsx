@@ -11,7 +11,7 @@ interface HookCardProps {
 }
 
 /**
- * Reference card for a single hook — mono name on the left, return type on the
+ * Reference card for a single hook: mono name on the left, return type on the
  * right, prose body beneath. The docs design uses one per hook on the Hooks pages.
  */
 export function HookCard({ name, returns, pkg, children }: HookCardProps) {

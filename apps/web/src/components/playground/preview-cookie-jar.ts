@@ -4,7 +4,7 @@
  * The preview is a demo, not a decision. `@cookieyes/core` writes `cookieyes-consent`
  * at `path=/` on this origin and neither the name nor the scope is configurable, so
  * without this a visitor clicking "Accept all" in a sandbox would leave a real consent
- * record for the whole site — and the site's own banner would later read it as a genuine
+ * record for the whole site, and the site's own banner would later read it as a genuine
  * choice. Clearing the cookie instead would be worse: that deletes a record the visitor
  * actually gave.
  *

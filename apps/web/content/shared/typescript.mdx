@@ -1,0 +1,320 @@
+---
+title: TypeScript types
+description: The types the SDK exports and how to use them to type your config, your own categories and the consent state you read.
+frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit, astro, core]
+---
+
+The SDK is written in TypeScript and ships its own types, so there is nothing extra to install. Import the types from the same package as the rest of the SDK.
+
+## Where the types come from
+
+The consent types are defined once, in `@cookieyes/core`, and every adapter re-exports the ones you need. If you use an adapter, import them from it, not from `@cookieyes/core`: under pnpm's strict layout a site that installs only its adapter cannot import `@cookieyes/core` directly.
+
+Every adapter, and `@cookieyes/core` itself, exports these five:
+
+| Type | What it describes |
+| --- | --- |
+| `CookieYesConfig` | The config you pass when you set the SDK up |
+| `CategoryDef` | One consent category: its id, label, description and Google Consent Mode signals |
+| `ConsentSnapshot` | The visitor's consent at one moment |
+| `Regulation` | `"GDPR"`, `"CCPA"` or `"DEFAULT"` |
+| `RegionConfig` | The `region` option that maps a visitor's country to a regulation |
+
+## Type your config
+
+Annotate the config with `CookieYesConfig` and the editor completes every option and rejects a wrong one.
+
+<Framework when="nextjs react">
+
+```ts title="src/cookieyes-config.ts"
+import type { CookieYesConfig } from "@cookieyes/react";
+
+export const config: CookieYesConfig = {
+  mode: "cookie-only",
+  regulation: "GDPR",
+};
+```
+
+</Framework>
+
+<Framework when="vue">
+
+```ts title="src/cookieyes-config.ts"
+import type { CookieYesConfig } from "@cookieyes/vue";
+
+export const config: CookieYesConfig = {
+  mode: "cookie-only",
+  regulation: "GDPR",
+};
+```
+
+</Framework>
+
+<Framework when="nuxt">
+
+```ts title="src/cookieyes-config.ts"
+import type { CookieYesConfig } from "@cookieyes/nuxt";
+
+export const config: CookieYesConfig = {
+  mode: "cookie-only",
+  regulation: "GDPR",
+};
+```
+
+</Framework>
+
+<Framework when="svelte">
+
+```ts title="src/cookieyes-config.ts"
+import type { CookieYesConfig } from "@cookieyes/svelte";
+
+export const config: CookieYesConfig = {
+  mode: "cookie-only",
+  regulation: "GDPR",
+};
+```
+
+</Framework>
+
+<Framework when="sveltekit">
+
+```ts title="src/cookieyes-config.ts"
+import type { CookieYesConfig } from "@cookieyes/sveltekit";
+
+export const config: CookieYesConfig = {
+  mode: "cookie-only",
+  regulation: "GDPR",
+};
+```
+
+</Framework>
+
+<Framework when="astro">
+
+```ts title="src/cookieyes-config.ts"
+import type { CookieYesConfig } from "@cookieyes/astro";
+
+export const config: CookieYesConfig = {
+  mode: "cookie-only",
+  regulation: "GDPR",
+};
+```
+
+</Framework>
+
+<Framework when="core">
+
+```ts title="src/cookieyes-config.ts"
+import type { CookieYesConfig } from "@cookieyes/core";
+
+export const config: CookieYesConfig = {
+  mode: "cookie-only",
+  regulation: "GDPR",
+};
+```
+
+</Framework>
+
+`CookieYesConfig` is a union of the two modes, told apart by `mode`. Server options such as `apiUrl` and `apiKey` belong to `mode: "self-hosted"` only: put one in a `"cookie-only"` config and the compiler rejects it. The older `ConsentRuntimeOptions` is a deprecated alias of `CookieYesConfig`.
+
+## Type your own categories
+
+The built-in ids are `necessary`, `functional`, `analytics`, `performance` and `advertisement`. A custom taxonomy is a list of `CategoryDef`:
+
+<Framework when="nextjs react">
+
+```ts title="src/categories.ts"
+import type { CategoryDef } from "@cookieyes/react";
+
+export const categories = [
+  { id: "essential", required: true },
+  { id: "marketing", gcm: ["ad_storage", "ad_user_data", "ad_personalization"] },
+  { id: "insights", gcm: ["analytics_storage"] },
+] satisfies CategoryDef[];
+```
+
+</Framework>
+
+<Framework when="vue">
+
+```ts title="src/categories.ts"
+import type { CategoryDef } from "@cookieyes/vue";
+
+export const categories = [
+  { id: "essential", required: true },
+  { id: "marketing", gcm: ["ad_storage", "ad_user_data", "ad_personalization"] },
+  { id: "insights", gcm: ["analytics_storage"] },
+] satisfies CategoryDef[];
+```
+
+</Framework>
+
+<Framework when="nuxt">
+
+```ts title="src/categories.ts"
+import type { CategoryDef } from "@cookieyes/nuxt";
+
+export const categories = [
+  { id: "essential", required: true },
+  { id: "marketing", gcm: ["ad_storage", "ad_user_data", "ad_personalization"] },
+  { id: "insights", gcm: ["analytics_storage"] },
+] satisfies CategoryDef[];
+```
+
+</Framework>
+
+<Framework when="svelte">
+
+```ts title="src/categories.ts"
+import type { CategoryDef } from "@cookieyes/svelte";
+
+export const categories = [
+  { id: "essential", required: true },
+  { id: "marketing", gcm: ["ad_storage", "ad_user_data", "ad_personalization"] },
+  { id: "insights", gcm: ["analytics_storage"] },
+] satisfies CategoryDef[];
+```
+
+</Framework>
+
+<Framework when="sveltekit">
+
+```ts title="src/categories.ts"
+import type { CategoryDef } from "@cookieyes/sveltekit";
+
+export const categories = [
+  { id: "essential", required: true },
+  { id: "marketing", gcm: ["ad_storage", "ad_user_data", "ad_personalization"] },
+  { id: "insights", gcm: ["analytics_storage"] },
+] satisfies CategoryDef[];
+```
+
+</Framework>
+
+<Framework when="astro">
+
+```ts title="src/categories.ts"
+import type { CategoryDef } from "@cookieyes/astro";
+
+export const categories = [
+  { id: "essential", required: true },
+  { id: "marketing", gcm: ["ad_storage", "ad_user_data", "ad_personalization"] },
+  { id: "insights", gcm: ["analytics_storage"] },
+] satisfies CategoryDef[];
+```
+
+</Framework>
+
+<Framework when="core">
+
+```ts title="src/categories.ts"
+import type { CategoryDef } from "@cookieyes/core";
+
+export const categories = [
+  { id: "essential", required: true },
+  { id: "marketing", gcm: ["ad_storage", "ad_user_data", "ad_personalization"] },
+  { id: "insights", gcm: ["analytics_storage"] },
+] satisfies CategoryDef[];
+```
+
+</Framework>
+
+At least one category must be `required: true`. Use `satisfies` rather than a `CategoryDef[]` annotation if you want to keep the literal ids for your own types: an annotation widens each id to `string`.
+
+A category id is a plain string, so the built-in five are offered for autocomplete but a misspelled id is not a compile error. Keep your ids in one `const` list, as above, and reuse it.
+
+## Type the consent you read
+
+A `ConsentSnapshot` has `consentId`, `hasActed`, `categories` (live values, keyed by category id), `regulation`, and the optional `lastRenewed` and `taxonomyHash`. A function that takes one is easy to test, because a plain object satisfies it.
+
+<Framework when="nextjs react">
+
+```ts title="src/can-load-analytics.ts"
+import type { ConsentSnapshot } from "@cookieyes/react";
+
+export function canLoadAnalytics(snapshot: Pick<ConsentSnapshot, "hasActed" | "categories">): boolean {
+  return snapshot.hasActed && snapshot.categories.analytics === true;
+}
+```
+
+</Framework>
+
+<Framework when="vue">
+
+```ts title="src/can-load-analytics.ts"
+import type { ConsentSnapshot } from "@cookieyes/vue";
+
+export function canLoadAnalytics(snapshot: Pick<ConsentSnapshot, "hasActed" | "categories">): boolean {
+  return snapshot.hasActed && snapshot.categories.analytics === true;
+}
+```
+
+</Framework>
+
+<Framework when="nuxt">
+
+```ts title="src/can-load-analytics.ts"
+import type { ConsentSnapshot } from "@cookieyes/nuxt";
+
+export function canLoadAnalytics(snapshot: Pick<ConsentSnapshot, "hasActed" | "categories">): boolean {
+  return snapshot.hasActed && snapshot.categories.analytics === true;
+}
+```
+
+</Framework>
+
+<Framework when="svelte">
+
+```ts title="src/can-load-analytics.ts"
+import type { ConsentSnapshot } from "@cookieyes/svelte";
+
+export function canLoadAnalytics(snapshot: Pick<ConsentSnapshot, "hasActed" | "categories">): boolean {
+  return snapshot.hasActed && snapshot.categories.analytics === true;
+}
+```
+
+</Framework>
+
+<Framework when="sveltekit">
+
+```ts title="src/can-load-analytics.ts"
+import type { ConsentSnapshot } from "@cookieyes/sveltekit";
+
+export function canLoadAnalytics(snapshot: Pick<ConsentSnapshot, "hasActed" | "categories">): boolean {
+  return snapshot.hasActed && snapshot.categories.analytics === true;
+}
+```
+
+</Framework>
+
+<Framework when="astro">
+
+```ts title="src/can-load-analytics.ts"
+import type { ConsentSnapshot } from "@cookieyes/astro";
+
+export function canLoadAnalytics(snapshot: Pick<ConsentSnapshot, "hasActed" | "categories">): boolean {
+  return snapshot.hasActed && snapshot.categories.analytics === true;
+}
+```
+
+</Framework>
+
+<Framework when="core">
+
+```ts title="src/can-load-analytics.ts"
+import type { ConsentSnapshot } from "@cookieyes/core";
+
+export function canLoadAnalytics(snapshot: Pick<ConsentSnapshot, "hasActed" | "categories">): boolean {
+  return snapshot.hasActed && snapshot.categories.analytics === true;
+}
+```
+
+</Framework>
+
+`categories` holds the live values that drive the preferences dialog. The values to gate a script on are the saved ones, `committedCategories`, which the consent state carries beside the snapshot fields. See [Glossary](/docs/glossary#committed-consent).
+
+## Next steps
+
+- [Configuration](/docs/getting-started/configuration): every config option
+- [Glossary](/docs/glossary): the terms used in the docs
+- [Architecture overview](/docs/architecture): where the types are defined

@@ -37,8 +37,8 @@ installEphemeralCookieJar();
 /**
  * Sends one console line to the parent as it happens.
  *
- * Append-only and fire-and-forget: the parent owns the list — and its numbering, since
- * this frame reloads on Replay and Reset — so Clear is just emptying it there. Nothing here is inferred — `allowed` is sent by a
+ * Append-only and fire-and-forget: the parent owns the list, and its numbering, since
+ * this frame reloads on Replay and Reset, so Clear is just emptying it there. Nothing here is inferred: `allowed` is sent by a
  * script's own load callback, `blocked` from the consent snapshot that is holding it.
  */
 function log(level: LogEvent["level"], message: string, meta?: string): void {
@@ -63,7 +63,7 @@ function themeFor(config: PlaygroundConfig): ThemeConfig {
 }
 
 /**
- * Built-in ids carry no label — the SDK translates those itself. Ids the visitor invented
+ * Built-in ids carry no label: the SDK translates those itself. Ids the visitor invented
  * have no translation to fall back on, so they bring their own.
  */
 function categoriesFor(config: PlaygroundConfig): CategoryDef[] {
@@ -96,7 +96,7 @@ function mountRuntime(config: PlaygroundConfig, replayed: boolean): void {
     theme: themeFor(config),
     categories: categoriesFor(config),
     // The preview must look the same to every visitor, so it never follows the browser's
-    // language — the playground offers no language control yet.
+    // language: the playground offers no language control yet.
     i18n: { messages: { en: config.text }, detectBrowserLanguage: false },
     onConsentReady: onReady,
   });
@@ -139,7 +139,7 @@ export function PreviewApp() {
   // Keep announcing until the parent answers with a config.
   //
   // This frame is its own document and often finishes before the page around it hydrates,
-  // so a single announcement can land before the parent is listening and be lost for good —
+  // so a single announcement can land before the parent is listening and be lost for good:
   // leaving the preview permanently blank. Repeating costs nothing, and the effect's cleanup
   // stops it the moment a config arrives.
   useEffect(() => {

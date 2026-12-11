@@ -1,6 +1,9 @@
-// Ported from design/cydev/CookieYes Landing.dc.html — section "CTA Start with install".
+// Ported from the landing design's "CTA Start with install" section.
 // Markup mirrors the design file; change the design and re-port rather than diverging here.
 import type { CSSProperties } from "react";
+import { AgentInstallPill } from "./AgentInstallPill";
+import { CopyCommandButton } from "./CopyCommandButton";
+import { QuickstartByline } from "./Hero";
 
 export function StartWithInstall() {
   return (
@@ -54,7 +57,7 @@ export function StartWithInstall() {
           flexDirection: "column",
           alignItems: "flex-start",
           background: "var(--cy-surface)",
-          border: "1px solid rgb(227, 229, 241)",
+          border: "1px solid var(--cy-border-soft)",
           borderRadius: "16px",
           overflow: "hidden",
         }}
@@ -1042,7 +1045,7 @@ export function StartWithInstall() {
               color: "var(--cy-fg)",
             }}
           >
-            {"Install in React or Next.js"}
+            {"Start with install."}
           </h2>{" "}
           <p
             style={{
@@ -1059,9 +1062,24 @@ export function StartWithInstall() {
             {"No account. No dashboard. Install the package and add consent directly to your site."}
           </p>{" "}
           <div
+            data-cta-actions=""
             style={{
               marginTop: "var(--cy-space-32)",
               display: "flex",
+              flexDirection: "column",
+              alignItems: "flex-start",
+              width: "100%",
+              maxWidth: "480px",
+            }}
+          >
+            <AgentInstallPill />
+            <QuickstartByline />
+          </div>{" "}
+          <div
+            data-cta-actions-m=""
+            style={{
+              marginTop: "var(--cy-space-32)",
+              display: "none",
               flexDirection: "column",
               alignItems: "flex-start",
               width: "100%",
@@ -1194,110 +1212,7 @@ export function StartWithInstall() {
                 {"npx "}
                 <span className="sc-interp">{"@cookieyes/cli init"}</span>
               </span>{" "}
-              <div
-                aria-label="Copy command"
-                role="button"
-                tabIndex={0}
-                className="scp8 scp9"
-                style={{
-                  height: "44px",
-                  padding: "0 var(--cy-space-12)",
-                  borderRadius: "4px",
-                  display: "inline-flex",
-                  flexDirection: "row",
-                  alignItems: "center",
-                  gap: "var(--cy-space-8)",
-                  cursor: "pointer",
-                  color: "var(--cy-muted)",
-                  transition: "background 0.15s, color 0.15s",
-                }}
-              >
-                {" "}
-                <span
-                  style={{
-                    position: "relative",
-                    width: "16px",
-                    height: "16px",
-                    display: "inline-flex",
-                    flexShrink: "0",
-                  }}
-                >
-                  <svg
-                    width="16"
-                    height="16"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    aria-hidden="true"
-                    style={{
-                      position: "absolute",
-                      left: "0px",
-                      top: "0px",
-                      opacity: "1",
-                      transform: "scale(1)",
-                      transition:
-                        "opacity 0.15s, transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1)",
-                    }}
-                  >
-                    <rect
-                      x="8"
-                      y="8"
-                      width="12"
-                      height="12"
-                      rx="2"
-                      stroke="currentColor"
-                      strokeWidth="1.8"
-                    />
-                    <path
-                      d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"
-                      stroke="currentColor"
-                      strokeWidth="1.8"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
-                  <svg
-                    width="16"
-                    height="16"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    aria-hidden="true"
-                    style={{
-                      position: "absolute",
-                      left: "0px",
-                      top: "0px",
-                      opacity: "0",
-                      transform: "scale(0.5)",
-                      transition:
-                        "opacity 0.15s, transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1)",
-                    }}
-                  >
-                    <path
-                      d="M5 12.5l4.5 4.5L19 7.5"
-                      stroke="var(--cy-ok)"
-                      strokeWidth="2.2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
-                </span>{" "}
-                <span
-                  style={{
-                    position: "relative",
-                    display: "inline-flex",
-                    fontFamily: 'Inter, -apple-system, "Segoe UI", sans-serif',
-                    fontWeight: "500",
-                    fontSize: "1rem",
-                    lineHeight: "20px",
-                  }}
-                >
-                  <span aria-hidden="true" style={{ visibility: "hidden" }}>
-                    {"Copied"}
-                  </span>
-                  <span style={{ position: "absolute", left: "0px", top: "0px" }}>
-                    <span className="sc-interp">{"Copy"}</span>
-                  </span>
-                </span>{" "}
-              </div>{" "}
+              <CopyCommandButton command="npx @cookieyes/cli init" />{" "}
             </div>{" "}
             <a
               href="/docs"

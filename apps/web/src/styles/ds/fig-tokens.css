@@ -1,5 +1,5 @@
 /* Generated from Figma Variables. First mode = :root default.
-   FLOAT tokens are unitless — multiply by 1px in calc() where a length is needed. */
+   FLOAT tokens are unitless: multiply by 1px in calc() where a length is needed. */
 
 :root {
   --20: 20; /* @kind other */

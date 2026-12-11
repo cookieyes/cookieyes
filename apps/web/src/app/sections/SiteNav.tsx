@@ -1,14 +1,30 @@
-// Ported from design/cydev/CookieYes Landing.dc.html — section "Navigation".
-// Markup mirrors the design file; change the design and re-port rather than diverging here.
+// Ported from the landing design's "Navigation" section: logo, the Frameworks and Integrations
+// menus, Playground and Docs, then GitHub, search and the theme switch on the right.
 //
-// Two additions: the dark-mode switch, which the design file does not yet carry
-// (dark-mode-plan.md §3 specifies it for the nav); and a sticky `top` that keeps the nav
-// below the announcement strip (components/AnnouncementBar.tsx) while it shows.
+// The sticky `top` keeps the nav below the announcement strip (components/AnnouncementBar.tsx)
+// while it shows. The theme switch is the one the docs header uses, so a choice made here
+// carries across the whole site.
+import type { CSSProperties } from "react";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { GitHubStars } from "./GitHubStars";
+import { FrameworksMenu } from "./FrameworksMenu";
+import { IntegrationsMenu } from "./IntegrationsMenu";
+
+const NAV_LINK: CSSProperties = {
+  display: "flex",
+  alignItems: "center",
+  fontFamily: 'Inter, -apple-system, "Segoe UI", sans-serif',
+  fontWeight: "500",
+  fontSize: "0.875rem",
+  lineHeight: "16px",
+  color: "var(--cy-fg)",
+  textDecoration: "none",
+  transition: "color 0.15s",
+};
 
 export function SiteNav() {
   return (
-    <nav
+    <header
       className="cy-band-light"
       data-screen-label="Navigation"
       style={{
@@ -45,14 +61,7 @@ export function SiteNav() {
           height: "56px",
           margin: "0px",
           background: "var(--cy-bg)",
-          borderTopWidth: "medium",
-          borderRightWidth: "medium",
-          borderLeftWidth: "medium",
-          borderTopStyle: "none",
-          borderRightStyle: "none",
-          borderLeftStyle: "none",
-          borderColor: "var(--cy-border)",
-          borderImage: "none",
+          borderBottom: "1px solid var(--cy-border)",
           boxSizing: "border-box",
           boxShadow: "none",
           display: "flex",
@@ -65,6 +74,7 @@ export function SiteNav() {
       >
         {" "}
         <div
+          className="cy-nav-bar"
           style={{
             width: "100%",
             maxWidth: "1152px",
@@ -164,6 +174,7 @@ export function SiteNav() {
                 height="18"
                 viewBox="0 0 154 25"
                 fill="none"
+                aria-hidden="true"
                 style={{
                   position: "absolute",
                   left: "0px",
@@ -221,19 +232,19 @@ export function SiteNav() {
               style={{
                 fontFamily: 'Inter, -apple-system, "Segoe UI", sans-serif',
                 fontWeight: "400",
-                fontSize: "16.5px",
-                lineHeight: "20px",
+                fontSize: "0.875rem",
+                lineHeight: "16px",
                 letterSpacing: "-0.1px",
                 color: "var(--cy-muted)",
                 whiteSpace: "nowrap",
                 marginLeft: "-5px",
-                transform: "translateY(-1px)",
               }}
             >
               {"for Developers"}
             </span>{" "}
           </div>{" "}
-          <div
+          <nav
+            aria-label="Primary"
             data-nav-links="1"
             style={{
               display: "flex",
@@ -246,58 +257,23 @@ export function SiteNav() {
             }}
           >
             {" "}
-            <a
-              href="/docs"
-              data-navlink="1"
-              style={{
-                display: "flex",
-                alignItems: "center",
-                fontFamily: 'Inter, -apple-system, "Segoe UI", sans-serif',
-                fontWeight: "500",
-                fontSize: "0.875rem",
-                lineHeight: "16px",
-                color: "var(--cy-fg)",
-                textDecoration: "none",
-                transition: "color 0.15s",
-              }}
-            >
-              {"Docs"}
-            </a>{" "}
+            <FrameworksMenu />{" "}
+            <IntegrationsMenu />{" "}
             <a
               href="/playground"
               data-navlink="1"
-              style={{
-                display: "flex",
-                alignItems: "center",
-                fontFamily: 'Inter, -apple-system, "Segoe UI", sans-serif',
-                fontWeight: "500",
-                fontSize: "0.875rem",
-                lineHeight: "16px",
-                color: "var(--cy-fg)",
-                textDecoration: "none",
-                transition: "color 0.15s",
-              }}
+              style={NAV_LINK}
             >
               {"Playground"}
             </a>{" "}
             <a
-              href="https://www.cookieyes.com/blog/react-cookie-consent-sdk/"
+              href="/docs"
               data-navlink="1"
-              style={{
-                display: "flex",
-                alignItems: "center",
-                fontFamily: 'Inter, -apple-system, "Segoe UI", sans-serif',
-                fontWeight: "500",
-                fontSize: "0.875rem",
-                lineHeight: "16px",
-                color: "var(--cy-fg)",
-                textDecoration: "none",
-                transition: "color 0.15s",
-              }}
+              style={NAV_LINK}
             >
-              {"Blog"}
+              {"Docs"}
             </a>{" "}
-          </div>{" "}
+          </nav>{" "}
           <div
             style={{
               display: "flex",
@@ -309,40 +285,17 @@ export function SiteNav() {
             }}
           >
             {" "}
-            <a
-              href="https://github.com/cookieyes/cookieyes"
-              data-nav-gh="1"
-              aria-label="GitHub repository"
-              className="cy-nav-gh scp1"
-              style={{
-                textDecoration: "none",
-                color: "var(--cy-muted)",
-                transition: "color 0.15s",
-              }}
-            >
-              {" "}
-              <svg
-                width="16"
-                height="16"
-                viewBox="0 0 16 16"
-                fill="currentColor"
-                aria-hidden="true"
-              >
-                <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z" />
-              </svg>
-            </a>{" "}
-            {/* Dark-mode switch, between GitHub and search, as the design's nav has it.
-                The same component the docs header uses, so one click sets the preference
-                for the whole site. */}
-            <ThemeToggle className="cy-nav-theme" />{" "}
-            <div
+            <GitHubStars />{" "}
+            <button
+              type="button"
+              aria-label="Search docs"
               data-nav-search="1"
               className="scp2"
               style={{
-                height: "32px",
+                height: "40px",
                 minWidth: "118px",
-                border: "1px solid var(--cy-faint)",
-                background: "var(--cy-surface)",
+                border: "1px solid color-mix(in oklab, var(--cy-fg) 18%, var(--cy-bg))",
+                background: "color-mix(in oklab, var(--cy-fg) 6%, var(--cy-bg))",
                 display: "flex",
                 flexDirection: "row",
                 gap: "var(--cy-space-8)",
@@ -359,6 +312,7 @@ export function SiteNav() {
                 height="13"
                 viewBox="0 0 16 16"
                 fill="none"
+                aria-hidden="true"
                 style={{ flexShrink: "0" }}
               >
                 <circle
@@ -378,6 +332,7 @@ export function SiteNav() {
                 />
               </svg>{" "}
               <span
+                className="cy-nav-search-label"
                 style={{
                   fontFamily: 'Inter, -apple-system, "Segoe UI", sans-serif',
                   fontWeight: "400",
@@ -407,34 +362,22 @@ export function SiteNav() {
                 <span style={{ fontSize: "1rem", lineHeight: "18px" }}>{"⌘"}</span>
                 {"K"}
               </span>{" "}
-            </div>{" "}
-            <div
+            </button>{" "}
+            {/* Dark-mode switch, between search and the menu button. */}
+            <ThemeToggle className="cy-nav-theme" />{" "}
+            <button
+              type="button"
               data-burger="1"
-              role="button"
-              tabIndex={0}
               aria-label="Open menu"
-              style={{
-                display: "none",
-                width: "34px",
-                height: "32px",
-                borderRadius: "4px",
-                border: "1px solid var(--cy-faint)",
-                boxSizing: "border-box",
-                flexDirection: "column",
-                gap: "4px",
-                alignItems: "center",
-                justifyContent: "center",
-                cursor: "pointer",
-              }}
+              className="cy-nav-burger"
             >
-              {" "}
-              <span style={{ width: "14px", height: "1.5px", background: "var(--cy-fg)" }} />{" "}
-              <span style={{ width: "14px", height: "1.5px", background: "var(--cy-fg)" }} />{" "}
-              <span style={{ width: "14px", height: "1.5px", background: "var(--cy-fg)" }} />{" "}
-            </div>{" "}
+              <span />
+              <span />
+              <span />
+            </button>{" "}
           </div>{" "}
         </div>{" "}
       </div>{" "}
-    </nav>
+    </header>
   );
 }

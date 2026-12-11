@@ -9,7 +9,7 @@ const RELEASE_URL = /^\/docs\/changelog\/(\d{4}-\d{2}-\d{2})$/;
 // /playground is noindex and stays out.
 //
 // `lastModified` only where the date is real: a release page is dated by its release,
-// and the changelog index changes whenever a release is added. Other pages carry none —
+// and the changelog index changes whenever a release is added. Other pages carry none:
 // CI checks out shallow, so there is no trustworthy per-page history, and a build date
 // on every URL would tell crawlers everything changed on every deploy.
 export default function sitemap(): MetadataRoute.Sitemap {
