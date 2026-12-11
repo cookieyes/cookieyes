@@ -207,7 +207,13 @@ export const VENDORS: readonly Vendor[] = [
     cookies: ["_pk_"],
     preset: 'matomoAnalytics({ matomoUrl: "https://…", siteId: 1 })',
   },
-  { id: "plausible", name: "Plausible", category: A, hosts: ["plausible.io"], cookieless: true },
+  {
+    id: "plausible",
+    name: "Plausible",
+    category: A,
+    hosts: ["plausible.io"],
+    preset: 'plausibleAnalytics({ scriptId: "pa-…" })',
+  },
   { id: "fathom", name: "Fathom", category: A, hosts: ["usefathom.com"], cookieless: true },
   {
     id: "vercel-analytics",

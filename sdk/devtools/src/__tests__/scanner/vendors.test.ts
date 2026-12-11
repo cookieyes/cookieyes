@@ -74,6 +74,7 @@ describe("VENDORS", () => {
     "linkedinInsight",
     "mixpanel",
     "redditPixel",
+    "plausibleAnalytics",
   ];
 
   it("has unique ids and a built-in category for every vendor", () => {

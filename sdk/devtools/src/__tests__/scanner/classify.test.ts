@@ -108,14 +108,14 @@ describe("classify", () => {
     );
     expect(stripe.status).toBe("necessary");
     expect(stripe.preConsent).toBe(false);
-    const plausible = one(
+    const fathom = one(
       obs({
         kind: "script",
-        label: "https://plausible.io/js/script.js",
-        url: "https://plausible.io/js/script.js",
+        label: "https://cdn.usefathom.com/script.js",
+        url: "https://cdn.usefathom.com/script.js",
       }),
     );
-    expect(plausible.preConsent).toBe(false);
+    expect(fathom.preConsent).toBe(false);
   });
 
   it("leaves unknown hosts unclassified, with no category and no flag", () => {
