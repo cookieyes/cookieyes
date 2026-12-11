@@ -526,6 +526,7 @@
     "dist/index.js.map",
     "package.json",
     "src/ahrefs.ts",
+    "src/amplitude.ts",
     "src/clarity.ts",
     "src/cookies.ts",
     "src/custom-script.ts",

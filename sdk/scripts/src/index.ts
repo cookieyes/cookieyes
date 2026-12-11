@@ -1,4 +1,12 @@
 export { type AhrefsAnalyticsConfig, ahrefsAnalytics } from "./ahrefs.js";
+export {
+  type AmplitudeConfig,
+  amplitudeAnalytics,
+  amplitudeIdentify,
+  amplitudeReset,
+  amplitudeSetUserId,
+  amplitudeTrack,
+} from "./amplitude.js";
 export { type ClarityConfig, clarity } from "./clarity.js";
 export { type CustomScriptConfig, customScript } from "./custom-script.js";
 export {
