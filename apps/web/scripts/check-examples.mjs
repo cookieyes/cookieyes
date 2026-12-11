@@ -81,6 +81,7 @@ const ENABLED_FILES = [
   "styling/theme-tokens.mdx",
   "integrations/google-consent-mode.mdx",
   "integrations/ahrefs-analytics.mdx",
+  "integrations/amplitude.mdx",
   "integrations/ga4.mdx",
   "integrations/google-tag-manager.mdx",
   "integrations/google-ads.mdx",
@@ -406,8 +407,8 @@ function writeBaseTsconfig() {
 // database client; those, and the Bun and Deno globals, are stubbed the same way.
 // The Vercel Web Analytics and Speed Insights pages start the reader's own `@vercel/analytics`
 // and `@vercel/speed-insights`. Their stubs type the event, so each page's own-beforeSend
-// example is checked; the subpaths are untyped. The Plausible page loads the reader's own
-// `@plausible-analytics/tracker`, untyped here as well.
+// example is checked; the subpaths are untyped. The Amplitude and Plausible pages load the
+// reader's own Amplitude packages and `@plausible-analytics/tracker`, untyped here as well.
 const READER_TOOLING = [
   'declare module "@/*";',
   'declare module "@testing-library/react";',
@@ -447,6 +448,8 @@ const READER_TOOLING = [
   "}",
   'declare module "@vercel/speed-insights/*";',
   'declare module "@plausible-analytics/tracker";',
+  'declare module "@amplitude/analytics-browser";',
+  'declare module "@amplitude/plugin-session-replay-browser";',
   "declare const Bun: { serve(options: { fetch: (request: Request) => Promise<Response> }): unknown };",
   "declare const Deno: { serve(handler: (request: Request) => Promise<Response>): unknown };",
   "",

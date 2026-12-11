@@ -1,0 +1,266 @@
+---
+title: Amplitude
+description: Start Amplitude only after analytics consent, send events only with consent, and stop it and delete its data when consent is withdrawn.
+frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit, astro, core]
+---
+
+`amplitudeAnalytics()` starts Amplitude only after the visitor grants the analytics category. When consent is withdrawn, Amplitude is opted out and its cookies and browser storage are deleted, with no reload.
+
+## Set it up
+
+<Framework when="nextjs react core">
+
+Install the integrations package and add `amplitudeAnalytics()` to the `initCookieYes()` call you already have. `apiKey` is the API key in your Amplitude project's settings:
+
+</Framework>
+<Framework when="vue">
+
+Install the integrations package and add `amplitudeAnalytics()` to the config you pass to `app.use(CookieYes, config)`. `apiKey` is the API key in your Amplitude project's settings:
+
+</Framework>
+<Framework when="astro">
+
+Install the integrations package and add `amplitudeAnalytics()` to `integrations` in `src/cookieyes.client.ts`. `apiKey` is the API key in your Amplitude project's settings:
+
+</Framework>
+<Framework when="nuxt">
+
+Install the integrations package and add `amplitudeAnalytics()` to `cookieyes.integrations` in `app/app.config.ts`. `apiKey` is the API key in your Amplitude project's settings:
+
+</Framework>
+<Framework when="svelte">
+
+Install the integrations package and add `amplitudeAnalytics()` to the config you pass to `<CookieYesProvider>`. `apiKey` is the API key in your Amplitude project's settings:
+
+</Framework>
+<Framework when="sveltekit">
+
+Install the integrations package and add `amplitudeAnalytics()` to the config in `src/lib/cookieyes.ts`. `apiKey` is the API key in your Amplitude project's settings:
+
+</Framework>
+
+```npm
+npm install @cookieyes/scripts
+```
+
+<Framework when="nextjs react">
+
+```tsx title="app/consent-manager.tsx"
+"use client";
+
+import { initCookieYes } from "@cookieyes/react";
+import { amplitudeAnalytics } from "@cookieyes/scripts";
+
+initCookieYes({
+  mode: "cookie-only",
+  regulation: "GDPR",
+  integrations: [amplitudeAnalytics({ apiKey: "0123456789abcdef0123456789abcdef" })],
+});
+```
+
+</Framework>
+<Framework when="vue">
+
+```ts title="src/consent-manager.ts"
+import type { App } from "vue";
+import { CookieYes, type CookieYesConfig } from "@cookieyes/vue";
+import { amplitudeAnalytics } from "@cookieyes/scripts";
+import "@cookieyes/vue/styles.css";
+
+const config: CookieYesConfig = {
+  mode: "cookie-only",
+  regulation: "GDPR",
+  integrations: [amplitudeAnalytics({ apiKey: "0123456789abcdef0123456789abcdef" })],
+};
+
+export function setupConsent(app: App): void {
+  app.use(CookieYes, config);
+}
+```
+
+This is the `consent-manager.ts` from [Installation](/docs/getting-started/installation) with the integration added.
+
+</Framework>
+<Framework when="astro">
+
+```ts title="src/cookieyes.client.ts"
+import type { CookieYesConfig } from "@cookieyes/astro";
+import { amplitudeAnalytics } from "@cookieyes/scripts";
+
+export default {
+  integrations: [amplitudeAnalytics({ apiKey: "0123456789abcdef0123456789abcdef" })],
+} satisfies Partial<CookieYesConfig>;
+```
+
+`integrations` holds functions, so it goes in `src/cookieyes.client.ts`, not in the Astro config, which reaches the browser as JSON and drops functions. The integration merges the two, so `regulation` and the rest of your configuration stay in `astro.config.ts` from [Installation](/docs/getting-started/installation).
+
+</Framework>
+<Framework when="nuxt">
+
+```ts title="app/app.config.ts"
+import { amplitudeAnalytics } from "@cookieyes/scripts";
+
+export default defineAppConfig({
+  cookieyes: {
+    integrations: [amplitudeAnalytics({ apiKey: "0123456789abcdef0123456789abcdef" })],
+  },
+});
+```
+
+`integrations` holds functions, so it goes in `app.config.ts`, not `nuxt.config.ts`. The module merges it with the `cookieyes` key in `nuxt.config.ts` from [Installation](/docs/getting-started/installation), where `regulation` and the rest of your configuration stay.
+
+</Framework>
+<Framework when="svelte">
+
+```ts title="src/lib/cookieyes.ts"
+import type { CookieYesConfig } from "@cookieyes/svelte";
+import { amplitudeAnalytics } from "@cookieyes/scripts";
+
+export const config: CookieYesConfig = {
+  mode: "cookie-only",
+  regulation: "GDPR",
+  integrations: [amplitudeAnalytics({ apiKey: "0123456789abcdef0123456789abcdef" })],
+};
+```
+
+This is the `src/lib/cookieyes.ts` from [Installation](/docs/getting-started/installation) with the integration added.
+
+</Framework>
+<Framework when="sveltekit">
+
+```ts title="src/lib/cookieyes.ts"
+import type { CookieYesConfig } from "@cookieyes/sveltekit";
+import { amplitudeAnalytics } from "@cookieyes/scripts";
+
+export const config: CookieYesConfig = {
+  mode: "cookie-only",
+  regulation: "GDPR",
+  integrations: [amplitudeAnalytics({ apiKey: "0123456789abcdef0123456789abcdef" })],
+};
+```
+
+This is the `src/lib/cookieyes.ts` from [Installation](/docs/getting-started/installation) with the integration added.
+
+</Framework>
+<Framework when="core">
+
+```ts title="src/consent.ts"
+import { initCookieYes } from "@cookieyes/core";
+import { amplitudeAnalytics } from "@cookieyes/scripts";
+
+initCookieYes({
+  mode: "cookie-only",
+  regulation: "GDPR",
+  integrations: [amplitudeAnalytics({ apiKey: "0123456789abcdef0123456789abcdef" })],
+});
+```
+
+</Framework>
+
+This loads Amplitude's Browser SDK from Amplitude's CDN, pinned to one version with an integrity check. Amplitude tracks page views, including route changes in a single-page app, sessions and form and file download events by itself.
+
+### Load Amplitude from npm
+
+To bundle Amplitude with your app instead, install its package and pass a loader as `npm`. The integration imports it and calls `init` only after consent, so do not call Amplitude's own `init()`.
+
+```npm
+npm install @amplitude/analytics-browser
+```
+
+```ts
+import { amplitudeAnalytics } from "@cookieyes/scripts";
+
+amplitudeAnalytics({
+  apiKey: "0123456789abcdef0123456789abcdef",
+  npm: () => import("@amplitude/analytics-browser"),
+});
+```
+
+### Events
+
+```ts
+import {
+  amplitudeIdentify,
+  amplitudeReset,
+  amplitudeSetUserId,
+  amplitudeTrack,
+} from "@cookieyes/scripts";
+
+amplitudeTrack("Signed Up", { plan: "pro" });
+amplitudeSetUserId("user-42");
+amplitudeIdentify({ plan: "pro" });
+amplitudeReset();
+```
+
+The helpers do nothing without consent: the call is dropped, not sent later. A call made while Amplitude is still loading waits and is sent once it starts. `amplitudeReset()` forgets the user, for example on logout.
+
+### Session Replay
+
+Pass Amplitude's Session Replay plugin in `plugins`. It starts only after consent, like Amplitude itself:
+
+```npm
+npm install @amplitude/plugin-session-replay-browser
+```
+
+```ts
+import { sessionReplayPlugin } from "@amplitude/plugin-session-replay-browser";
+import { amplitudeAnalytics } from "@cookieyes/scripts";
+
+amplitudeAnalytics({
+  apiKey: "0123456789abcdef0123456789abcdef",
+  plugins: [sessionReplayPlugin({ sampleRate: 1 })],
+});
+```
+
+On withdrawal the recording stops, and Amplitude uploads once more what it recorded with consent.
+
+## Options
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `apiKey` | required | Your Amplitude project's API key |
+| `region` | `"us"` | `"eu"` for a project in Amplitude's EU data center |
+| `serverUrl` | none | Send events to this URL instead, for example a proxy |
+| `initOptions` | none | Amplitude's own `init` options, applied over `region` and `serverUrl`. `optOut` is always `false` |
+| `plugins` | none | Amplitude plugins, such as Session Replay |
+| `npm` | none | A loader for your own `@amplitude/analytics-browser`, used instead of Amplitude's CDN |
+| `reloadOnRevoke` | `false` | Reload the page when consent is withdrawn |
+| `category` | `"analytics"` | The category the visitor must grant |
+
+## Good to know
+
+- **What withdrawal does.** Amplitude is opted out and its automatic tracking and your `plugins` are removed. Its cookies `AMP_<key>` and `AMP_MKTG_<key>` (the first 10 characters of your API key) and what it keeps in localStorage, sessionStorage and IndexedDB are deleted. Events Amplitude had already queued are still sent. On withdrawal Amplitude logs a warning for each automatic tracking feature that was not on; they are harmless.
+- **Accepting again on the same page** starts a new anonymous identity, and the helpers and your `plugins` work at once. Amplitude's automatic tracking returns on the next page load.
+- **Calling Amplitude directly.** Only the helpers check consent. After a withdrawal, a direct call to Amplitude, such as `setUserId()`, can write its cookie again. Use the helpers, or set `reloadOnRevoke: true`.
+- **Withdrawal stops new tracking.** It does not delete data already in Amplitude.
+
+## Check it works
+
+Open your site in a private window, filter the Network tab to `amplitude` and watch the cookies and storage.
+
+1. Before a decision: no request, and no cookie or storage entry starting with `AMP_`.
+2. Accept: the SDK loads from `cdn.amplitude.com` (unless you use `npm`), a request to `/2/httpapi` carries `[Amplitude] Page Viewed`, and the `AMP_` cookie appears.
+3. Withdraw consent in the preferences dialog: the `AMP_` cookies and storage entries are gone. Change route and call `amplitudeTrack()`: no new request.
+4. Accept again and call `amplitudeTrack()`: it is sent with a new device ID, and the SDK is not loaded a second time.
+
+<Framework when="nextjs react">
+
+The [devtools panel](/docs/devtools) shows the integration as `active`, or `silenced` while consent is withdrawn.
+
+</Framework>
+
+## Common mistakes
+
+**Amplitude tracks before the visitor accepts, or counts every event twice.**
+Amplitude's snippet, its script tag or your own `init()` call is still on the page. Remove it.
+
+**Events never arrive.**
+The project is in Amplitude's EU data center and `region: "eu"` is not set.
+
+**`amplitude is not defined` in the console.**
+A direct Amplitude call ran before consent. Use `amplitudeTrack()` and the other helpers instead.
+
+## Next steps
+
+- [Overview](/docs/integrations): the other integrations
+- [Mixpanel](/docs/integrations/mixpanel): the same pattern for Mixpanel
