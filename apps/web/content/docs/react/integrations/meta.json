@@ -21,6 +21,7 @@
     "posthog",
     "reddit-pixel",
     "segment",
+    "sentry",
     "tiktok-pixel",
     "vercel-analytics",
     "vercel-speed-insights",

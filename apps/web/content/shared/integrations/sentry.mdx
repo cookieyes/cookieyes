@@ -1,0 +1,407 @@
+---
+title: Sentry
+description: Send Sentry error reports, tracing and Session Replay only with the visitor's consent, and stop them when consent is withdrawn.
+frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit, astro, core]
+---
+
+`sentryOptions()`, `sentry()` and `sentryReplay()` make your own Sentry setup follow the visitor's consent. Error reports, tracing and Session Replay wait for consent, and stop as soon as it is withdrawn, with no reload.
+
+## Set it up
+
+<Framework when="nextjs react core">
+
+Install the integrations package and add `sentry()` and `sentryReplay()` to the `initCookieYes()` call you already have:
+
+</Framework>
+<Framework when="vue">
+
+Install the integrations package and add `sentry()` and `sentryReplay()` to the config you pass to `app.use(CookieYes, config)`:
+
+</Framework>
+<Framework when="astro">
+
+Install the integrations package and add `sentry()` and `sentryReplay()` to `integrations` in `src/cookieyes.client.ts`:
+
+</Framework>
+<Framework when="nuxt">
+
+Install the integrations package and add `sentry()` and `sentryReplay()` to `cookieyes.integrations` in `app/app.config.ts`:
+
+</Framework>
+<Framework when="svelte">
+
+Install the integrations package and add `sentry()` and `sentryReplay()` to the config you pass to `<CookieYesProvider>`:
+
+</Framework>
+<Framework when="sveltekit">
+
+Install the integrations package and add `sentry()` and `sentryReplay()` to the config in `src/lib/cookieyes.ts`:
+
+</Framework>
+
+```npm
+npm install @cookieyes/scripts
+```
+
+<Framework when="nextjs react">
+
+```tsx title="app/consent-manager.tsx"
+"use client";
+
+import { initCookieYes } from "@cookieyes/react";
+import { sentry, sentryReplay } from "@cookieyes/scripts";
+
+initCookieYes({
+  mode: "cookie-only",
+  regulation: "GDPR",
+  integrations: [sentry(), sentryReplay()],
+});
+```
+
+</Framework>
+<Framework when="vue">
+
+```ts title="src/consent-manager.ts"
+import type { App } from "vue";
+import { CookieYes, type CookieYesConfig } from "@cookieyes/vue";
+import { sentry, sentryReplay } from "@cookieyes/scripts";
+import "@cookieyes/vue/styles.css";
+
+const config: CookieYesConfig = {
+  mode: "cookie-only",
+  regulation: "GDPR",
+  integrations: [sentry(), sentryReplay()],
+};
+
+export function setupConsent(app: App): void {
+  app.use(CookieYes, config);
+}
+```
+
+</Framework>
+<Framework when="astro">
+
+```ts title="src/cookieyes.client.ts"
+import type { CookieYesConfig } from "@cookieyes/astro";
+import { sentry, sentryReplay } from "@cookieyes/scripts";
+
+export default {
+  integrations: [sentry(), sentryReplay()],
+} satisfies Partial<CookieYesConfig>;
+```
+
+</Framework>
+<Framework when="nuxt">
+
+```ts title="app/app.config.ts"
+import { sentry, sentryReplay } from "@cookieyes/scripts";
+
+export default defineAppConfig({
+  cookieyes: {
+    integrations: [sentry(), sentryReplay()],
+  },
+});
+```
+
+</Framework>
+<Framework when="svelte">
+
+```ts title="src/lib/cookieyes.ts"
+import type { CookieYesConfig } from "@cookieyes/svelte";
+import { sentry, sentryReplay } from "@cookieyes/scripts";
+
+export const config: CookieYesConfig = {
+  mode: "cookie-only",
+  regulation: "GDPR",
+  integrations: [sentry(), sentryReplay()],
+};
+```
+
+</Framework>
+<Framework when="sveltekit">
+
+```ts title="src/lib/cookieyes.ts"
+import type { CookieYesConfig } from "@cookieyes/sveltekit";
+import { sentry, sentryReplay } from "@cookieyes/scripts";
+
+export const config: CookieYesConfig = {
+  mode: "cookie-only",
+  regulation: "GDPR",
+  integrations: [sentry(), sentryReplay()],
+};
+```
+
+</Framework>
+<Framework when="core">
+
+```ts title="src/consent.ts"
+import { initCookieYes } from "@cookieyes/core";
+import { sentry, sentryReplay } from "@cookieyes/scripts";
+
+initCookieYes({
+  mode: "cookie-only",
+  regulation: "GDPR",
+  integrations: [sentry(), sentryReplay()],
+});
+```
+
+</Framework>
+
+### Wrap your Sentry options
+
+<Framework when="nextjs">
+
+In `instrumentation-client.ts`, where Sentry starts in the browser, pass your options through `sentryOptions()`:
+
+```ts title="instrumentation-client.ts"
+import { sentryOptions } from "@cookieyes/scripts";
+import * as Sentry from "@sentry/nextjs";
+
+Sentry.init(
+  sentryOptions(
+    {
+      dsn: "https://examplePublicKey@o0.ingest.sentry.io/0",
+      integrations: [Sentry.replayIntegration()],
+      tracesSampleRate: 0.2,
+      replaysSessionSampleRate: 0.1,
+      replaysOnErrorSampleRate: 1.0,
+    },
+    { onReject: "stop" },
+  ),
+);
+
+export const onRouterTransitionStart = Sentry.captureRouterTransitionStart;
+```
+
+</Framework>
+<Framework when="react">
+
+In the file where Sentry starts, imported first in your entry file, pass your options through `sentryOptions()`:
+
+```ts title="src/instrument.ts"
+import { sentryOptions } from "@cookieyes/scripts";
+import * as Sentry from "@sentry/react";
+
+Sentry.init(
+  sentryOptions(
+    {
+      dsn: "https://examplePublicKey@o0.ingest.sentry.io/0",
+      integrations: [Sentry.browserTracingIntegration(), Sentry.replayIntegration()],
+      tracesSampleRate: 0.2,
+      replaysSessionSampleRate: 0.1,
+      replaysOnErrorSampleRate: 1.0,
+    },
+    { onReject: "stop" },
+  ),
+);
+```
+
+</Framework>
+<Framework when="vue">
+
+In `src/main.ts`, where Sentry starts, pass your options through `sentryOptions()`:
+
+```ts title="src/main.ts" check="false"
+import { sentryOptions } from "@cookieyes/scripts";
+import * as Sentry from "@sentry/vue";
+import { createApp } from "vue";
+import App from "./App.vue";
+
+const app = createApp(App);
+
+Sentry.init(
+  sentryOptions(
+    {
+      app,
+      dsn: "https://examplePublicKey@o0.ingest.sentry.io/0",
+      integrations: [Sentry.browserTracingIntegration(), Sentry.replayIntegration()],
+      tracesSampleRate: 0.2,
+      replaysSessionSampleRate: 0.1,
+      replaysOnErrorSampleRate: 1.0,
+    },
+    { onReject: "stop" },
+  ),
+);
+
+app.mount("#app");
+```
+
+</Framework>
+<Framework when="nuxt">
+
+In `sentry.client.config.ts`, where Sentry starts in the browser, pass your options through `sentryOptions()`:
+
+```ts title="sentry.client.config.ts"
+import { sentryOptions } from "@cookieyes/scripts";
+import * as Sentry from "@sentry/nuxt";
+
+Sentry.init(
+  sentryOptions(
+    {
+      dsn: "https://examplePublicKey@o0.ingest.sentry.io/0",
+      integrations: [Sentry.replayIntegration()],
+      tracesSampleRate: 0.2,
+      replaysSessionSampleRate: 0.1,
+      replaysOnErrorSampleRate: 1.0,
+    },
+    { onReject: "stop" },
+  ),
+);
+```
+
+</Framework>
+<Framework when="svelte">
+
+In `src/main.ts`, before the app mounts, pass your options through `sentryOptions()`:
+
+```ts title="src/main.ts"
+import { sentryOptions } from "@cookieyes/scripts";
+import * as Sentry from "@sentry/svelte";
+
+Sentry.init(
+  sentryOptions(
+    {
+      dsn: "https://examplePublicKey@o0.ingest.sentry.io/0",
+      integrations: [Sentry.browserTracingIntegration(), Sentry.replayIntegration()],
+      tracesSampleRate: 0.2,
+      replaysSessionSampleRate: 0.1,
+      replaysOnErrorSampleRate: 1.0,
+    },
+    { onReject: "stop" },
+  ),
+);
+```
+
+</Framework>
+<Framework when="sveltekit">
+
+In `src/hooks.client.ts`, where Sentry starts in the browser, pass your options through `sentryOptions()`:
+
+```ts title="src/hooks.client.ts"
+import { sentryOptions } from "@cookieyes/scripts";
+import * as Sentry from "@sentry/sveltekit";
+
+Sentry.init(
+  sentryOptions(
+    {
+      dsn: "https://examplePublicKey@o0.ingest.sentry.io/0",
+      integrations: [Sentry.replayIntegration()],
+      tracesSampleRate: 0.2,
+      replaysSessionSampleRate: 0.1,
+      replaysOnErrorSampleRate: 1.0,
+    },
+    { onReject: "stop" },
+  ),
+);
+
+export const handleError = Sentry.handleErrorWithSentry();
+```
+
+</Framework>
+<Framework when="astro">
+
+In `sentry.client.config.ts`, where Sentry starts in the browser, pass your options through `sentryOptions()`:
+
+```ts title="sentry.client.config.ts"
+import { sentryOptions } from "@cookieyes/scripts";
+import * as Sentry from "@sentry/astro";
+
+Sentry.init(
+  sentryOptions(
+    {
+      dsn: "https://examplePublicKey@o0.ingest.sentry.io/0",
+      integrations: [Sentry.browserTracingIntegration(), Sentry.replayIntegration()],
+      tracesSampleRate: 0.2,
+      replaysSessionSampleRate: 0.1,
+      replaysOnErrorSampleRate: 1.0,
+    },
+    { onReject: "stop" },
+  ),
+);
+```
+
+</Framework>
+<Framework when="core">
+
+Where Sentry starts, before your other scripts, pass your options through `sentryOptions()`:
+
+```ts title="src/instrument.ts"
+import { sentryOptions } from "@cookieyes/scripts";
+import * as Sentry from "@sentry/browser";
+
+Sentry.init(
+  sentryOptions(
+    {
+      dsn: "https://examplePublicKey@o0.ingest.sentry.io/0",
+      integrations: [Sentry.browserTracingIntegration(), Sentry.replayIntegration()],
+      tracesSampleRate: 0.2,
+      replaysSessionSampleRate: 0.1,
+      replaysOnErrorSampleRate: 1.0,
+    },
+    { onReject: "stop" },
+  ),
+);
+```
+
+</Framework>
+
+Keep `replayIntegration()` in your options: `sentryReplay()` starts it after consent, with your sample rates. A visitor who consented on an earlier page is read from the consent cookie, so errors from the first moment of the page are kept.
+
+### Choose what is sent without consent
+
+`onReject` is required, because the choice is yours. `"stop"` sends nothing until the visitor consents. `"minimal"` sends error reports without the user, IP address, cookies, headers, query string and breadcrumbs.
+
+## Options
+
+The second argument of `sentryOptions()`:
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `onReject` | required | `"stop"` or `"minimal"`, as above |
+| `categories` | the built-in five | The `categories` you give CookieYes, if you use your own |
+| `category` | `"performance"` | The category that gates error reports, tracing, logs, metrics and the visit report |
+| `replayCategory` | `["performance", "analytics"]` | The categories that gate Session Replay. Every one must be granted |
+
+To change a category, give the same value to `sentry({ category })` or `sentryReplay({ category })`. In development the console warns when the two differ.
+
+## Good to know
+
+- **Withdrawal.** Error reports, tracing and its request headers, logs, metrics and the visit report stop at once, and Session Replay stops without sending what it has not uploaded. With `"minimal"`, stripped error reports go on, except on a page that started with consent: they stop until the next page. Accepting again starts everything again, with a new replay.
+- **Accepting in the middle of a page.** With `"minimal"`, Sentry keeps its minimal settings until the next page. The first replay upload can include the page address, load timings and web vitals measured before consent.
+- **Storage.** Session Replay keeps `sentryReplaySession` in sessionStorage while it records, and deletes it on withdrawal. With Sentry's default options, nothing else is stored.
+- **The feedback form.** Sentry's feedback widget sends a report when the visitor submits it, with or without consent.
+- **Sentry's Loader Script** cannot be gated this way. Load it only after consent, or use the npm package as above.
+<Framework when="nextjs nuxt sveltekit astro">
+- **The server.** This setup covers the browser. In Sentry's server config, set `dataCollection` to collect only what you need.
+</Framework>
+
+## Check it works
+
+Open your site in a private window and filter the Network tab to `envelope`.
+
+1. Before a decision: no request with `"stop"`, only error reports with `"minimal"`. Requests to your own API carry no `sentry-trace` header.
+2. Accept: error reports, traces and replay uploads are sent.
+3. Withdraw consent in the preferences dialog: no new request with `"stop"`.
+4. Accept again: requests start again, with a new replay.
+
+<Framework when="nextjs react">
+
+The [devtools panel](/docs/devtools) shows the two integrations as `active`, or `silenced` while consent is withdrawn.
+
+</Framework>
+
+## Common mistakes
+
+**Sentry sends before the visitor accepts.**
+Sentry is also started somewhere else, for example by its Loader Script or a second `Sentry.init` without `sentryOptions()`. Keep only the one above.
+
+**Nothing reaches Sentry after the visitor accepts.**
+`sentry()` is missing from your integrations, or the two sides name different categories. In development the console says which.
+
+**Session Replay never starts.**
+`sentryReplay()` is missing, the visitor did not grant both of its categories, or both replay sample rates are unset.
+
+## Next steps
+
+- [Overview](/docs/integrations): the other integrations
+- [Vercel Speed Insights](/docs/integrations/vercel-speed-insights): the same pattern for Vercel's performance reports

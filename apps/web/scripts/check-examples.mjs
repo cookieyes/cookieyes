@@ -101,6 +101,7 @@ const ENABLED_FILES = [
   "integrations/microsoft-clarity.mdx",
   "integrations/posthog.mdx",
   "integrations/segment.mdx",
+  "integrations/sentry.mdx",
   "integrations/custom-integration.mdx",
 ];
 
@@ -409,6 +410,8 @@ function writeBaseTsconfig() {
 // and `@vercel/speed-insights`. Their stubs type the event, so each page's own-beforeSend
 // example is checked; the subpaths are untyped. The Amplitude and Plausible pages load the
 // reader's own Amplitude packages and `@plausible-analytics/tracker`, untyped here as well.
+// The Sentry page starts the reader's own Sentry SDK, a different `@sentry/*` package per
+// framework; they are untyped, and the options are checked against `sentryOptions()`.
 const READER_TOOLING = [
   'declare module "@/*";',
   'declare module "@testing-library/react";',
@@ -450,6 +453,7 @@ const READER_TOOLING = [
   'declare module "@plausible-analytics/tracker";',
   'declare module "@amplitude/analytics-browser";',
   'declare module "@amplitude/plugin-session-replay-browser";',
+  'declare module "@sentry/*";',
   "declare const Bun: { serve(options: { fetch: (request: Request) => Promise<Response> }): unknown };",
   "declare const Deno: { serve(handler: (request: Request) => Promise<Response>): unknown };",
   "",
