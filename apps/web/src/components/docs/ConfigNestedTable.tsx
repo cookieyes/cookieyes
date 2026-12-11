@@ -12,12 +12,12 @@ export interface ConfigNestedTableProps {
 
 /**
  * Renders the generated direct fields of one nested config object (`theme`,
- * `region`, `i18n`, or `networkBlocker`) as a `PropsTable` — same generator,
+ * `region`, `i18n`, or `networkBlocker`) as a `PropsTable`: same generator,
  * same sidecar mechanism as `ConfigOptionsTable`, reading the JSON's
- * `nested[path]` bucket instead of `groups[group]`. See design §2.4/§5.
+ * `nested[path]` bucket instead of `groups[group]`.
  *
  * Throws at module-eval time (during `next build`) if the requested path has
- * zero fields — belt-and-suspenders on top of the generator's own
+ * zero fields: belt-and-suspenders on top of the generator's own
  * fail-closed checks, catching a `path` typo in the MDX itself.
  */
 export function ConfigNestedTable({ path }: ConfigNestedTableProps) {

@@ -1,0 +1,230 @@
+---
+title: Hooks overview
+description: The hooks that read consent, change it and react to it, and how to choose between them.
+frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit]
+---
+
+## What the hooks are
+
+The ready-made components cover most sites. The hooks are for the rest: showing something only when a category is granted, building your own settings page, running code when a visitor changes their choice. They read the same consent state the banner uses, so your own UI and the banner never disagree.
+
+<Framework when="nextjs react">
+
+Every hook is a React hook: call it at the top level of a client component. None of the focused hooks throws; before the runtime is ready they return a safe default.
+
+</Framework>
+
+<Framework when="vue">
+
+The hooks are composables: call them inside `setup()` or `<script setup>`. Most return computed refs, so read `.value` in script and use them directly in templates; the type after the arrow on each card is the type of that value.
+
+</Framework>
+
+<Framework when="nuxt">
+
+The hooks are composables that Nuxt imports for you: call them inside `setup()` or `<script setup>`. Most return computed refs, so read `.value` in script and use them directly in templates; the type after the arrow on each card is the type of that value.
+
+</Framework>
+
+<Framework when="svelte sveltekit">
+
+Call each hook while the component initialises. A hook that answers with one value returns it as `{ current }`, and the type after the arrow on each card is the type of `current`; the others return an object whose fields stay reactive when read in a template or a `$derived`.
+
+</Framework>
+
+## Read, change, react
+
+<HookCard name="useConsent()" returns="CookieYesSnapshot">
+
+The visitor's current consent: each category, whether they have chosen, the regulation in effect. For settings pages and status displays. See [useConsent](/docs/hooks/use-consent).
+
+</HookCard>
+
+<HookCard name="useConsentActions()" returns="ConsentActions">
+
+Accept, reject, save or reset consent, and open the dialogs, from your own buttons. See [useConsentActions](/docs/hooks/use-consent-actions).
+
+</HookCard>
+
+<HookCard name="useOnConsentChange(type, listener)" returns="void">
+
+Runs your own code when the visitor's consent changes. See [useOnConsentChange](/docs/hooks/use-on-consent-change).
+
+</HookCard>
+
+## Small hooks for one question
+
+These answer a single question and update only when that answer changes. All of them are documented on [Focused hooks](/docs/hooks/focused-hooks).
+
+<HookCard name="useConsentCategory(category)" returns="boolean">
+
+Whether one category is granted, from the saved value. See [Show something only with consent](/docs/hooks/focused-hooks#show-something-only-with-consent).
+
+</HookCard>
+
+<HookCard name="useRegulation()" returns={'"GDPR" | "CCPA" | "DEFAULT"'}>
+
+The privacy law in effect. See [Which law applies, and why](/docs/hooks/focused-hooks#which-law-applies-and-why).
+
+</HookCard>
+
+<HookCard name="useRegion()" returns="{ region, regulation, source, confidence }">
+
+How that law was decided, for when a visitor sees an unexpected banner. See [Which law applies, and why](/docs/hooks/focused-hooks#which-law-applies-and-why).
+
+</HookCard>
+
+<HookCard name="useCategories()" returns="{ list, ids, requiredIds, isDefault }">
+
+Your configured categories, in order, to build your own category list. See [Build your own category list](/docs/hooks/focused-hooks#build-your-own-category-list).
+
+</HookCard>
+
+<HookCard name="useBannerVisibility()" returns="boolean">
+
+Whether the banner is on screen, to move your own floating elements out of the way. See [The banner and the dialogs](/docs/hooks/focused-hooks#the-banner-and-the-dialogs).
+
+</HookCard>
+
+<HookCard name="usePreferencesOpen()" returns="boolean">
+
+Whether the preferences dialog is open. See [The banner and the dialogs](/docs/hooks/focused-hooks#the-banner-and-the-dialogs).
+
+</HookCard>
+
+<HookCard name="useOptOutOpen()" returns="boolean">
+
+Whether the Do Not Sell dialog is open. See [The banner and the dialogs](/docs/hooks/focused-hooks#the-banner-and-the-dialogs).
+
+</HookCard>
+
+<HookCard name="useTranslations()" returns="TranslationMap">
+
+The text for the active language, the same strings the components show. See [Language and text](/docs/hooks/focused-hooks#language-and-text).
+
+</HookCard>
+
+<HookCard name="useLanguage()" returns="{ language, direction, languages, setLanguage }">
+
+The active language and its direction, the loaded languages, and a function to switch. See [Language and text](/docs/hooks/focused-hooks#language-and-text).
+
+</HookCard>
+
+<HookCard name="useReloadNotice()" returns="{ required, reasons, dismiss }">
+
+Whether a change needs a page reload, for your own reload notice. See [A custom reload notice](/docs/hooks/focused-hooks#a-custom-reload-notice).
+
+</HookCard>
+
+## From plain code
+
+<HookCard name="useConsentRuntime()" returns="CookieYesRuntime">
+
+The runtime itself, inside a component. See [Low-level hooks](/docs/hooks/low-level-hooks).
+
+</HookCard>
+
+<HookCard name="getCookieYes()" returns="CookieYesRuntime">
+
+The same runtime, from code that is not a component. [Low-level hooks](/docs/hooks/low-level-hooks) covers both, and how to read a returning visitor's consent on the server.
+
+</HookCard>
+
+## A first example
+
+<Framework when="nextjs react">
+
+```tsx title="app/analytics-widget.tsx"
+"use client";
+
+import { useConsentCategory } from "@cookieyes/react";
+
+export function AnalyticsWidget() {
+  const allowed = useConsentCategory("analytics");
+  if (!allowed) return <p>Enable analytics cookies to see your dashboard.</p>;
+  return <iframe title="Dashboard" src="https://analytics.example.com/embed" />;
+}
+```
+
+</Framework>
+
+<Framework when="vue">
+
+```vue title="src/components/AnalyticsWidget.vue"
+<script setup lang="ts">
+import { useConsentCategory } from "@cookieyes/vue";
+
+const allowed = useConsentCategory("analytics");
+</script>
+
+<template>
+  <iframe v-if="allowed" title="Dashboard" src="https://analytics.example.com/embed" />
+  <p v-else>Enable analytics cookies to see your dashboard.</p>
+</template>
+```
+
+</Framework>
+
+<Framework when="nuxt">
+
+```vue title="app/components/AnalyticsWidget.vue"
+<script setup lang="ts">
+const allowed = useConsentCategory("analytics");
+</script>
+
+<template>
+  <iframe v-if="allowed" title="Dashboard" src="https://analytics.example.com/embed" />
+  <p v-else>Enable analytics cookies to see your dashboard.</p>
+</template>
+```
+
+</Framework>
+
+<Framework when="svelte">
+
+```svelte title="src/lib/AnalyticsWidget.svelte"
+<script lang="ts">
+  import { useConsentCategory } from "@cookieyes/svelte";
+
+  const allowed = useConsentCategory("analytics");
+</script>
+
+{#if allowed.current}
+  <iframe title="Dashboard" src="https://analytics.example.com/embed"></iframe>
+{:else}
+  <p>Enable analytics cookies to see your dashboard.</p>
+{/if}
+```
+
+</Framework>
+
+<Framework when="sveltekit">
+
+```svelte title="src/lib/AnalyticsWidget.svelte"
+<script lang="ts">
+  import { useConsentCategory } from "@cookieyes/sveltekit";
+
+  const allowed = useConsentCategory("analytics");
+</script>
+
+{#if allowed.current}
+  <iframe title="Dashboard" src="https://analytics.example.com/embed"></iframe>
+{:else}
+  <p>Enable analytics cookies to see your dashboard.</p>
+{/if}
+```
+
+</Framework>
+
+The hook reads the saved value, so a switch flipped in the dialog but not yet saved changes nothing. For an iframe with a ready-made placeholder, use [`GatedFrame`](/docs/components/gated-frame).
+
+## Next steps
+
+- [TypeScript types](/docs/typescript): the types the hooks return and accept
+- [Glossary](/docs/glossary): committed consent, live values and the other terms used here
+
+<Framework when="nextjs react">
+
+- [Testing](/docs/testing): unit-test code that calls these hooks
+
+</Framework>

@@ -1,11 +1,88 @@
 "use client";
 
-import { type CSSProperties, useEffect, useRef, useState } from "react";
+import { useTheme } from "next-themes";
+import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from "react";
+import { FRAMEWORK_LABEL, type Framework } from "@/lib/framework-docs";
+import {
+  CUSTOM_INTEGRATION_HREF,
+  INTEGRATION_GROUPS,
+  INTEGRATIONS_HUB_HREF,
+  integrationHref,
+  integrationsInGroup,
+} from "@/lib/integrations-catalog";
+import { FrameworkGlyph } from "./sections/FrameworksMenu";
+import { IntegrationGlyph } from "./sections/IntegrationsMenu";
 
 /** The design's own hooks on the burger button and the panel's close control. */
 const BURGER_SELECTOR = "[data-burger]";
 const CLOSE_SELECTOR = '[data-screen-label="Mobile menu"] [aria-label="Close menu"]';
 const PANEL_ID = "cy-mobile-menu";
+
+/** The same order as the header's Frameworks menu. */
+const MENU_FRAMEWORKS: readonly Framework[] = [
+  "nextjs",
+  "react",
+  "nuxt",
+  "vue",
+  "sveltekit",
+  "svelte",
+  "astro",
+  "core",
+];
+
+/**
+ * A heading that expands to show its links; the content is not rendered while collapsed.
+ * A nested heading can carry `logos`, the stack of its vendors' marks beside the label.
+ */
+function MenuSection({
+  label,
+  nested = false,
+  logos,
+  children,
+}: {
+  label: string;
+  nested?: boolean;
+  logos?: ReactNode;
+  children: ReactNode;
+}) {
+  const chevronSize = nested ? "14" : "16";
+  const [open, setOpen] = useState(false);
+  return (
+    <div
+      style={{
+        borderTop: `1px solid var(${nested ? "--cy-border-soft" : "--cy-border"})`,
+      }}
+    >
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={() => setOpen((wasOpen) => !wasOpen)}
+        className={nested ? "cy-mm-head cy-mm-head-sub" : "cy-mm-head"}
+      >
+        {label}
+        {logos}
+        <svg
+          className="cy-mm-chev"
+          width={chevronSize}
+          height={chevronSize}
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+          style={{ transform: open ? "rotate(180deg)" : "none" }}
+        >
+          <path d="m6 9 6 6 6-6" />
+        </svg>
+      </button>
+      {open ? (
+        <div className={nested ? "cy-mm-body cy-mm-body-sub" : "cy-mm-body"}>{children}</div>
+      ) : null}
+    </div>
+  );
+}
 
 const MENU_LINK: CSSProperties = {
   padding: "var(--cy-space-20) 0",
@@ -26,11 +103,18 @@ const MENU_LINK: CSSProperties = {
  * open and the open/closed state lives here instead. Both triggers are matched by the
  * design's own data-attributes, which keeps the captured markup free of edits.
  *
+ * `github` is the GitHub row, rendered on the server so it can carry the star count.
+ *
  * Renders nothing while closed.
  */
-export function MobileMenu() {
+export function MobileMenu({ github }: { github?: ReactNode }) {
   const [isOpen, setIsOpen] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
+  // Focus goes back to the burger only when the panel was dismissed (Escape or the close
+  // control), not when closing hands the user to a link or the search dialog.
+  const restoreFocusRef = useRef(false);
+  const { resolvedTheme, setTheme } = useTheme();
+  const isDark = resolvedTheme === "dark";
 
   useEffect(() => {
     const pageRoot = document.querySelector(".cy-page");
@@ -41,28 +125,39 @@ export function MobileMenu() {
       if (!clickedElement) return;
 
       if (clickedElement.closest(BURGER_SELECTOR)) {
-        setIsOpen((wasOpen) => !wasOpen);
+        setIsOpen((wasOpen) => {
+          // Only closing hands focus back to the burger; opening moves it into the panel.
+          restoreFocusRef.current = wasOpen;
+          return !wasOpen;
+        });
         return;
       }
       if (clickedElement.closest(CLOSE_SELECTOR)) {
+        restoreFocusRef.current = true;
+        setIsOpen(false);
+        return;
+      }
+      // Choosing a destination or Search closes the panel, so it never covers the page
+      // or the search dialog that opens from it.
+      if (clickedElement.closest(`#${PANEL_ID} a[href], #${PANEL_ID} [data-menu-search]`)) {
         setIsOpen(false);
       }
     }
 
     function handleKeyDown(event: KeyboardEvent): void {
       if (event.key === "Escape") {
-        setIsOpen(false);
+        setIsOpen((wasOpen) => {
+          if (wasOpen) restoreFocusRef.current = true;
+          return false;
+        });
         return;
       }
-      // The open and close controls are divs with role="button": Enter and Space must
-      // activate them the way a real button would.
       if (event.key !== "Enter" && event.key !== " ") return;
       const target = event.target as HTMLElement | null;
-      if (target?.closest(BURGER_SELECTOR)) {
-        event.preventDefault();
-        setIsOpen((wasOpen) => !wasOpen);
-      } else if (target?.closest(CLOSE_SELECTOR)) {
-        event.preventDefault();
+      if (target?.closest(`#${PANEL_ID} [data-menu-search]`)) {
+        // The search trigger handles these keys itself and cancels the synthesised click,
+        // so the click path above never sees them: close here, or the panel would cover
+        // the search dialog.
         setIsOpen(false);
       }
     }
@@ -80,6 +175,7 @@ export function MobileMenu() {
     const burger = document.querySelector(BURGER_SELECTOR);
     burger?.setAttribute("aria-expanded", String(isOpen));
     burger?.setAttribute("aria-controls", PANEL_ID);
+    burger?.setAttribute("aria-label", isOpen ? "Close menu" : "Open menu");
   }, [isOpen]);
 
   // A modal panel: focus moves into it on open, Tab cycles inside it, and closing hands
@@ -92,7 +188,7 @@ export function MobileMenu() {
 
     function trapTab(event: KeyboardEvent): void {
       if (event.key !== "Tab" || !panel) return;
-      const focusable = panel.querySelectorAll<HTMLElement>("a[href], [tabindex='0']");
+      const focusable = panel.querySelectorAll<HTMLElement>("a[href], button, [tabindex='0']");
       const first = focusable[0];
       const last = focusable[focusable.length - 1];
       if (!first || !last) return;
@@ -109,8 +205,21 @@ export function MobileMenu() {
     document.addEventListener("keydown", trapTab);
     return () => {
       document.removeEventListener("keydown", trapTab);
-      document.querySelector<HTMLElement>(BURGER_SELECTOR)?.focus();
+      if (restoreFocusRef.current) document.querySelector<HTMLElement>(BURGER_SELECTOR)?.focus();
+      restoreFocusRef.current = false;
     };
+  }, [isOpen]);
+
+  // The burger is hidden above 1100px, so a panel left open across a resize would cover the
+  // page with no control to dismiss it: close it, which also releases the scroll lock.
+  useEffect(() => {
+    if (!isOpen) return;
+    const wide = window.matchMedia("(min-width: 1101px)");
+    function closeWhenWide(event: MediaQueryListEvent): void {
+      if (event.matches) setIsOpen(false);
+    }
+    wide.addEventListener("change", closeWhenWide);
+    return () => wide.removeEventListener("change", closeWhenWide);
   }, [isOpen]);
 
   // The panel covers the page, so the content behind it must not scroll.
@@ -158,174 +267,163 @@ export function MobileMenu() {
         }}
       >
         {" "}
-        <span
+        <a
+          href="/"
+          aria-label="cookieyes.dev home"
+          style={{ display: "flex", alignItems: "center", textDecoration: "none" }}
+        >
+          <svg
+            width="136"
+            height="24"
+            viewBox="0 0 154 25"
+            fill="none"
+            aria-hidden="true"
+            style={{ display: "block", flexShrink: "0", transform: "translateY(-2px)" }}
+          >
+            <path d="M10.8035 2.84277C15.9232 2.84277 19.7486 5.69813 20.9851 10.3752H15.2507C14.3685 8.5029 12.7198 7.62099 10.7529 7.62099C7.54944 7.62099 5.32221 10.0137 5.32221 13.8594C5.32221 17.7051 7.54221 20.0979 10.7529 20.0979C12.7198 20.0979 14.3685 19.1654 15.2507 17.3437H20.9851C19.7414 22.0207 15.916 24.8761 10.8035 24.8761C4.44723 24.8255 0 20.3003 0 13.8088C0 7.31738 4.44723 2.84277 10.8035 2.84277Z" fill="var(--cy-wordmark)" />
+            <path d="M31.4199 24.9594C26.4086 24.9594 22.6339 21.5835 22.6339 16.1258C22.6339 10.6681 26.5099 7.29224 31.5211 7.29224C36.5324 7.29224 40.4084 10.6681 40.4084 16.1258C40.4084 21.5835 36.4312 24.9594 31.4127 24.9594H31.4199ZM31.4199 20.3835C33.2783 20.3835 35.0355 18.9812 35.0355 16.1258C35.0355 13.2704 33.329 11.868 31.4705 11.868C29.6121 11.868 27.9055 13.2198 27.9055 16.1258C27.9561 18.9812 29.5108 20.3835 31.4199 20.3835Z" fill="var(--cy-wordmark)" />
+            <path d="M50.8132 24.9594C45.8019 24.9594 42.0272 21.5835 42.0272 16.1258C42.0272 10.6681 45.9032 7.29224 50.9144 7.29224C55.9257 7.29224 59.8017 10.6681 59.8017 16.1258C59.8017 21.5835 55.8245 24.9594 50.806 24.9594H50.8132ZM50.8132 20.3835C52.6716 20.3835 54.4288 18.9812 54.4288 16.1258C54.4288 13.2704 52.7223 11.868 50.8638 11.868C49.0054 11.868 47.2988 13.2198 47.2988 16.1258C47.2988 19.0318 48.9041 20.3835 50.8132 20.3835Z" fill="var(--cy-wordmark)" />
+            <path d="M61.6533 2.84277H66.8743V14.4811L72.0447 7.51977H78.5094L71.43 16.0931L78.6179 24.6664H72.1531L66.9321 17.4449V24.6664H61.7112V2.84277H61.6606H61.6533Z" fill="var(--cy-wordmark)" />
+            <path d="M79.7544 2.9213C79.7544 1.30928 80.9982 0.065918 82.8566 0.065918C84.715 0.065918 85.9588 1.31651 85.9588 2.9213C85.9588 4.52608 84.7223 5.72607 82.8566 5.72607C80.9909 5.72607 79.7544 4.47548 79.7544 2.9213ZM80.275 7.48989H85.496V24.6366H80.275V7.48989Z" fill="var(--cy-wordmark)" />
+            <path d="M96.0184 24.9594C91.0071 24.9594 87.3843 21.5835 87.3843 16.1258C87.3843 10.6681 90.9493 7.29224 96.0184 7.29224C101.088 7.29224 104.544 10.6175 104.544 15.8656C104.544 16.3354 104.493 16.9065 104.443 17.427H92.6053C92.815 19.6607 94.16 20.7016 95.8593 20.7016C97.3056 20.7016 98.1299 19.9715 98.6 19.039H104.183C103.3 22.3642 100.307 24.9666 96.0184 24.9666V24.9594ZM92.6559 14.456H99.2219C99.2219 12.5837 97.7756 11.4922 96.0184 11.4922C94.2612 11.4922 92.9668 12.5331 92.6559 14.456Z" fill="var(--cy-wordmark)" />
+            <path d="M128.72 24.9594C123.708 24.9594 120.085 21.5835 120.085 16.1258C120.085 10.6681 123.65 7.29224 128.72 7.29224C133.789 7.29224 137.245 10.6175 137.245 15.8656C137.245 16.3354 137.195 16.9065 137.144 17.427H125.306C125.516 19.6607 126.854 20.7016 128.56 20.7016C130.007 20.7016 130.831 19.9715 131.301 19.039H136.884C136.009 22.3642 132.957 24.9666 128.72 24.9666V24.9594ZM125.314 14.456H131.88C131.88 12.5837 130.433 11.4922 128.676 11.4922C126.919 11.4922 125.625 12.5331 125.314 14.456Z" fill="var(--cy-wordmark)" />
+            <path d="M146.73 24.9594C142.182 24.9594 139.13 22.4148 138.877 19.0896H144.048C144.149 20.2823 145.233 21.0631 146.687 21.0631C148.032 21.0631 148.755 20.4414 148.755 19.6607C148.755 16.9065 139.448 18.88 139.448 12.5909C139.448 9.67772 141.929 7.29224 146.376 7.29224C150.823 7.29224 153.253 9.73556 153.564 13.1114H148.704C148.553 11.9692 147.67 11.1885 146.174 11.1885C144.93 11.1885 144.264 11.6584 144.264 12.4897C144.264 15.2439 153.513 13.2704 153.622 19.7113C153.672 22.6751 151.04 24.9594 146.745 24.9594H146.73Z" fill="var(--cy-wordmark)" />
+            <path d="M110.023 7.79285H104.593L109.553 17.0457H114.984L110.023 7.79285Z" fill="var(--cy-logo-mark)" />
+            <path d="M109.459 16.7946L109.611 17.0548H115.042L111.477 10.5562L109.459 16.7946Z" fill="var(--cy-logo-mark-b)" />
+            <path d="M119.33 0L109.56 17.0455H114.991L124.76 0H119.33Z" fill="var(--cy-logo-mark)" />
+            <path d="M109.56 19.5986H114.832V24.9479H109.56V19.5986Z" fill="var(--cy-logo-mark)" />
+          </svg>
+        </a>{" "}
+        <button type="button" aria-label="Close menu" className="cy-mm-close">
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M18 6 6 18" />
+            <path d="m6 6 12 12" />
+          </svg>
+        </button>{" "}
+      </div>{" "}
+      <div style={{ marginTop: "var(--cy-space-24)", display: "flex", flexDirection: "column" }}>
+        <MenuSection label="Frameworks">
+          <div className="cy-mm-grid">
+            {MENU_FRAMEWORKS.map((framework) => (
+              <a
+                key={framework}
+                href={`/docs/${framework}/getting-started/installation`}
+                className="cy-mm-item"
+              >
+                <FrameworkGlyph framework={framework} />
+                {FRAMEWORK_LABEL[framework]}
+              </a>
+            ))}
+          </div>
+          <a href="/docs" className="cy-mm-foot">
+            {"All frameworks \u2192"}
+          </a>
+        </MenuSection>
+        <MenuSection label="Integrations">
+          {INTEGRATION_GROUPS.map((group) => (
+            <MenuSection
+              key={group}
+              label={group}
+              nested
+              logos={
+                <span className="cy-mm-stack" aria-hidden="true">
+                  {integrationsInGroup(group).map((entry) => (
+                    <span key={entry.slug} className="cy-mm-stack-chip">
+                      <IntegrationGlyph slug={entry.slug} />
+                    </span>
+                  ))}
+                </span>
+              }
+            >
+              <div className="cy-mm-grid">
+                {integrationsInGroup(group).map((entry) => (
+                  <a key={entry.slug} href={integrationHref(entry)} className="cy-mm-item">
+                    <IntegrationGlyph slug={entry.slug} />
+                    {entry.name}
+                  </a>
+                ))}
+              </div>
+            </MenuSection>
+          ))}
+          <div className="cy-mm-foot-row">
+            <a href={INTEGRATIONS_HUB_HREF} className="cy-mm-foot">
+              {"All integrations \u2192"}
+            </a>
+            <a href={CUSTOM_INTEGRATION_HREF} className="cy-mm-foot cy-mm-foot-muted">
+              {"Build your own \u2192"}
+            </a>
+          </div>
+        </MenuSection>
+        <a href="/playground" style={MENU_LINK}>
+          {"Playground"}
+        </a>
+        <a href="/docs" style={MENU_LINK}>
+          {"Docs"}
+        </a>
+        {github}
+        <button
+          type="button"
+          data-menu-search="1"
+          className="cy-mm-row"
           style={{
-            fontFamily: '"Geist Mono", ui-monospace, Menlo, monospace',
-            fontWeight: "500",
-            fontSize: "0.875rem",
-            letterSpacing: "0.3px",
-            color: "var(--cy-fg)",
+            borderTop: "1px solid var(--cy-border)",
+            borderBottom: "1px solid var(--cy-border)",
           }}
         >
           <svg
-            width="111"
-            height="18"
-            viewBox="0 0 313.208 50.909"
+            width="16"
+            height="16"
+            viewBox="0 0 16 16"
             fill="none"
-            style={{ display: "block", color: "var(--cy-logo, var(--cy-accent))" }}
+            aria-hidden="true"
+            style={{ flexShrink: "0" }}
           >
-            <path
-              transform="translate(0 5.833)"
-              d="M 22.033 0 C 32.47 0 40.271 5.833 42.801 15.379 L 31.099 15.379 C 29.307 11.561 25.934 9.758 21.928 9.758 C 15.391 9.758 10.858 14.636 10.858 22.485 C 10.858 30.333 15.391 35.212 21.928 35.212 C 25.934 35.212 29.307 33.303 31.099 29.591 L 42.801 29.591 C 40.271 39.136 32.47 44.97 22.033 44.97 C 9.066 44.863 0 35.636 0 22.379 C 0 9.121 9.066 0 22.033 0 Z"
-              fill="currentColor"
-            />
-            <path
-              transform="translate(46.174 14.849)"
-              d="M 17.922 36.061 C 7.696 36.061 0 29.167 0 18.03 C 0 6.894 7.906 0 18.132 0 C 28.358 0 36.265 6.894 36.265 18.03 C 36.265 29.167 28.147 36.061 17.922 36.061 Z M 17.922 26.727 C 21.717 26.727 25.301 23.864 25.301 18.03 C 25.301 12.091 21.822 9.333 18.027 9.333 C 14.126 9.333 10.753 12.091 10.753 18.03 C 10.858 23.864 14.021 26.727 17.922 26.727 Z"
-              fill="currentColor"
-            />
-            <path
-              transform="translate(85.707 14.849)"
-              d="M 17.922 36.061 C 7.696 36.061 0 29.167 0 18.03 C 0 6.894 7.907 0 18.132 0 C 28.358 0 36.265 6.894 36.265 18.03 C 36.265 29.167 28.148 36.061 17.922 36.061 Z M 17.922 26.727 C 21.717 26.727 25.301 23.864 25.301 18.03 C 25.301 12.091 21.822 9.333 18.027 9.333 C 14.126 9.333 10.753 12.091 10.753 18.03 C 10.753 23.864 14.021 26.727 17.922 26.727 Z"
-              fill="currentColor"
-            />
-            <path
-              transform="translate(125.767 5.833)"
-              d="M 0 0 L 10.648 0 L 10.648 23.757 L 21.19 9.545 L 34.367 9.545 L 19.925 27.045 L 34.578 44.545 L 21.4 44.545 L 10.753 29.803 L 10.753 44.545 L 0.105 44.545 L 0.105 0 L 0 0 Z"
-              fill="currentColor"
-            />
-            <path
-              transform="translate(162.665 0.106)"
-              d="M 0 5.833 C 0 2.545 2.53 0 6.326 0 C 10.121 0 12.65 2.545 12.65 5.833 C 12.65 9.015 10.121 11.561 6.326 11.561 C 2.53 11.561 0 9.015 0 5.833 Z M 1.054 15.167 L 11.702 15.167 L 11.702 50.167 L 1.054 50.167 L 1.054 15.167 Z"
-              fill="currentColor"
-            />
-            <path
-              transform="translate(178.267 14.849)"
-              d="M 17.606 36.061 C 7.38 36.061 0 29.167 0 18.03 C 0 6.894 7.274 0 17.606 0 C 27.726 0 34.999 6.788 34.999 17.5 C 34.999 18.455 34.894 19.621 34.789 20.682 L 10.647 20.682 C 11.069 25.242 13.811 27.364 17.29 27.364 C 20.242 27.364 21.928 25.879 22.876 23.97 L 34.263 23.97 C 32.47 30.757 26.356 36.061 17.606 36.061 Z M 10.754 14.636 L 24.142 14.636 C 24.142 10.818 21.19 8.591 17.606 8.591 C 14.021 8.591 11.385 10.712 10.754 14.636 Z"
-              fill="currentColor"
-            />
-            <path
-              transform="translate(244.893 14.849)"
-              d="M 17.605 36.061 C 7.379 36.061 0 29.167 0 18.03 C 0 6.894 7.274 0 17.605 0 C 27.726 0 34.999 6.788 34.999 17.5 C 34.999 18.455 34.894 19.621 34.789 20.682 L 10.647 20.682 C 11.069 25.242 13.809 27.364 17.29 27.364 C 20.24 27.364 21.928 25.879 22.876 23.97 L 34.261 23.97 C 32.47 30.757 26.249 36.061 17.605 36.061 Z M 10.647 14.636 L 24.035 14.636 C 24.035 10.818 21.085 8.591 17.5 8.591 C 14.021 8.591 11.28 10.712 10.647 14.636 Z"
-              fill="currentColor"
-            />
-            <path
-              transform="translate(283.161 14.849)"
-              d="M 16.024 36.061 C 6.747 36.061 0.526 30.864 0 24.076 L 10.542 24.076 C 10.752 26.515 12.966 28.106 15.919 28.106 C 18.659 28.106 20.135 26.833 20.135 25.242 C 20.135 19.621 1.16 23.651 1.16 10.818 C 1.16 4.879 6.219 0 15.286 0 C 24.247 0 29.307 4.985 29.94 11.879 L 20.03 11.879 C 19.714 9.545 17.921 7.955 14.864 7.955 C 12.333 7.955 10.964 8.909 10.964 10.606 C 10.964 16.227 29.833 12.197 30.045 25.348 C 30.15 31.394 24.773 36.061 16.024 36.061 Z"
-              fill="currentColor"
-            />
-            <path
-              transform="translate(213.266 15.909)"
-              d="M 11.071 0 L 0 0 L 10.121 18.879 L 21.19 18.879 L 11.071 0 Z"
-              fill="currentColor"
-            />
-            <path
-              transform="translate(223.177 21.53)"
-              d="M 0 12.727 L 0.315 13.257 L 11.385 13.257 L 4.11 0 L 0 12.727 Z"
-              fill="currentColor"
-            />
-            <path
-              transform="translate(223.492 0)"
-              d="M 19.925 0 L 0 34.788 L 11.071 34.788 L 30.994 0 L 19.925 0 Z"
-              fill="currentColor"
-            />
-            <path
-              transform="translate(223.492 39.985)"
-              d="M 0 0 L 10.754 0 L 10.754 10.924 L 0 10.924 L 0 0 Z"
-              fill="currentColor"
-            />
-          </svg>
-        </span>{" "}
-        <div
-          role="button"
-          tabIndex={0}
-          aria-label="Close menu"
-          style={{
-            width: "34px",
-            height: "32px",
-            borderRadius: "4px",
-            border: "1px solid var(--cy-faint)",
-            boxSizing: "border-box",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            cursor: "pointer",
-            fontFamily: '"Geist Mono", ui-monospace, Menlo, monospace',
-            fontSize: "0.8125rem",
-            color: "var(--cy-fg)",
-          }}
-        >
-          {"✕"}
-        </div>{" "}
-      </div>{" "}
-      <div style={{ marginTop: "var(--cy-space-24)", display: "flex", flexDirection: "column" }}>
-        {" "}
-        <a href="/docs" style={MENU_LINK}>
-          {"Documentation"}
-        </a>{" "}
-        <a href="/playground" style={MENU_LINK}>
-          {"Playground"}
-        </a>{" "}
-        <a href="https://www.cookieyes.com/blog/react-cookie-consent-sdk/" style={MENU_LINK}>
-          {"Blog"}
-        </a>{" "}
-        <a href="/docs/changelog" style={MENU_LINK}>
-          {"Changelog"}
-        </a>{" "}
-        <a
-          href="https://github.com/cookieyes/cookieyes"
-          style={{
-            ...MENU_LINK,
-            display: "flex",
-            flexDirection: "row",
-            gap: "var(--cy-space-12)",
-            alignItems: "baseline",
-          }}
-        >
-          {"GitHub"}
-          <span
-            style={{
-              fontFamily: '"Geist Mono", ui-monospace, Menlo, monospace',
-              fontWeight: "400",
-              fontSize: "12px",
-              color: "var(--cy-muted)",
-            }}
-          >
-            {"↗"}
-          </span>
-        </a>{" "}
-        <div
-          data-menu-search="1"
-          style={{
-            padding: "var(--cy-space-20) 0",
-            borderTop: "1px solid var(--cy-border)",
-            borderBottom: "1px solid var(--cy-border)",
-            display: "flex",
-            flexDirection: "row",
-            gap: "var(--cy-space-12)",
-            alignItems: "center",
-            cursor: "pointer",
-          }}
-        >
-          {" "}
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" style={{ flexShrink: "0" }}>
             <circle cx="7" cy="7" r="5" stroke="var(--cy-muted)" strokeWidth="1.5" />
             <line x1="11" y1="11" x2="14.5" y2="14.5" stroke="var(--cy-muted)" strokeWidth="1.5" />
-          </svg>{" "}
-          <span
-            style={{
-              fontFamily: "Poppins, Inter, sans-serif",
-              fontWeight: "500",
-              fontSize: "1.375rem",
-              lineHeight: "28px",
-              letterSpacing: "-0.4px",
-              color: "var(--cy-fg)",
-            }}
-          >
-            {"Search docs"}
-          </span>{" "}
-        </div>{" "}
-      </div>{" "}
+          </svg>
+          <span className="cy-mm-label">{"Search docs"}</span>
+        </button>
+        <button
+          type="button"
+          className="cy-mm-row"
+          onClick={() => setTheme(isDark ? "light" : "dark")}
+          style={{ borderTop: "1px solid var(--cy-border)" }}
+        >
+          <span className="cy-mm-label">{"Theme"}</span>
+          <span className="cy-mm-value">{isDark ? "Dark" : "Light"}</span>
+          <span className="cy-mm-chip" aria-hidden="true">
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              {isDark ? (
+                <>
+                  <circle cx="12" cy="12" r="4" />
+                  <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+                </>
+              ) : (
+                <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+              )}
+            </svg>
+          </span>
+        </button>
+      </div>
       <div
         style={{
           marginTop: "auto",

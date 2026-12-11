@@ -22,7 +22,7 @@ Most problems here are a setup detail, and several show no error at all. Find wh
 | A custom category is missing | Your `categories` list was rejected; the console says why | See [Configuration → Consent categories](/docs/getting-started/configuration#consent-categories) |
 | The banner is in English although you set a language | The language is not in `i18n.messages` | Import the catalogue, see [Translations](/docs/translations) |
 | The recall button is an unstyled circle | `className` replaced its default class | Add `cy-widget` to your class |
-| The banner flashes and vanishes for returning visitors | The server did not know their choice | Pass `initialConsent`, see [Runtime and server helpers](/docs/hooks/low-level-hooks#read-a-returning-visitors-consent-on-the-server) |
+| The banner flashes and vanishes for returning visitors | The server did not know their choice | Pass `initialConsent`, see [Low-level hooks](/docs/hooks/low-level-hooks#read-a-returning-visitors-consent-on-the-server) |
 | Your CSS rule does nothing | Your stylesheet loads before the SDK's, or a `theme` value sets the same property inline | Import yours after `styles.css`; see [Custom CSS](/docs/styling/custom-css) |
 | Scoped CSS or CSS Modules never reach the banner | The components render into `<body>` | Use global CSS with `data-cy-part` selectors |
 | Tracking continues after the visitor withdraws consent | A script that already ran cannot be unloaded | Render [`ReloadNotice`](/docs/components/reload-notice) |
@@ -48,7 +48,7 @@ Most problems here are a setup detail, and several show no error at all. Find wh
 | A custom category is missing | Your `categories` list was rejected; the console says why | See [Configuration → Consent categories](/docs/getting-started/configuration#consent-categories) |
 | The banner is in English although you set a language | The language is not in `i18n.messages` | Import the catalogue, see [Translations](/docs/translations) |
 | The recall button is an unstyled circle | `class` replaced its default class | Add `cy-widget` to your class |
-| The banner flashes and vanishes for returning visitors | The server did not know their choice | Pass `initialConsent` to `CookieYesProvider`, see [Runtime and server helpers](/docs/hooks/low-level-hooks#read-a-returning-visitors-consent-on-the-server) |
+| The banner flashes and vanishes for returning visitors | The server did not know their choice | Pass `initialConsent` to `CookieYesProvider`, see [Low-level hooks](/docs/hooks/low-level-hooks#read-a-returning-visitors-consent-on-the-server) |
 | Vue warns about a hydration mismatch in the banner | The server and the browser gave `CookieYesProvider` different `region`, `regulation` or `initialConsent` | Pass the same values on the server and in the browser |
 | Your CSS rule does nothing | Your stylesheet loads before the SDK's, or a `theme` value sets the same property inline | Import yours after `styles.css`; see [Custom CSS](/docs/styling/custom-css) |
 | Scoped CSS or CSS Modules never reach the banner | The components render into `<body>` | Use global CSS with `data-cy-part` selectors |
@@ -102,7 +102,7 @@ Most problems here are a setup detail, and several show no error at all. Find wh
 | A custom category is missing | Your `categories` list was rejected; the console says why | See [Configuration → Consent categories](/docs/getting-started/configuration#consent-categories) |
 | The banner is in English although you set a language | The language is not in `i18n.messages` | Import the catalogue, see [Translations](/docs/translations) |
 | The recall button is an unstyled circle | `class` replaced its default class | Add `cy-widget` to your class |
-| The banner flashes and vanishes for returning visitors | The server did not know their choice | Pass `initialConsent` to `CookieYesProvider`, see [Runtime and server helpers](/docs/hooks/low-level-hooks#read-a-returning-visitors-consent-on-the-server) |
+| The banner flashes and vanishes for returning visitors | The server did not know their choice | Pass `initialConsent` to `CookieYesProvider`, see [Low-level hooks](/docs/hooks/low-level-hooks#read-a-returning-visitors-consent-on-the-server) |
 | Svelte warns about a hydration mismatch in the banner | The server and the browser gave `CookieYesProvider` different `region`, `regulation` or `initialConsent` | Pass the same values on the server and in the browser |
 | Your CSS rule does nothing | Your stylesheet loads before the SDK's, or a `theme` value sets the same property inline | Import yours after `styles.css`; see [Custom CSS](/docs/styling/custom-css) |
 | A rule in a component's `<style>` block never reaches the banner | Svelte scopes that block to the component's own elements | Use a global stylesheet with `data-cy-part` selectors, or `:global(...)` |
@@ -172,7 +172,7 @@ Most problems here are a setup detail, and several show no error at all. Find wh
 <Framework when="nextjs react">
 
 **`[cookieyes] No runtime is registered. Call initCookieYes(...) in a 'use client' module before using hooks or components.`**
-Thrown only by `useConsentRuntime()` and `getCookieYes()`, when they run before `initCookieYes()` or during server rendering. Every other hook returns a default instead. See [Runtime and server helpers](/docs/hooks/low-level-hooks).
+Thrown only by `useConsentRuntime()` and `getCookieYes()`, when they run before `initCookieYes()` or during server rendering. Every other hook returns a default instead. See [Low-level hooks](/docs/hooks/low-level-hooks).
 
 **`[cookieyes] OptOut.* sub-components must be rendered inside <OptOut.Root>.`**
 An `OptOut.*` piece sits outside `OptOut.Root`. Move it inside.
@@ -188,7 +188,7 @@ You passed text, a fragment or two elements to a piece with `asChild`. Pass exac
 Thrown by every composable and component when the plugin is missing; the name at the start is the one that threw, such as `useConsent()` or `<CookieBanner>`. `app.use(CookieYes, config)` has not run on the app that renders it. When the message ends with `and call composables inside setup() or app.runWithContext()`, the composable also ran outside `setup()`: move the call into `setup()`.
 
 **`[cookieyes] getCookieYes() found no runtime. Install the plugin first: app.use(CookieYes, config).`**
-Thrown by `getCookieYes()` when it runs before the plugin. Every composable throws the message above instead. See [Runtime and server helpers](/docs/hooks/low-level-hooks).
+Thrown by `getCookieYes()` when it runs before the plugin. Every composable throws the message above instead. See [Low-level hooks](/docs/hooks/low-level-hooks).
 
 **`[cookieyes] app.use(CookieYes) ran again with a different config. Replacing the previous runtime.`**
 The plugin was installed a second time in the browser with another config object. Install it once, with one config.
@@ -226,7 +226,7 @@ You passed text, a fragment or two elements to a piece with `asChild`. Pass exac
 Thrown by every hook and component when no `<CookieYesProvider>` is above it; the name at the start is the one that threw, such as `useConsent()` or `<CookieBanner>`. It is also thrown when a hook runs after the component initialised, for example inside an event handler. Render the component inside the provider, and call hooks at the top of its `<script>`.
 
 **`[cookieyes] getCookieYes() found no runtime. Mount <CookieYesProvider config={...}> first.`**
-Thrown by `getCookieYes()` when it runs before the provider. Every hook throws the message above instead. See [Runtime and server helpers](/docs/hooks/low-level-hooks).
+Thrown by `getCookieYes()` when it runs before the provider. Every hook throws the message above instead. See [Low-level hooks](/docs/hooks/low-level-hooks).
 
 **`[cookieyes] <CookieYesProvider> ran again with a different config. Replacing the previous runtime.`**
 The provider rendered a second time in the browser with another config object. Import one module-level `config`, as in `src/lib/cookieyes.ts`, instead of writing it inline.
@@ -273,7 +273,7 @@ Thrown on the server by `loadConsent` when the handle did not run for the reques
 Thrown by every hook and component when it is not rendered inside `<CookieYesRoot>`, which renders the provider the message names; the name at the start is the one that threw, such as `useConsent()` or `<CookieBanner>`. It is also thrown when a hook runs after the component initialised, for example inside an event handler. Render the page through `{@render children()}` inside `<CookieYesRoot>`, and call hooks at the top of a component's `<script>`.
 
 **`[cookieyes] getCookieYes() found no runtime. Mount <CookieYesProvider config={...}> first.`**
-Thrown by `getCookieYes()` when it runs on the server or before `<CookieYesRoot>` mounted. Call it from browser code. See [Runtime and server helpers](/docs/hooks/low-level-hooks).
+Thrown by `getCookieYes()` when it runs on the server or before `<CookieYesRoot>` mounted. Call it from browser code. See [Low-level hooks](/docs/hooks/low-level-hooks).
 
 **`[cookieyes] OptOut.* sub-components must be rendered inside <OptOut.Root>.`**
 An `OptOut.*` piece sits outside `OptOut.Root`. Move it inside. `Preferences.*` pieces give the same message about `<Preferences.Root>`.

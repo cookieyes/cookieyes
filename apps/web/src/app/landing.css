@@ -1,7 +1,7 @@
-/* Landing page styles — transcribed verbatim from design/cydev/CookieYes Landing.dc.html.
+/* Landing page styles: ported from the landing design.
    Only change from the source: body.cy-* selectors are scoped to .cy-page, so the rules
    stay contained to the page wrapper. */
-/* ═══ SPACING SCALE — 4px base ═══ */
+/* ═══ SPACING SCALE: 4px base ═══ */
 :root {
   --cy-space-4: 4px;
   --cy-space-8: 8px;
@@ -29,7 +29,18 @@
   --cy-section-y: var(--cy-space-section);
 }
 
-/* ═══ 1. THEME TOKENS — scheme prop: "Light" = light page + dark bands (default), "Dark" = dark page + light bands ═══ */
+/* The core package's yellow is unreadable on a light panel, so light mode uses a darker shade. */
+:root {
+  --cy-brand-core: #8a7a00;
+  /* The ground of the 404 page and its full-bleed band. */
+  --cy-page-ground: #f8f9fa;
+}
+html.dark {
+  --cy-brand-core: #f7df1e;
+  --cy-page-ground: #15171a;
+}
+
+/* ═══ 1. THEME TOKENS: scheme prop: "Light" = light page + dark bands (default), "Dark" = dark page + light bands ═══ */
 :root {
   --cy-accent: #136fe8;
   --cy-accent-dim: rgba(19, 111, 232, 0.85);
@@ -64,6 +75,9 @@
   --cy-const: #a6742a;
   --cy-err: #b9172b;
   --cy-ok: #0b7a52;
+  /* Release activity ink (the heat grid). */
+  --cy-live: #26a11b;
+  --cy-live-rgb: 38, 161, 27;
   --cy-nav-shadow: 0 16px 40px rgba(20, 20, 42, 0.12);
   /* Ink for cast shadows. Dark casts pure black; the text colour must never be
      used as a shadow, or every shadow becomes a glow. */
@@ -128,17 +142,16 @@
 }
 
 /* ── Dark mode ────────────────────────────────────────────────────────────────
-   Every value below is a role from the design system's dark scope
-   (design/with-dark-mode/figma-dark/fig-tokens.css), named in the comment beside
-   it. Nothing here is a chosen number: where no role existed — the logo mark, the
-   shadow family, the version pill — the answer was decided with the design owner
-   and is recorded at the point of use.
+   The values follow the landing design's dark scheme. Surfaces, text, borders, the
+   accent and the brand mark are the design system's dark roles, named in the comment
+   beside them; the syntax inks, the knob, the shadow family and the code glow are the
+   design's own dark values.
 
    `.dark` is set on <html> by next-themes, the same switch the docs already use, so
-   both halves of the site follow one preference. This block sits after
-   `.cy-page.cy-light` and matches its specificity, so it wins on source order and
-   the markup keeps its `cy-light` class untouched. */
-.dark .cy-page {
+   both halves of the site follow one preference. The `html.dark` prefix
+   outranks `.cy-page.cy-light` by specificity, so the markup keeps its `cy-light` class
+   untouched and nothing depends on source order. */
+html.dark .cy-page {
   /* action-fill / -hover / -on-fill / -surface */
   --cy-accent: #6c9bea;
   --cy-accent-rgb: 108, 155, 234;
@@ -161,7 +174,7 @@
   --cy-bg-rgb: 21, 23, 26;
   --cy-surface: #313336;
   --cy-surface-2: #1f2124;
-  --cy-track: #1f2124;
+  --cy-track: #45484c;
   --cy-hover: rgba(255, 255, 255, 0.06);
   --cy-border: rgba(255, 255, 255, 0.1);
   --cy-border-soft: rgba(255, 255, 255, 0.06);
@@ -173,38 +186,38 @@
   --cy-muted-rgb: 180, 184, 189;
   --cy-faint: #82868b;
 
-  /* status-*-text, accent-violet-text */
+  /* status-success-text, then the design's dark syntax inks */
   --cy-ok: #8fe786;
-  --cy-err: #eac3c2;
-  --cy-const: #edd2ad;
-  --cy-tag: #d59eff;
-  --cy-str: var(--cy-accent);
+  --cy-live: #8fe786;
+  --cy-live-rgb: 143, 231, 134;
+  --cy-err: #ff8a80;
+  --cy-const: #e3b341;
+  --cy-tag: #c8b4ff;
+  --cy-str: #7aa5ff;
 
-  /* Shadow has no dark role — in dark the system sets --shadow-control to
-     --alpha-clear, so depth comes from the raised surface and its hairline instead
-     of from a cast shadow. Kept as transparent values rather than removed, so no
-     rule has to change shape between themes. */
-  --cy-nav-shadow: none;
+  /* Shadows cast in pure black on the dark page; never in the text colour, or every
+     shadow becomes a glow. */
+  --cy-nav-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
   --cy-shadow-rgb: 0, 0, 0;
-  --cy-cast: transparent;
-  --cy-cast-soft: transparent;
-  --cy-ill-shadow: transparent;
-  --cy-ill-drop: transparent;
-  --cy-ill-drop-sm: transparent;
+  --cy-cast: rgba(0, 0, 0, 0.4);
+  --cy-cast-soft: rgba(0, 0, 0, 0.3);
+  --cy-ill-shadow: rgba(0, 0, 0, 0.35);
+  --cy-ill-drop: rgba(0, 0, 0, 0.4);
+  --cy-ill-drop-sm: rgba(0, 0, 0, 0.28);
 
   /* Illustration surfaces sit on the raised surface with a hairline; their inks are
-     the muted neutrals the design instructions name for dark panels (§5). */
+     the muted neutrals the design names for dark panels. */
   --cy-ill-card: #313336;
   --cy-ill-fill: #313336;
   --cy-ill-edge: rgba(255, 255, 255, 0.1);
-  --cy-ill-sheen: rgba(255, 255, 255, 0.06);
+  --cy-ill-sheen: rgba(255, 255, 255, 0.04);
   --cy-ill-inset: rgba(255, 255, 255, 0.06);
-  --cy-ill-line: rgba(255, 255, 255, 0.28);
-  --cy-ill-stroke: rgba(255, 255, 255, 0.28);
-  --cy-ill-stroke-strong: rgba(255, 255, 255, 0.5);
-  --cy-knob-hi: #b4b8bd; /* neutral-500 */
-  --cy-knob-lo: #82868b; /* neutral-600 */
-  --cy-code-glow: rgba(var(--cy-accent-rgb), 0);
+  --cy-ill-line: rgba(180, 184, 189, 0.25);
+  --cy-ill-stroke: rgba(241, 243, 245, 0.18);
+  --cy-ill-stroke-strong: rgba(241, 243, 245, 0.4);
+  --cy-knob-hi: #45484c;
+  --cy-knob-lo: #313336;
+  --cy-code-glow: rgba(var(--cy-accent-rgb), 0.35);
 }
 .cy-page.cy-light [data-terminal],
 .cy-page.cy-light [data-css-panel] {
@@ -319,18 +332,18 @@
 
 /* The band blocks above re-declare the same tokens on each section, so they sit closer
    to the content than `.dark .cy-page` and would win in dark. These twins restate the
-   dark scope at the same depth. Both bands resolve to the same dark roles — the light
+   dark scope at the same depth. Both bands resolve to the same dark roles: the light
    design's two bands are a light-mode device (white band vs tinted band), and the dark
    palette has one page surface. */
 .dark .cy-band-dark,
 .dark .cy-band-light {
-  --cy-nav-shadow: none;
+  --cy-nav-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
   --cy-shadow-rgb: 0, 0, 0;
   --cy-bg: #15171a; /* surface-page */
   --cy-bg-rgb: 21, 23, 26;
   --cy-surface: #313336; /* surface-raised */
   --cy-surface-2: #1f2124; /* surface-inset */
-  --cy-track: #1f2124;
+  --cy-track: #45484c;
   --cy-hover: rgba(255, 255, 255, 0.06); /* overlay-hover-layer */
   --cy-border: rgba(255, 255, 255, 0.1); /* border-subtle */
   --cy-border-soft: rgba(255, 255, 255, 0.06);
@@ -345,23 +358,24 @@
   --cy-logo-mark: #ffffff;
   --cy-logo-mark-b: #6c9bea;
   --cy-ok: #8fe786; /* status-success-text */
-  --cy-err: #eac3c2;
-  --cy-const: #edd2ad;
-  --cy-tag: #d59eff;
-  --cy-str: var(--cy-accent);
-  --cy-cast: transparent;
-  --cy-cast-soft: transparent;
-  --cy-ill-shadow: transparent;
-  --cy-ill-drop: transparent;
-  --cy-ill-drop-sm: transparent;
+  --cy-err: #ff8a80;
+  --cy-const: #e3b341;
+  --cy-tag: #c8b4ff;
+  --cy-str: #7aa5ff;
+  --cy-cast: rgba(0, 0, 0, 0.4);
+  --cy-cast-soft: rgba(0, 0, 0, 0.3);
+  --cy-ill-shadow: rgba(0, 0, 0, 0.35);
+  --cy-ill-drop: rgba(0, 0, 0, 0.4);
+  --cy-ill-drop-sm: rgba(0, 0, 0, 0.28);
   --cy-ill-card: #313336;
   --cy-ill-fill: #313336;
   --cy-ill-edge: rgba(255, 255, 255, 0.1);
-  --cy-ill-sheen: rgba(255, 255, 255, 0.06);
+  --cy-ill-sheen: rgba(255, 255, 255, 0.04);
   --cy-ill-inset: rgba(255, 255, 255, 0.06);
-  --cy-ill-line: rgba(255, 255, 255, 0.28);
-  --cy-ill-stroke: rgba(255, 255, 255, 0.28);
-  --cy-ill-stroke-strong: rgba(255, 255, 255, 0.5);
+  --cy-ill-line: rgba(180, 184, 189, 0.25);
+  --cy-ill-stroke: rgba(241, 243, 245, 0.18);
+  --cy-ill-stroke-strong: rgba(241, 243, 245, 0.4);
+  --cy-code-glow: rgba(var(--cy-accent-rgb), 0.35);
 }
 .cy-band-light [data-terminal],
 .cy-band-light [data-css-panel] {
@@ -399,7 +413,7 @@
   --cy-cast: rgba(0, 0, 0, 0.3);
   --cy-cast-soft: rgba(0, 0, 0, 0.4);
 }
-/* White bento cards inside blue (dark) bands — full light token scope so inner text/ills flip too */
+/* White bento cards inside blue (dark) bands: full light token scope so inner text/ills flip too */
 .cy-band-dark [data-bento],
 .cy-band-dark .cy-fwbox,
 .cy-band-dark .cy-ill-card {
@@ -473,7 +487,7 @@
   --cy-ill-stroke: rgba(236, 237, 239, 0.18);
   --cy-ill-stroke-strong: rgba(236, 237, 239, 0.4);
 }
-/* Flexoki terminal/banner surface — set directly on the element so it wins over any surrounding band's inherited tokens */
+/* Flexoki terminal/banner surface: set directly on the element so it wins over any surrounding band's inherited tokens */
 [data-terminal],
 [data-css-panel] {
   --cy-bg: #100f0f;
@@ -494,7 +508,71 @@
   --cy-err: #d14d41;
   --cy-ok: #879a39;
 }
-/* ═══ 2. SECTION DIVIDERS — one 1px line at the top edge of every section + footer, spanning the content column only ═══ */
+/* On the dark page the terminals keep their Flexoki surface and gain a hairline, so
+   their edge still reads against the near-black page. */
+html.dark [data-terminal],
+html.dark [data-css-panel] {
+  outline: 1px solid rgba(255, 255, 255, 0.1);
+  outline-offset: -1px;
+}
+/* Pictures of light product UI (the autocomplete, i18n, database and light panels), the
+   bento illustration cells keep their light look on the dark page, so
+   they restate the light scope on the element itself, accent included. */
+html.dark [data-ill-cell],
+html.dark [data-ac-panel],
+html.dark [data-i18n-banner],
+html.dark [data-db-panel],
+html.dark [data-light-panel] {
+  --cy-accent: #136fe8;
+  --cy-accent-rgb: 19, 111, 232;
+  --cy-accent-dim: rgba(19, 111, 232, 0.85);
+  --cy-accent-glow: rgba(19, 111, 232, 0.8);
+  --cy-accent-deep: color-mix(in oklab, var(--cy-accent) 32%, #e8f1fe);
+  --cy-accent-bright: color-mix(in oklab, var(--cy-accent) 62%, #ffffff);
+  --cy-accent-tint: color-mix(in oklab, var(--cy-accent) 26%, #ffffff);
+  --cy-accent-hi: #b9d7fd;
+  --cy-on-accent: #ffffff;
+  --cy-bg: #ffffff;
+  --cy-bg-rgb: 255, 255, 255;
+  --cy-surface: #ffffff;
+  --cy-surface-2: #fafbfe;
+  --cy-track: #e3e5f1;
+  --cy-border: #c7cade;
+  --cy-border-soft: #e3e5f1;
+  --cy-fg: #14142a;
+  --cy-fg-rgb: 20, 20, 42;
+  --cy-muted: #4e4b66;
+  --cy-muted-rgb: 78, 75, 102;
+  --cy-faint: #8f92af;
+  --cy-str: #1160c6;
+  --cy-tag: #8250df;
+  --cy-const: #a6742a;
+  --cy-err: #b9172b;
+  --cy-ok: #00754e;
+  --cy-shadow-rgb: 20, 20, 42;
+  --cy-ill-shadow: rgba(20, 20, 42, 0.08);
+  --cy-ill-edge: rgba(255, 255, 255, 0.95);
+  --cy-ill-sheen: rgba(255, 255, 255, 0.65);
+  --cy-ill-fill: #ffffff;
+  --cy-ill-stroke: rgba(20, 20, 42, 0.32);
+  --cy-ill-stroke-strong: rgba(20, 20, 42, 0.5);
+  --cy-ill-inset: rgba(255, 255, 255, 0.9);
+  --cy-ill-drop: rgba(20, 20, 42, 0.05);
+  --cy-ill-drop-sm: rgba(20, 20, 42, 0.07);
+  --cy-ill-line: rgba(20, 20, 42, 0.3);
+  --cy-ill-card: #ffffff;
+  --cy-hover: #f8f9fc;
+  --cy-row-hl: rgba(var(--cy-accent-rgb), 0.14);
+  --cy-cast: rgba(20, 20, 42, 0.07);
+  --cy-cast-soft: rgba(20, 20, 42, 0.05);
+  color-scheme: light;
+}
+/* A bento illustration cell paints its own background from --cy-surface-2. Only its
+   contents take the light inks: the cell itself keeps the dark inset surface. */
+html.dark [data-ill-cell] {
+  --cy-surface-2: #1f2124;
+}
+/* ═══ 2. SECTION DIVIDERS: one 1px line at the top edge of every section + footer, spanning the content column only ═══ */
 section[data-screen-label]:not([data-screen-label="Hero"])::before,
 footer[data-screen-label]::before {
   content: "";
@@ -533,9 +611,10 @@ html:not(.dark) .cy-band-light [data-globe-mount] {
 
 /* The blue conic blobs and the accent wash are sized for a white page. On the dark page
    the same strength reads as a lit fog, so both are dimmed to the design's dark values.
-   The blobs carry their opacity inline, hence !important. */
+   The blobs carry their opacity and blur inline, hence !important. */
 html.dark [data-glow-blob] {
-  opacity: 0.28 !important;
+  opacity: 0.16 !important;
+  filter: blur(190px) saturate(0.65) !important;
 }
 html.dark [data-own-wash] {
   opacity: 0.55;
@@ -605,7 +684,7 @@ html.dark [data-ill-dot="muted"] {
   [style*="border: 1px solid var(--cy-border)"] {
   border-color: transparent !important;
 }
-/* ═══ 2b. BEVELED PANEL SEAMS — 45° corner chamfers on dark island sections ═══ */
+/* ═══ 2b. BEVELED PANEL SEAMS: 45° corner chamfers on dark island sections ═══ */
 :root {
   --seam-bevel: clamp(8px, 1.1vw, 15px);
 }
@@ -615,10 +694,6 @@ html.dark [data-ill-dot="muted"] {
 }
 .section--beveled-panel > div:not([aria-hidden]):not([data-card]) {
   padding-bottom: calc(var(--cy-section-y) + var(--seam-bevel)) !important;
-}
-.pg-empty > div:not([aria-hidden]) {
-  padding-top: 0 !important;
-  padding-bottom: 0 !important;
 }
 /* ═══ 3. BASE RESETS + LINKS + CHROME ═══ */
 html {
@@ -632,7 +707,7 @@ body {
   background: #ffffff;
 }
 /* Dark is a separate rule rather than `light-dark()`: this project's CSS pipeline drops
-   declarations using it (verified — html and body painted transparent), though it works
+   declarations using it (verified: html and body painted transparent), though it works
    in inline styles, which never reach the pipeline. Stylesheets therefore switch on
    `.dark`, and only inline styles use `light-dark()`. Light mode is left untouched. */
 html.dark,
@@ -658,7 +733,7 @@ footer a:hover {
 }
 /* The view-transition rules live in global.css, which the docs load too. The copy that
    used to sit here came over with the port and carried `animation: none` without the
-   reveal that replaces it — and because this sheet loads later, it silently cancelled the
+   reveal that replaces it, and because this sheet loads later, it silently cancelled the
    theme-switch animation. */
 ::selection {
   background: rgba(19, 111, 232, 0.22);
@@ -735,7 +810,7 @@ input::placeholder {
 ::-webkit-scrollbar-track {
   background: transparent;
 }
-/* Consent-banner mocks — white product surface, DS greys (css-panel theming demo excluded) */
+/* Consent-banner mocks: white product surface, DS greys (css-panel theming demo excluded) */
 [data-cb-card]:not([data-css-panel]) {
   --cy-bg: #ffffff;
   --cy-bg-rgb: 255, 255, 255;
@@ -754,27 +829,7 @@ input::placeholder {
   --cy-cast-soft: rgba(20, 20, 42, 0.06);
   --cy-hover: #f8f9fc;
 }
-/* The same mock with the SDK's own dark scheme (dark-mode-plan.md §2) — this is a picture
-   of the product, so it shows what a visitor on a dark site would actually see. */
-html.dark [data-cb-card]:not([data-css-panel]) {
-  --cy-bg: #1f2124; /* surface-inset */
-  --cy-bg-rgb: 31, 33, 36;
-  --cy-surface: #1f2124;
-  --cy-surface-2: #15171a;
-  --cy-track: #313336;
-  --cy-border: rgba(255, 255, 255, 0.1); /* border-subtle */
-  --cy-border-soft: rgba(255, 255, 255, 0.06);
-  --cy-fg: #f1f3f5; /* text-primary */
-  --cy-fg-rgb: 241, 243, 245;
-  --cy-muted: #b4b8bd; /* text-secondary */
-  --cy-muted-rgb: 180, 184, 189;
-  --cy-faint: #82868b;
-  --cy-ill-inset: rgba(255, 255, 255, 0.06);
-  --cy-cast: transparent;
-  --cy-cast-soft: transparent;
-  --cy-hover: rgba(255, 255, 255, 0.06);
-}
-/* ═══ DS SHAPE LAYER — CookieYes radii: buttons/inputs 4, banners/terminals 8, cards 12 ═══ */
+/* ═══ DS SHAPE LAYER: CookieYes radii: buttons/inputs 4, banners/terminals 8, cards 12 ═══ */
 [data-bento],
 [data-feat-panel] {
   border-radius: 12px;
@@ -815,7 +870,7 @@ html.dark [data-cb-card]:not([data-css-panel]) {
   overflow: clip;
 }
 
-/* Illustration surfaces in dark (dark-mode-plan.md §2): the raised surface with a
+/* Illustration surfaces in dark: the raised surface with a
    hairline instead of the white card, and the card's radial tints dropped to the 0.12
    alpha the plan specifies so they read as a tint rather than a wash. */
 html.dark .cy-fwbox,
@@ -823,18 +878,21 @@ html.dark [data-bento] {
   background: #313336 !important; /* surface-raised */
   border-color: rgba(255, 255, 255, 0.1) !important; /* border-subtle */
 }
+html.dark [data-bento] {
+  box-shadow: inset 0 0 0 1px var(--cy-border);
+}
 html.dark .cy-ill-card {
   background:
     radial-gradient(
       70% 60% at 8% -6%,
-      rgba(94, 135, 238, 0.12) 0%,
-      rgba(94, 135, 238, 0.06) 55%,
-      rgba(94, 135, 238, 0) 100%
+      rgba(108, 155, 234, 0.16) 0%,
+      rgba(108, 155, 234, 0.06) 55%,
+      rgba(108, 155, 234, 0) 100%
     ),
     radial-gradient(
       70% 60% at 92% -6%,
-      rgba(190, 178, 242, 0.12) 0%,
-      rgba(190, 178, 242, 0.06) 55%,
+      rgba(190, 178, 242, 0.14) 0%,
+      rgba(190, 178, 242, 0.05) 55%,
       rgba(190, 178, 242, 0) 100%
     ),
     #313336 !important;
@@ -848,7 +906,12 @@ html.dark .cy-ill-card {
   border-radius: 8px;
 }
 [data-nav-search] {
-  border-radius: 4px;
+  border-radius: 10px;
+}
+button[data-nav-search] {
+  margin: 0;
+  font: inherit;
+  text-align: left;
 }
 [data-bento] {
   transition: background 0.35s ease;
@@ -1124,6 +1187,13 @@ svg:hover .tm-tip {
   .gf-dot2,
   .tb-newrow {
     opacity: 1 !important;
+  }
+  /* Entrance reveals start at an inline opacity of 0 and only reach their end
+     state through the animation, which is disabled above. Show that end state. */
+  [data-anim^="bpFade"],
+  [data-anim^="gfPop"] {
+    opacity: 1 !important;
+    transform: none !important;
   }
   .tb-newrow rect {
     fill: rgba(var(--cy-accent-rgb), 0) !important;
@@ -1488,14 +1558,14 @@ a[data-screen-label="Top banner"]:hover .cy-banner-arrow {
   background: color-mix(in oklab, var(--cy-accent) 92%, black) !important;
   border-color: color-mix(in oklab, var(--cy-accent) 92%, black) !important;
 }
-/* Touch devices: no hover — show hover-gated content by default */
+/* Touch devices: no hover; show hover-gated content by default */
 @media (hover: none) {
   [data-bento] [data-ac-cursor],
   [data-bento] [data-css-caret] {
     animation: none !important;
   }
 }
-/* ═══ 5b. VIEWPORT SIMULATION (Tweaks: previewViewport) — mirrors the media queries below at a fixed frame width ═══ */
+/* ═══ 5b. VIEWPORT SIMULATION (Tweaks: previewViewport); mirrors the media queries below at a fixed frame width ═══ */
 .cy-page.cy-sim-tablet {
   max-width: 834px;
   margin: 0 auto;
@@ -1540,7 +1610,6 @@ a[data-screen-label="Top banner"]:hover .cy-banner-arrow {
   --cy-space-gutter: 1.25rem;
 }
 .cy-page.cy-sim-mobile [data-nav-links],
-.cy-page.cy-sim-mobile [data-nav-gh],
 .cy-page.cy-sim-mobile [data-nav-kbd] {
   display: none !important;
 }
@@ -1563,7 +1632,7 @@ a[data-screen-label="Top banner"]:hover .cy-banner-arrow {
   font-size: 1rem !important;
   line-height: 25px !important;
 }
-.cy-page.cy-sim-mobile p[style*="font-size: 0.875rem"] {
+.cy-page.cy-sim-mobile p.cy-section-intro {
   font-size: 1rem !important;
   line-height: 24px !important;
 }
@@ -1624,12 +1693,19 @@ a[data-screen-label="Top banner"]:hover .cy-banner-arrow {
 .cy-page.cy-sim-mobile footer canvas {
   height: 120px !important;
 }
-/* ═══ 5. RESPONSIVE — tablet ≤1024px / mobile ≤680px ═══ */
+/* ═══ 5. RESPONSIVE: tablet ≤1024px / mobile ≤680px ═══ */
 @media (max-width: 760px) {
   [data-nav-links] {
     display: none !important;
   }
   [data-burger] {
+    display: flex !important;
+  }
+  /* The install CTA swaps the agent pill and quickstart byline for the buttons and command. */
+  [data-cta-actions] {
+    display: none !important;
+  }
+  [data-cta-actions-m] {
     display: flex !important;
   }
 }
@@ -1657,6 +1733,17 @@ a[data-screen-label="Top banner"]:hover .cy-banner-arrow {
   [data-rsp="cta-ill"] {
     display: none !important;
   }
+  /* The brand block and the four link columns need about 920px side by side; below that the
+     Legal column ran off the right edge, so the columns move under the brand and may wrap. */
+  [data-rsp="footer-top"] {
+    flex-direction: column !important;
+    gap: var(--cy-space-40);
+  }
+  [data-rsp="footer-cols"] {
+    flex-wrap: wrap !important;
+    gap: var(--cy-space-24) var(--cy-space-56) !important;
+    width: 100%;
+  }
 }
 @media (max-width: 680px) {
   [data-logo-suffix] {
@@ -1666,7 +1753,6 @@ a[data-screen-label="Top banner"]:hover .cy-banner-arrow {
     --cy-space-section: clamp(4rem, 12vw, 5.5rem);
   }
   [data-nav-links],
-  [data-nav-gh],
   [data-nav-kbd] {
     display: none !important;
   }
@@ -1686,7 +1772,7 @@ a[data-screen-label="Top banner"]:hover .cy-banner-arrow {
     font-size: 1rem !important;
     line-height: 25px !important;
   }
-  p[style*="font-size: 0.875rem"] {
+  p.cy-section-intro {
     font-size: 1rem !important;
     line-height: 24px !important;
   }
@@ -1756,15 +1842,15 @@ a[data-screen-label="Top banner"]:hover .cy-banner-arrow {
 .cy-page .scp0:hover {
   color: rgb(255, 255, 255) !important;
 }
-/* Dark-mode switch in the nav (dark-mode-plan.md §3). Sized and bordered like the
-   search control beside it — 32px tall, the same hairline and surface — so the nav's
+/* Dark-mode switch in the nav. Sized and bordered like the
+   search control beside it, 32px tall, the same hairline and surface, so the nav's
    existing rhythm is unchanged. */
 .cy-nav-theme {
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  /* 40px box, 10px radius, page ground and a hairline — the design's own values. */
+  /* 40px box, 10px radius, page ground and a hairline: the design's own values. */
   width: 40px;
   height: 40px;
   box-sizing: border-box;
@@ -1777,30 +1863,71 @@ a[data-screen-label="Top banner"]:hover .cy-banner-arrow {
   transition: color 0.15s, border-color 0.15s;
 }
 .cy-nav-theme:hover {
-  border-color: rgba(var(--cy-muted-rgb), 0.65);
+  border-color: var(--cy-faint);
 }
 .cy-nav-theme:focus-visible {
   outline: 2px solid var(--cy-accent);
   outline-offset: 2px;
 }
 
-/* The GitHub link is an icon-only button since the downloads count went; the same 40px
-   box as the theme switch, so the row reads as three controls with even gaps. */
+/* The GitHub pill: the mark and the star count, 40px tall like the theme switch, tinted
+   like the Search box beside it. With no count it is the mark alone. It stays in the bar
+   at every width; on phones it shrinks to the mark and the count. */
 .cy-nav-gh {
   display: flex;
+  color: var(--cy-fg);
   align-items: center;
   justify-content: center;
+  gap: var(--cy-space-8);
   flex-shrink: 0;
-  width: 40px;
+  min-width: 40px;
   height: 40px;
+  padding: 0 14px;
   box-sizing: border-box;
-  border: 1px solid var(--cy-border);
+  border: 1px solid color-mix(in oklab, var(--cy-fg) 18%, var(--cy-bg));
   border-radius: 10px;
-  background: var(--cy-bg);
-  transition: border-color 0.15s, color 0.15s;
+  background: color-mix(in oklab, var(--cy-fg) 6%, var(--cy-bg));
+  transition: border-color 0.15s, color 0.15s, background 0.15s, transform 0.1s;
+}
+.cy-nav-gh-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding-left: 8px;
+  border-left: 1px solid color-mix(in oklab, var(--cy-fg) 18%, transparent);
+  color: var(--cy-muted);
+  font-family: "Geist Mono", ui-monospace, Menlo, monospace;
+  font-weight: 500;
+  font-size: 0.75rem;
+  line-height: 16px;
+  letter-spacing: 0.2px;
+  font-variant-numeric: tabular-nums;
+}
+.cy-nav-gh-count svg {
+  flex-shrink: 0;
+}
+@media (max-width: 1100px) {
+  .cy-nav-gh {
+    border-color: var(--cy-border);
+    background: var(--cy-bg);
+  }
+}
+@media (max-width: 760px) {
+  .cy-nav-gh {
+    gap: 6px;
+    padding: 0 10px;
+  }
+  .cy-nav-gh-count {
+    padding-left: 0;
+    border-left: 0;
+  }
 }
 .cy-nav-gh:hover {
-  border-color: rgba(var(--cy-muted-rgb), 0.65);
+  background: color-mix(in oklab, var(--cy-fg) 11%, var(--cy-bg));
+  border-color: color-mix(in oklab, var(--cy-fg) 35%, var(--cy-bg));
+}
+.cy-nav-gh:active {
+  transform: scale(0.97);
 }
 .cy-nav-gh:focus-visible {
   outline: 2px solid var(--cy-accent);
@@ -1855,10 +1982,24 @@ a[data-screen-label="Top banner"]:hover .cy-banner-arrow {
 .cy-page .scpf:hover {
   color: rgb(241, 243, 245) !important;
 }
+/* Keyboard focus for the links and buttons that have a hover style above. */
+.cy-page .scp3:focus-visible,
+.cy-page .scp4:focus-visible,
+.cy-page .scp5:focus-visible,
+.cy-page .scp7:focus-visible,
+.cy-page .scp8:focus-visible,
+.cy-page .scpf:focus-visible {
+  outline: 2px solid var(--cy-accent);
+  outline-offset: 2px;
+}
+/* The footer is dark in both themes, where the accent ring is faint. */
+.cy-page .scpf:focus-visible {
+  outline-color: rgb(241, 243, 245);
+}
 /* ═══ Accent-derived variables ═══
    The design computes these at runtime from its `accentColor` option (default
    #136FE8) and writes them onto the page with setProperty, so they are absent
-   from its stylesheet. Baked in here at the default accent — the values are
+   from its stylesheet. Baked in here at the default accent: the values are
    copied from what the design file actually resolves to. */
 /* The page wrapper the design's body-level rules are scoped to. */
 .cy-page {
@@ -1881,110 +2022,863 @@ a[data-screen-label="Top banner"]:hover .cy-banner-arrow {
      dark mode. */
 }
 
-/* ── FAQ (not in the design file; see sections/Faq.tsx) ─────────────────── */
-
-.cy-page .cy-faq {
+/* ═══ Header menus (Frameworks, Integrations) ═══ */
+.cy-nav-dd {
   position: relative;
-  z-index: 1;
   display: flex;
-  justify-content: center;
 }
-
-/* Title on the left of the questions, centred on the list's height rather than pinned
-   to its top. */
-.cy-page .cy-faq-inner {
-  width: 100%;
-  max-width: 1152px;
-  padding: var(--cy-section-y) var(--cy-space-gutter);
-  box-sizing: border-box;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
-  gap: var(--cy-space-48);
+/* The Integrations panel spans the whole bar, so it is placed against the bar, not its trigger. */
+.cy-nav-bar {
+  position: relative;
+}
+.cy-nav-dd-wide {
+  position: static;
+}
+.cy-nav-dd-trigger {
+  display: inline-flex;
   align-items: center;
-}
-
-.cy-page .cy-faq-title {
-  margin: 0;
-  font-family: Poppins, Inter, sans-serif;
-  font-weight: 500;
-  font-size: 2.25rem;
-  line-height: 40px;
-  letter-spacing: -0.9px;
-  color: var(--cy-fg);
-  text-wrap: balance;
-}
-
-.cy-page .cy-faq-list {
-  border-top: 1px solid rgba(var(--cy-line-rgb), 0.18);
-}
-
-.cy-page .cy-faq-item {
-  border-bottom: 1px solid rgba(var(--cy-line-rgb), 0.18);
-}
-
-.cy-page .cy-faq-q {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--cy-space-16);
-  padding: var(--cy-space-20, 20px) 0;
-  font-family: Inter, -apple-system, "Segoe UI", sans-serif;
-  font-weight: 500;
-  font-size: 1rem;
-  line-height: 24px;
+  gap: 6px;
+  height: 34px;
+  padding: 0 10px;
+  margin: 0 -10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
   color: var(--cy-fg);
   cursor: pointer;
-  list-style: none;
+  font-family: Inter, -apple-system, "Segoe UI", sans-serif;
+  font-weight: 500;
+  font-size: 0.875rem;
+  line-height: 16px;
+  transition: background 0.15s ease;
 }
-
-.cy-page .cy-faq-q::-webkit-details-marker {
+.cy-nav-dd-trigger:hover,
+.cy-nav-dd-trigger[aria-expanded="true"] {
+  background: color-mix(in oklab, var(--cy-fg) 6%, transparent);
+}
+.cy-nav-dd-trigger:focus-visible,
+.cy-nav-item:focus-visible,
+.cy-nav-foot:focus-visible {
+  outline: 2px solid var(--cy-accent);
+  outline-offset: 2px;
+}
+.cy-nav-panel {
+  position: absolute;
+  top: calc(100% + 19px);
+  left: -18px;
+  z-index: 30;
+  display: grid;
+  border-radius: 12px;
+  border: 1px solid var(--cy-border);
+  background: var(--cy-surface);
+  box-shadow: var(--cy-nav-shadow);
+  box-sizing: border-box;
+  overflow: hidden;
+  animation: cyNavIn 0.16s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.cy-nav-panel[hidden] {
   display: none;
 }
-
-.cy-page .cy-faq-q:hover {
-  color: var(--cy-accent);
+.cy-nav-panel-fw {
+  width: 720px;
+  grid-template-columns: 220px minmax(0, 1fr);
 }
-
-.cy-page .cy-faq-q:focus-visible {
-  outline: 2px solid var(--cy-accent);
-  outline-offset: 4px;
+.cy-nav-panel-int {
+  top: calc(100% + 8px);
+  left: var(--cy-space-gutter);
+  right: var(--cy-space-gutter);
+  grid-template-columns: minmax(220px, 0.9fr) repeat(3, minmax(0, 1fr));
+}
+@keyframes cyNavIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cy-nav-panel {
+    animation: none;
+  }
+}
+.cy-nav-aside {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cy-space-16);
+  padding: 20px 24px;
+  background: var(--cy-surface-2);
+  min-width: 0;
+}
+.cy-nav-eyebrow {
+  font-family: "Geist Mono", ui-monospace, Menlo, monospace;
+  font-weight: 400;
+  font-size: 11px;
+  line-height: 16px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--cy-muted);
+}
+.cy-nav-title {
+  font-family: Poppins, Inter, sans-serif;
+  font-weight: 500;
+  font-size: 1.125rem;
+  line-height: 24px;
+  letter-spacing: -0.3px;
+  color: var(--cy-fg);
+}
+.cy-nav-blurb {
+  font-family: Inter, -apple-system, "Segoe UI", sans-serif;
+  font-size: 0.8125rem;
+  line-height: 20px;
+  color: var(--cy-muted);
+}
+/* A Flexoki terminal: [data-terminal] sets the dark tokens on the element in both themes. */
+.cy-nav-snippet {
+  display: block;
+  padding: 12px 14px;
+  background: var(--cy-bg);
+  white-space: pre;
+  font-family: "Geist Mono", ui-monospace, Menlo, monospace;
+  font-size: 11.5px;
+  line-height: 18px;
+  color: var(--cy-fg);
+}
+.cy-nav-snippet-tag {
+  color: var(--cy-tag);
+}
+.cy-nav-snippet-attr {
+  color: var(--cy-muted);
+}
+.cy-nav-snippet-str {
+  color: var(--cy-str);
+}
+.cy-nav-aside-links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--cy-space-4);
+  margin-top: auto;
+}
+.cy-nav-fw-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: center;
+  gap: 2px var(--cy-space-4);
+  padding: 12px;
+  border-left: 1px solid var(--cy-border-soft);
+  min-width: 0;
+}
+.cy-nav-int-col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cy-space-24);
+  padding: 20px 24px;
+  border-left: 1px solid var(--cy-border-soft);
+  min-width: 0;
+}
+.cy-nav-int-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  min-width: 0;
+}
+/* Only the label gets space below it; the 32px rows sit flush with each other. */
+.cy-nav-int-group .cy-nav-eyebrow {
+  padding: 0 0 6px;
+}
+/* The rows reach 8px past the column padding, so their text lines up with the group label. */
+.cy-nav-int-group .cy-nav-item {
+  margin: 0 -8px;
+}
+.cy-nav-item {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--cy-space-12);
+  padding: 10px 12px;
   border-radius: 4px;
+  text-decoration: none;
+  color: var(--cy-fg);
+}
+.cy-nav-item-compact {
+  height: 32px;
+  box-sizing: border-box;
+  padding: 0 8px;
+}
+.cy-nav-item:hover,
+.cy-nav-foot:hover {
+  background: color-mix(in oklab, var(--cy-fg) 6%, transparent);
+}
+.cy-page .cy-nav-item:hover {
+  color: var(--cy-fg);
+}
+.cy-nav-icon {
+  display: inline-flex;
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  color: var(--cy-muted);
+  transition: color 0.15s ease;
+}
+.cy-nav-item:hover .cy-nav-icon,
+.cy-nav-item:focus-visible .cy-nav-icon {
+  color: var(--brand, var(--cy-accent));
+}
+/* A vendor mark drawn in the current colour through its own shape. */
+.cy-nav-icon-mask {
+  background-color: currentColor;
+  -webkit-mask: var(--glyph) center / contain no-repeat;
+  mask: var(--glyph) center / contain no-repeat;
+}
+.cy-nav-item-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.cy-nav-item-name {
+  font-family: Inter, -apple-system, "Segoe UI", sans-serif;
+  font-weight: 500;
+  font-size: 0.875rem;
+  line-height: 20px;
+}
+.cy-nav-item-compact .cy-nav-item-name {
+  font-weight: 400;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cy-nav-item-sub {
+  font-family: "Geist Mono", ui-monospace, Menlo, monospace;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--cy-muted);
+  white-space: nowrap;
+}
+.cy-nav-go {
+  margin-left: auto;
+  flex-shrink: 0;
+  color: var(--cy-faint);
+  opacity: 0;
+  transform: translateX(-4px);
+  transition:
+    opacity 0.15s ease,
+    transform 0.15s ease;
+}
+.cy-nav-item:hover .cy-nav-go,
+.cy-nav-item:focus-visible .cy-nav-go {
+  opacity: 1;
+  transform: none;
+  color: var(--cy-fg);
+}
+.cy-nav-foot {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cy-space-8);
+  padding: 6px 8px;
+  margin: 0 -8px;
+  border-radius: 4px;
+  font-family: Inter, -apple-system, "Segoe UI", sans-serif;
+  font-weight: 500;
+  font-size: 0.8125rem;
+  line-height: 20px;
+  color: var(--cy-fg);
+  text-decoration: none;
+}
+.cy-nav-foot:hover {
+  color: var(--cy-fg) !important;
+}
+.cy-nav-burger {
+  display: none;
+  width: 40px;
+  height: 40px;
+  box-sizing: border-box;
+  flex-direction: column;
+  gap: 4px;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border-radius: 10px;
+  border: 1px solid color-mix(in oklab, var(--cy-fg) 22%, var(--cy-bg));
+  background: var(--cy-surface);
+  padding: 0;
+  cursor: pointer;
+}
+.dark .cy-nav-burger {
+  border-color: color-mix(in oklab, var(--cy-fg) 30%, var(--cy-bg));
+  background: color-mix(in oklab, var(--cy-fg) 14%, var(--cy-bg));
+}
+.cy-nav-burger span {
+  width: 16px;
+  height: 2px;
+  background: var(--cy-fg);
+}
+.cy-nav-burger:focus-visible {
+  outline: 2px solid var(--cy-accent);
+  outline-offset: 2px;
+}
+/* Tablet: the two menus, the suffix and the search label give way to the burger, so the
+   bar fits without either menu panel running past the viewport. */
+@media (max-width: 1100px) {
+  [data-logo-suffix],
+  [data-nav-links] .cy-nav-dd,
+  [data-nav-search] .cy-nav-search-label,
+  [data-nav-kbd] {
+    display: none !important;
+  }
+  [data-nav-links] {
+    gap: var(--cy-space-24) !important;
+    margin-left: var(--cy-space-16) !important;
+  }
+  [data-nav-links] a[data-navlink] {
+    min-height: 40px;
+  }
+  [data-nav-search] {
+    width: 40px;
+    min-width: 40px !important;
+    padding: 0 !important;
+    justify-content: center;
+  }
+  [data-burger] {
+    display: flex !important;
+  }
+}
+/* Phone: search and the theme switch move into the menu. */
+@media (max-width: 760px) {
+  [data-nav-search],
+  .cy-nav-theme {
+    display: none !important;
+  }
 }
 
-.cy-page .cy-faq-chevron {
+/* Mobile menu: accordions for Frameworks and Integrations, then Search docs and the theme row. */
+.cy-mm-head,
+.cy-mm-row {
+  width: 100%;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--cy-space-12);
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+  color: var(--cy-fg);
+  font-family: Poppins, Inter, sans-serif;
+}
+.cy-mm-head,
+.cy-mm-row {
+  min-height: 68px;
+  padding: var(--cy-space-20) 0;
+  font-weight: 500;
+  font-size: 1.375rem;
+  line-height: 28px;
+  letter-spacing: -0.4px;
+}
+.cy-mm-chev {
   flex-shrink: 0;
+  margin-left: auto;
   color: var(--cy-muted);
   transition: transform 0.2s ease;
 }
-
-.cy-page .cy-faq-item[open] .cy-faq-chevron {
-  transform: rotate(180deg);
+.cy-mm-head-sub {
+  min-height: 52px;
+  padding: 0 var(--cy-space-12);
+  font-family: Inter, -apple-system, "Segoe UI", sans-serif;
+  font-size: 1rem;
+  line-height: 20px;
+  letter-spacing: 0;
 }
-
-.cy-page .cy-faq-a {
-  margin: 0;
-  padding: 0 var(--cy-space-32) var(--cy-space-20, 20px) 0;
+.cy-mm-body {
+  padding: 0 0 var(--cy-space-16);
+}
+.cy-mm-body-sub {
+  padding-bottom: var(--cy-space-12);
+}
+/* A category's vendor marks, overlapping, at the end of the row before the chevron. */
+.cy-mm-stack {
+  display: inline-flex;
+  align-items: center;
+  margin-left: auto;
+  padding-left: 6px;
+}
+/* The stack already takes the free space; a second auto margin would split it. */
+.cy-mm-stack + .cy-mm-chev {
+  margin-left: 0;
+}
+.cy-mm-stack-chip {
+  display: inline-flex;
+  width: 24px;
+  height: 24px;
+  margin-left: -6px;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  border-radius: 999px;
+  border: 1px solid var(--cy-border-soft);
+  background: var(--cy-surface-2);
+  color: var(--cy-muted);
+}
+.cy-mm-stack-chip .cy-nav-icon {
+  width: 12px;
+  height: 12px;
+}
+.cy-mm-stack-chip svg {
+  width: 12px;
+  height: 12px;
+}
+.cy-mm-grid {
+  display: grid;
+  gap: var(--cy-space-4) var(--cy-space-8);
+}
+.cy-mm-item,
+.cy-mm-foot {
+  display: flex;
+  align-items: center;
+  gap: var(--cy-space-12);
+  min-height: 48px;
+  padding: 0 var(--cy-space-12);
+  border-radius: 4px;
+  color: var(--cy-fg);
+  text-decoration: none;
   font-family: Inter, -apple-system, "Segoe UI", sans-serif;
   font-size: 0.9375rem;
-  line-height: 24px;
+  line-height: 20px;
+  overflow-wrap: anywhere;
+}
+.cy-mm-foot {
+  display: inline-flex;
+  font-weight: 500;
+}
+.cy-mm-foot-muted {
   color: var(--cy-muted);
-  max-width: 620px;
-  text-wrap: pretty;
+}
+/* The hub links under the integration categories, set off by a divider. */
+.cy-mm-foot-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--cy-space-8);
+  padding-top: var(--cy-space-4);
+  border-top: 1px solid var(--cy-border-soft);
+}
+/* The GitHub row: the top-level link type, with the star count right after the label. */
+.cy-mm-link {
+  display: flex;
+  align-items: baseline;
+  gap: var(--cy-space-12);
+  padding: var(--cy-space-20) 0;
+  border-top: 1px solid var(--cy-border);
+  font-family: Poppins, Inter, sans-serif;
+  font-weight: 500;
+  font-size: 1.375rem;
+  line-height: 28px;
+  letter-spacing: -0.4px;
+  color: var(--cy-fg);
+  text-decoration: none;
+}
+.cy-mm-stars {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cy-space-4);
+  font-family: "Geist Mono", ui-monospace, Menlo, monospace;
+  font-weight: 400;
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0;
+  color: var(--cy-muted);
+}
+/* The panel's close control matches the burger it replaces. */
+.cy-mm-close {
+  display: flex;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  border: 1px solid color-mix(in oklab, var(--cy-fg) 22%, var(--cy-bg));
+  background: var(--cy-surface);
+  color: var(--cy-fg);
+  padding: 0;
+  cursor: pointer;
+}
+.dark .cy-mm-close {
+  border-color: color-mix(in oklab, var(--cy-fg) 30%, var(--cy-bg));
+  background: color-mix(in oklab, var(--cy-fg) 14%, var(--cy-bg));
+}
+.cy-mm-close:focus-visible {
+  outline: 2px solid var(--cy-accent);
+  outline-offset: 2px;
+}
+.cy-mm-item:active,
+.cy-mm-foot:active {
+  background: color-mix(in oklab, var(--cy-fg) 8%, transparent);
+}
+.cy-mm-head:focus-visible,
+.cy-mm-row:focus-visible,
+.cy-mm-item:focus-visible,
+.cy-mm-foot:focus-visible,
+[data-screen-label="Mobile menu"] a:focus-visible {
+  outline: 2px solid var(--cy-accent);
+  outline-offset: -2px;
+}
+.cy-mm-value {
+  margin-left: auto;
+  font-family: Inter, -apple-system, "Segoe UI", sans-serif;
+  font-weight: 500;
+  font-size: 0.9375rem;
+  letter-spacing: 0;
+  color: var(--cy-muted);
+}
+.cy-mm-chip {
+  display: flex;
+  margin-left: var(--cy-space-12);
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  border-radius: 10px;
+  border: 1px solid var(--cy-border);
+  background: var(--cy-bg);
+}
+@media (min-width: 760px) {
+  .cy-mm-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
-@media (max-width: 860px) {
-  .cy-page .cy-faq-inner {
-    grid-template-columns: 1fr;
-    gap: var(--cy-space-24);
+/* ═══ Hero: AI-agent pill, quickstart byline, proof row ═══ */
+.cy-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+.cy-agent-pill {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--cy-space-12);
+  width: 100%;
+  height: 56px;
+  margin-top: var(--cy-space-8);
+  padding: 6px 6px 6px 8px;
+  box-sizing: border-box;
+  border-radius: 12px;
+  border: 1px solid var(--cy-border);
+  background: var(--cy-surface);
+  color: var(--cy-fg);
+  box-shadow:
+    0 1px 2px rgba(var(--cy-shadow-rgb), 0.08),
+    0 8px 24px rgba(var(--cy-shadow-rgb), 0.08);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+/* The design keeps the pill white in dark mode, so it re-scopes the light roles it uses. */
+.dark .cy-agent-pill {
+  --cy-surface: #ffffff;
+  --cy-fg: #14142a;
+  --cy-muted: #4e4b66;
+  --cy-muted-rgb: 78, 75, 102;
+  --cy-accent: #136fe8;
+  --cy-on-accent: #ffffff;
+  border-color: rgba(20, 20, 42, 0.1);
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.25),
+    0 10px 28px rgba(0, 0, 0, 0.35);
+}
+.cy-agent-logos {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+.cy-agent-logo {
+  position: relative;
+  width: 32px;
+  height: 32px;
+  margin-left: -8px;
+  border-radius: 50%;
+  overflow: hidden;
+  box-shadow: 0 0 0 2px var(--cy-surface);
+  transition:
+    margin-left 0.25s ease,
+    opacity 0.2s ease;
+}
+.cy-agent-logo:first-child {
+  margin-left: 0;
+  z-index: 3;
+}
+.cy-agent-logo:nth-child(2) {
+  z-index: 2;
+}
+.cy-agent-logo:nth-child(3) {
+  z-index: 1;
+}
+.cy-agent-mark {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+.cy-agent-mark[data-on] {
+  opacity: 1;
+}
+.cy-agent-swap {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: 20px;
+}
+.cy-agent-text,
+.cy-agent-prompt {
+  position: absolute;
+  inset: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: opacity 0.2s ease;
+}
+.cy-agent-text {
+  font: 500 0.9375rem/20px Inter, -apple-system, "Segoe UI", sans-serif;
+  color: var(--cy-fg);
+}
+.cy-agent-prompt {
+  font: 400 0.875rem/20px "Geist Mono", ui-monospace, Menlo, monospace;
+  color: var(--cy-fg);
+  opacity: 0;
+}
+.cy-agent-copy {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: var(--cy-space-8);
+  height: 44px;
+  padding: 0 var(--cy-space-16);
+  box-sizing: border-box;
+  border-radius: 6px;
+  background: var(--cy-accent);
+  color: var(--cy-on-accent);
+  box-shadow:
+    rgba(255, 255, 255, 0.28) 0 1px 0 inset,
+    rgba(var(--cy-shadow-rgb), 0.18) 0 1px 2px;
+  font: 500 0.9375rem/20px Inter, -apple-system, "Segoe UI", sans-serif;
+  transition: background 0.2s;
+}
+.dark .cy-agent-copy {
+  box-shadow:
+    rgba(255, 255, 255, 0.28) 0 1px 0 inset,
+    rgba(0, 0, 0, 0.25) 0 1px 2px;
+}
+.cy-agent-copy-icon {
+  display: inline-flex;
+}
+.cy-agent-pill:active .cy-agent-copy {
+  transform: scale(0.97);
+}
+.cy-agent-pill:focus-visible {
+  outline: 2px solid var(--cy-accent);
+  outline-offset: 2px;
+}
+/* Revealed: the second and third logos slide under the first, and the prompt takes the
+   label's place inside the pill. Hover reveals it where there is hover; a tap opens it
+   elsewhere. */
+.cy-agent-pill[data-open] .cy-agent-logo:not(:first-child) {
+  margin-left: -32px;
+  opacity: 0;
+}
+.cy-agent-pill[data-open] .cy-agent-text {
+  opacity: 0;
+}
+.cy-agent-pill[data-open] .cy-agent-prompt {
+  opacity: 1;
+}
+.cy-agent-pill[data-open] .cy-agent-copy {
+  width: 44px;
+  padding: 0;
+  justify-content: center;
+}
+.cy-agent-pill[data-open] .cy-agent-copy-label {
+  display: none;
+}
+/* Hover look, only where there is hover and the pill is not the phone layout: the pill lifts
+   while the pointer is on it but off its button, and the button darkens under the pointer. */
+@media (hover: hover) and (min-width: 761px) {
+  .cy-agent-pill {
+    transition:
+      border-color 0.2s,
+      box-shadow 0.2s;
   }
-  .cy-page .cy-faq-title {
-    font-size: 1.75rem;
-    line-height: 34px;
+  .cy-agent-pill:hover:not(:has(.cy-agent-copy:hover)) {
+    border-color: var(--cy-faint);
+    box-shadow:
+      0 1px 2px rgba(var(--cy-shadow-rgb), 0.08),
+      0 12px 32px rgba(var(--cy-shadow-rgb), 0.14);
+  }
+  /* The light lift shadow would vanish on the dark page, so dark mode keeps its own shadow. */
+  .dark .cy-agent-pill:hover:not(:has(.cy-agent-copy:hover)) {
+    border-color: rgba(20, 20, 42, 0.22);
+    box-shadow:
+      0 1px 2px rgba(0, 0, 0, 0.25),
+      0 10px 28px rgba(0, 0, 0, 0.35);
+  }
+  .cy-agent-copy:hover {
+    background: color-mix(in oklab, var(--cy-accent) 80%, #06234f);
+  }
+  /* Pointing at the button keeps the pill at rest, so the label stays next to it. */
+  .cy-agent-pill:is(:hover, :focus-visible):not(:has(.cy-agent-copy:hover))
+    .cy-agent-logo:not(:first-child) {
+    margin-left: -32px;
+    opacity: 0;
+  }
+  .cy-agent-pill:is(:hover, :focus-visible):not(:has(.cy-agent-copy:hover)) .cy-agent-text {
+    opacity: 0;
+  }
+  .cy-agent-pill:is(:hover, :focus-visible):not(:has(.cy-agent-copy:hover)) .cy-agent-prompt {
+    opacity: 1;
   }
 }
-
 @media (prefers-reduced-motion: reduce) {
-  .cy-page .cy-faq-chevron {
+  .cy-agent-logo,
+  .cy-agent-mark,
+  .cy-agent-text,
+  .cy-agent-prompt {
     transition: none;
+  }
+}
+.cy-hero-byline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 6px;
+  row-gap: 4px;
+  margin: var(--cy-space-8) 0 0;
+  font: 400 0.875rem/20px Inter, -apple-system, "Segoe UI", sans-serif;
+  color: var(--cy-muted);
+}
+.cy-hero-byline a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--cy-fg);
+  text-decoration: underline;
+  text-decoration-color: rgba(var(--cy-muted-rgb), 0.45);
+  text-underline-offset: 0.18em;
+  transition: text-decoration-color 0.15s;
+}
+.cy-hero-byline a:hover {
+  text-decoration-color: var(--brand, var(--cy-fg));
+}
+.cy-hero-byline a svg {
+  color: var(--cy-muted);
+  transition: color 0.15s;
+}
+.cy-hero-byline a:hover svg {
+  color: var(--brand, var(--cy-fg));
+}
+.cy-hero-proof a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: rgba(var(--cy-muted-rgb), 0.3);
+  text-underline-offset: 4px;
+  transition: color 0.15s;
+}
+.cy-hero-proof a:hover {
+  color: var(--cy-fg);
+  text-decoration-color: currentColor;
+}
+.cy-hero-quick {
+  display: none;
+}
+.cy-hero-proof {
+  list-style: none;
+  margin: var(--cy-space-20) 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--cy-space-8);
+  font: 400 12px/24px "Geist Mono", ui-monospace, Menlo, monospace;
+  color: rgba(var(--cy-muted-rgb), 0.85);
+}
+.cy-hero-proof li + li::before {
+  content: "\00b7";
+  margin-right: var(--cy-space-8);
+  color: rgba(var(--cy-muted-rgb), 0.4);
+}
+@media (max-width: 760px) {
+  .cy-agent-pill {
+    width: 100%;
+  }
+  .cy-agent-text {
+    display: none;
+  }
+  .cy-agent-copy {
+    margin-left: auto;
+  }
+  .cy-hero-byline {
+    display: none;
+  }
+  .cy-hero-quick {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--cy-space-8);
+    width: 100%;
+    margin-top: var(--cy-space-16);
+  }
+  .cy-hero-quick-label {
+    margin: 0;
+    font: 400 0.875rem/20px Inter, -apple-system, "Segoe UI", sans-serif;
+    color: var(--cy-muted);
+  }
+  .cy-hero-strip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    width: 100%;
+    box-sizing: border-box;
+    border: 1px solid var(--cy-border);
+    border-radius: 12px;
+    background: var(--cy-surface);
+    overflow: hidden;
+  }
+  .cy-hero-strip a {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 64px;
+    color: var(--cy-fg);
+    text-decoration: none;
+    font: 500 0.75rem/16px Inter, -apple-system, "Segoe UI", sans-serif;
+  }
+  .cy-hero-strip a + a {
+    border-left: 1px solid var(--cy-border-soft);
+  }
+  .cy-hero-strip svg {
+    color: var(--cy-muted);
+  }
+  .cy-hero-all {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 44px;
+    color: var(--cy-fg);
+    text-decoration: none;
+    font: 500 0.875rem/20px Inter, -apple-system, "Segoe UI", sans-serif;
   }
 }

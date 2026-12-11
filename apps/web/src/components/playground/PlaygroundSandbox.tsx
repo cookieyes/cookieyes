@@ -48,7 +48,7 @@ export function PlaygroundSandbox({ version }: { version: string }) {
   function reset() {
     // A fresh object even though the values are the defaults: if the config is already at
     // its defaults, passing the same reference changes nothing, and a code panel holding
-    // unparseable text would keep it — a Reset button that visibly does nothing.
+    // unparseable text would keep it: a Reset button that visibly does nothing.
     setConfig({ ...DEFAULT_CONFIG, text: { ...DEFAULT_CONFIG.text } });
     setReplayCount((count) => count + 1);
     setAnnouncement("Configurator reset to defaults.");

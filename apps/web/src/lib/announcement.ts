@@ -1,5 +1,6 @@
 import reactManifest from "../../../../sdk/react/package.json";
 import announcementFile from "../../content/announcement.json";
+import { PHONE_MAX_LINES, phoneLines } from "./announcement-wrap";
 import { source } from "./source";
 
 /**
@@ -13,38 +14,11 @@ export type AnnouncementKind = (typeof ANNOUNCEMENT_KINDS)[number];
 /**
  * Longest message and link text the build accepts. Measured in the browser: at these lengths
  * the strip stays on one line from 1024px wide, and wraps to at most two lines between 601px
- * and 1023px. Raise them only after measuring again.
+ * and 1023px. On phones the strip stacks and phoneLines below sets the limit. Raise them only
+ * after measuring again.
  */
 export const MESSAGE_MAX = 60;
-export const LINK_TEXT_MAX = 24;
-
-/**
- * Phones show the message and the link's arrow in a 234px column (on a 320px screen). How
- * many lines that takes depends on the words, not only the length: one long word can push
- * a 50-character message to three lines. So the wrap is simulated with 8px for every
- * character, wider than Inter's average at 14px. Checked against the browser for 3000
- * random messages, it never counted fewer lines than the real ones; it does reject some
- * messages that would just fit.
- */
-const PHONE_LINE_PX = 234;
-const PHONE_CHAR_PX = 8;
-const PHONE_SPACE_PX = 4;
-const PHONE_ARROW_PX = 28;
-
-function phoneLines(message: string): number {
-  let lines = 1;
-  let x = 0;
-  for (const word of message.split(" ")) {
-    const width = word.length * PHONE_CHAR_PX;
-    if (x === 0) x = width;
-    else if (x + PHONE_SPACE_PX + width <= PHONE_LINE_PX) x += PHONE_SPACE_PX + width;
-    else {
-      lines++;
-      x = width;
-    }
-  }
-  return x + PHONE_ARROW_PX > PHONE_LINE_PX ? lines + 1 : lines;
-}
+export const LINK_TEXT_MAX = 22;
 
 /**
  * Link text that does not say where it goes. Screen readers list links by their text alone,
@@ -140,10 +114,12 @@ export function getAnnouncement(now = Date.now()): Announcement | null {
   if (expiresAt <= published) fail(`"expires" must be after "published".`);
 
   const message = text("message", raw.message, MESSAGE_MAX);
-  if (phoneLines(message) > 2) {
-    fail(`"message" would wrap to three lines on a small phone. Shorten it, or use shorter words.`);
-  }
   const linkText = text("linkText", raw.linkText, LINK_TEXT_MAX);
+  if (phoneLines(message, linkText) > PHONE_MAX_LINES) {
+    fail(
+      `"message" and "linkText" would wrap to four lines on a small phone. Shorten them, or use shorter words.`,
+    );
+  }
   if (VAGUE_LINK_TEXT.test(linkText.trim().replace(/[.!]+$/, ""))) {
     fail(`"linkText" must say where the link goes, such as "Read the release notes".`);
   }

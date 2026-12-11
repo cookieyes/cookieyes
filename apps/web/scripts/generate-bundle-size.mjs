@@ -12,7 +12,7 @@
 // CI enforces budgets against.
 //
 // Fails closed (exit 1) rather than emitting a plausible-looking wrong number:
-//   1. the report is missing — someone needs to run `pnpm size`
+//   1. the report is missing: someone needs to run `pnpm size`
 //   2. the report's fingerprint no longer matches the SDK in the tree, so it
 //      describes code that is no longer here
 //   3. a layer the page renders is absent from the report
@@ -73,7 +73,7 @@ if (!report.sdkFingerprint) {
 /**
  * The layers the landing page talks about.
  *
- * `banner` is the figure the page's own wording asks for — it says "the whole
+ * `banner` is the figure the page's own wording asks for: it says "the whole
  * banner", which is a narrower claim than the full interface layer, and quoting
  * the larger number under that wording would be its own inaccuracy.
  */

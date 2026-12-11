@@ -10,13 +10,12 @@ export interface CssVariableConsumersProps {
 
 /**
  * Renders the reverse index for exactly one token: every consuming selector
- * (with the property it sets and, if not global, the media context), and —
- * if any other token aliases this one — an explicit "also drives" line. See
- * design §2.2 (AC3, "shared/general-purpose values called out explicitly")
- * and §5.
+ * (with the property it sets and, if not global, the media context), and:
+ * if any other token aliases this one: an explicit "also drives" line. Shared
+ * general-purpose values are called out explicitly.
  *
  * Throws at module-render time if `token` has zero consumers in the
- * generated data — should be structurally impossible post-generator, but
+ * generated data: should be structurally impossible post-generator, but
  * this is the same defense-in-depth `ConfigOptionsTable` applies to its own
  * generated data.
  */

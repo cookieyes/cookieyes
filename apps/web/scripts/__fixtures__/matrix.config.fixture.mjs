@@ -1,7 +1,7 @@
-// Test-only stand-in for `matrix/matrix.config.mjs` (owned by the DEVP-80 producer half, which is
+// Test-only stand-in for `matrix/matrix.config.mjs` (owned by the producer half, which is
 // being built concurrently and doesn't exist in this checkout yet). Mirrors just enough of the
-// real config's shape — see peer-dependency-matrix.md §5.1 — for
-// `generate-peer-matrix-reference.mjs`'s combination-ID cross-check (§6.1 check 3) to be exercised
+// real config's shape, for
+// `generate-peer-matrix-reference.mjs`'s combination-ID cross-check to be exercised
 // against a fixture. Only `id` is read by the generator; the rest is included for realism/parity
 // with the real file's documented shape.
 

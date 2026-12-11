@@ -40,7 +40,7 @@ strip on the preview deployment, then merge. It goes live with the next deployme
 | `id` | Names this announcement. Dismissing it remembers this id only, so a new id shows to everyone again. Letters, digits, `.`, `-`, `_`. |
 | `kind` | The look. `release`: a minor version or a significant feature. `breaking`: a major version, a breaking change or a deprecation; the loud look. `event`: news that is not a release; no version shown. |
 | `message` | What is new, in one sentence. At most 60 characters. |
-| `linkText` | Where the link goes. At most 24 characters. |
+| `linkText` | Where the link goes. At most 22 characters. |
 | `href` | A page on this site, such as `/docs/changelog/2026-09-30`, or an `https://` address. |
 | `published` | Today, as `YYYY-MM-DD`. |
 | `expires` | Optional. The first day it no longer shows (UTC). Defaults to 30 days after `published`. |
@@ -60,9 +60,9 @@ same number as the pill on the homepage. It is never typed here.
 
 The build fails, and names the problem, when the kind is unknown, a text is too long, the link
 text does not say where it goes, a date is wrong, or `href` is a site page that does not exist.
-It also fails when the message would wrap to three lines on a small phone; shorten it, or use
-shorter words. An `https://` link cannot be checked by the build: open it yourself before
-merging.
+It also fails when the message and link text together would wrap to four lines on a 320px
+phone; shorten them, or use shorter words. An `https://` link cannot be checked by the build:
+open it yourself before merging.
 
 ## Change or remove one
 
@@ -78,5 +78,6 @@ merging.
 - A first-time visitor sees the consent banner first. The strip waits, and appears from their next
   page load after they make a choice.
 - Opening the linked page counts as dismissing it.
-- On phones the link text is hidden (screen readers still hear it), the whole message is the tap
-  target, and the strip scrolls away with the page instead of staying at the top.
+- On phones the strip stacks: the version pill, then the message with its link text and arrow
+  after it, or on a line of its own. The link text stays visible, in at most three lines of
+  text, and the strip scrolls away with the page instead of staying at the top.

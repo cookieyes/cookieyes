@@ -12,8 +12,8 @@ import {
 /**
  * Turns an evaluated config object back into playground state.
  *
- * Strict on purpose. Anything the controls cannot show — an unknown key, a font not on
- * offer, a value of the wrong shape — is refused rather than half-applied. A setting that
+ * Strict on purpose. Anything the controls cannot show, an unknown key, a font not on
+ * offer, a value of the wrong shape, is refused rather than half-applied. A setting that
  * reached the preview but not the controls would leave the two panels describing different
  * things, which is the one failure this page exists to prevent.
  */
@@ -126,7 +126,7 @@ function readCategories(value: unknown, into: PlaygroundConfig): string | null {
   }
 
   // The SDK falls back to the built-in five, with a console warning, if nothing is
-  // required — so an edit that drops it would silently stop matching the preview.
+  // required, so an edit that drops it would silently stop matching the preview.
   if (!ids.includes(REQUIRED_CATEGORY_ID)) {
     return `\`${REQUIRED_CATEGORY_ID}\` cannot be removed; one category must stay required.`;
   }
@@ -147,7 +147,7 @@ export function readConfig(value: unknown): ReadResult {
   if (extra) return fail(extra);
 
   if (value.mode !== undefined && value.mode !== "cookie-only") {
-    return fail('`mode` is `"cookie-only"` here — the preview has no backend to talk to.');
+    return fail('`mode` is `"cookie-only"` here: the preview has no backend to talk to.');
   }
   if (
     value.regulation !== undefined &&
@@ -161,9 +161,7 @@ export function readConfig(value: unknown): ReadResult {
     value.colorScheme !== "light" &&
     value.colorScheme !== "dark"
   ) {
-    return fail(
-      '`colorScheme` must be `"light"` or `"dark"` — the preview cannot show `"system"`.',
-    );
+    return fail('`colorScheme` must be `"light"` or `"dark"`: the preview cannot show `"system"`.');
   }
 
   // Built from defaults, not from the current state: the text is the whole truth, so a key

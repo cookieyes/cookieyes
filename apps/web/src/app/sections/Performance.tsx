@@ -1,4 +1,4 @@
-// Ported from design/cydev/CookieYes Landing.dc.html — section "01 Performance".
+// Ported from the landing design's "01 Performance" section.
 // Markup mirrors the design file; change the design and re-port rather than diverging here.
 //
 // The deliberate divergence: both charts are drawn from a published benchmark
@@ -22,7 +22,7 @@ export function Performance() {
   const ourTime = TIME_TO_BANNER[0];
   return (
     <section
-      className="cy-band-light section--beveled-panel section--beveled-panel"
+      className="cy-band-light section--beveled-panel"
       data-screen-label="01 Performance"
       style={{
         position: "relative",
@@ -190,6 +190,7 @@ export function Performance() {
               </h2>
             </div>{" "}
             <p
+              className="cy-section-intro"
               style={{
                 margin: "var(--cy-space-8) 0 0",
                 fontFamily: 'Inter, -apple-system, "Segoe UI", sans-serif',
@@ -201,7 +202,7 @@ export function Performance() {
             >
               {"The whole point of frontend-native: it barely touches the page."}
               <br />
-              {"Time to banner and transferred bytes, below."}
+              {"Transferred bytes and time to banner, below."}
             </p>{" "}
           </div>{" "}
         </div>{" "}
@@ -216,10 +217,40 @@ export function Performance() {
         >
           {" "}
           <ChartCard
+            figure={String(ourBytes.kb)}
+            unit="KB"
+            lead={`/ up to ${leadOver(transferred)}× lighter`}
+            caption="Transferred bytes · log scale"
+            summary={`Transferred bytes: ${TRANSFERRED.map((row) => `${row.label} ${row.kb} KB`).join(", ")}`}
+            icon={
+              <path
+                d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3zM12 12l8-4.5M12 12v9M12 12L4 7.5M16 5.25l-8 4.5"
+                stroke="var(--cy-accent)"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            }
+          >
+            {TRANSFERRED.map((row, index) => (
+              <BarRow
+                key={row.label}
+                label={row.label}
+                value={`${row.kb} KB`}
+                count={String(row.kb)}
+                suffix=" KB"
+                width={logWidth(row.kb, transferred)}
+                delay={`${index * 0.1}s`}
+                ours={row.ours}
+              />
+            ))}
+          </ChartCard>{" "}
+          <ChartCard
             figure={String(ourTime.ms)}
             unit="ms"
             lead={`/ up to ${leadOver(timings)}× faster`}
             caption="Time to banner · log scale"
+            summary={`Time to banner: ${TIME_TO_BANNER.map((row) => { const { count, suffix } = formatMs(row.ms); return `${row.label} ${count}${suffix}`; }).join(", ")}`}
             icon={
               <>
                 <path
@@ -247,34 +278,6 @@ export function Performance() {
                 />
               );
             })}
-          </ChartCard>{" "}
-          <ChartCard
-            figure={String(ourBytes.kb)}
-            unit="KB"
-            lead={`/ up to ${leadOver(transferred)}× lighter`}
-            caption="Transferred bytes · log scale"
-            icon={
-              <path
-                d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3zM12 12l8-4.5M12 12v9M12 12L4 7.5M16 5.25l-8 4.5"
-                stroke="var(--cy-accent)"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            }
-          >
-            {TRANSFERRED.map((row, index) => (
-              <BarRow
-                key={row.label}
-                label={row.label}
-                value={`${row.kb} KB`}
-                count={String(row.kb)}
-                suffix=" KB"
-                width={logWidth(row.kb, transferred)}
-                delay={`${index * 0.1}s`}
-                ours={row.ours}
-              />
-            ))}
           </ChartCard>{" "}
         </div>{" "}
         <p
@@ -310,16 +313,17 @@ function ChartCard({
   unit,
   lead,
   caption,
+  summary,
   icon,
-  footnote,
   children,
 }: {
   figure: string;
   unit: string;
   lead: string;
   caption: string;
+  /** The bars in words, for assistive technology. */
+  summary: string;
   icon: ReactNode;
-  footnote?: string;
   children: ReactNode;
 }) {
   return (
@@ -327,7 +331,7 @@ function ChartCard({
       data-ill-edge="soft"
       style={{
         borderRadius: "16px",
-        border: "1px solid rgb(227, 229, 241)",
+        border: "1px solid var(--cy-border-soft)",
         background: "var(--cy-surface)",
         padding: "var(--cy-space-32)",
         boxSizing: "border-box",
@@ -441,22 +445,13 @@ function ChartCard({
           </svg>
         </div>
       </div>{" "}
-      <div style={{ display: "flex", flexDirection: "column", gap: "var(--cy-space-16)" }}>
+      <div
+        role="img"
+        aria-label={summary}
+        style={{ display: "flex", flexDirection: "column", gap: "var(--cy-space-16)" }}
+      >
         {children}
       </div>
-      {footnote ? (
-        <p
-          style={{
-            margin: "0px",
-            fontFamily: '"Geist Mono", ui-monospace, Menlo, monospace',
-            fontSize: "11px",
-            lineHeight: "16px",
-            color: "rgba(var(--cy-muted-rgb),0.7)",
-          }}
-        >
-          {footnote}
-        </p>
-      ) : null}
     </div>
   );
 }

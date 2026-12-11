@@ -42,5 +42,5 @@ export function announcementGateScript({ id, expiresAt, linkPath, skipPath, wait
   }
   try { if (localStorage.getItem(g.key) === "dismissed") return hide(); } catch (e) {}
   if (g.waitForConsent && !/(?:^|;\\s*)cookieyes-consent=[^;]*\\baction:yes\\b/.test(document.cookie)) hide();
-})(${JSON.stringify(gate)});`;
+})(${JSON.stringify(gate).replace(/</g, "\\u003c")});`;
 }

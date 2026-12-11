@@ -1,5 +1,5 @@
 ---
-title: Styling
+title: Styling overview
 description: Change the colours, font and layout of the banner and dialogs, and know which tool to use for each.
 frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit, astro, core]
 ---
@@ -17,7 +17,7 @@ The components look finished out of the box. To make them match your site, pick 
 | You want to change | Use | Page |
 | --- | --- | --- |
 | Brand colour, corner radius, font, backgrounds | `theme` in `initCookieYes()` | [Theme tokens](/docs/styling/theme-tokens) |
-| Light, dark, or follow the device | `colorScheme` in `initCookieYes()` | [Colour scheme](/docs/styling/color-scheme) |
+| Light, dark, or follow the device | `colorScheme` in `initCookieYes()` | [Color scheme](/docs/styling/color-scheme) |
 | Anything else: width, spacing, one button, the toggle | A CSS rule on a `data-cy-part` selector | [Custom CSS](/docs/styling/custom-css), [Parts](/docs/styling/part-and-state-contract) |
 | The same, with utility classes | `className` and `@apply` | [Tailwind](/docs/styling/tailwind) |
 | The markup itself | Primitives | [Banner primitives](/docs/headless/banner) |
@@ -29,7 +29,7 @@ The components look finished out of the box. To make them match your site, pick 
 | You want to change | Use | Page |
 | --- | --- | --- |
 | Brand colour, corner radius, font, backgrounds | `theme` in `app.use(CookieYes, config)` | [Theme tokens](/docs/styling/theme-tokens) |
-| Light, dark, or follow the device | `colorScheme` in `app.use(CookieYes, config)` | [Colour scheme](/docs/styling/color-scheme) |
+| Light, dark, or follow the device | `colorScheme` in `app.use(CookieYes, config)` | [Color scheme](/docs/styling/color-scheme) |
 | Anything else: width, spacing, one button, the toggle | A CSS rule on a `data-cy-part` selector | [Custom CSS](/docs/styling/custom-css), [Parts](/docs/styling/part-and-state-contract) |
 | The same, with utility classes | `class` and `@apply` | [Tailwind](/docs/styling/tailwind) |
 | The markup itself | Primitives | [Banner primitives](/docs/headless/banner) |
@@ -41,7 +41,7 @@ The components look finished out of the box. To make them match your site, pick 
 | You want to change | Use | Page |
 | --- | --- | --- |
 | Brand colour, corner radius, font, backgrounds | `theme` under `cookieyes` in `nuxt.config.ts` | [Theme tokens](/docs/styling/theme-tokens) |
-| Light, dark, or follow the device | `colorScheme` under `cookieyes` in `nuxt.config.ts` | [Colour scheme](/docs/styling/color-scheme) |
+| Light, dark, or follow the device | `colorScheme` under `cookieyes` in `nuxt.config.ts` | [Color scheme](/docs/styling/color-scheme) |
 | Anything else: width, spacing, one button, the toggle | A CSS rule on a `data-cy-part` selector | [Custom CSS](/docs/styling/custom-css), [Parts](/docs/styling/part-and-state-contract) |
 | The same, with utility classes | `class` and `@apply` | [Tailwind](/docs/styling/tailwind) |
 | The markup itself | Primitives | [Banner primitives](/docs/headless/banner) |
@@ -53,7 +53,7 @@ The components look finished out of the box. To make them match your site, pick 
 | You want to change | Use | Page |
 | --- | --- | --- |
 | Brand colour, corner radius, font, backgrounds | `theme` in the `config` you pass to `<CookieYesProvider>` | [Theme tokens](/docs/styling/theme-tokens) |
-| Light, dark, or follow the device | `colorScheme` in the `config` you pass to `<CookieYesProvider>` | [Colour scheme](/docs/styling/color-scheme) |
+| Light, dark, or follow the device | `colorScheme` in the `config` you pass to `<CookieYesProvider>` | [Color scheme](/docs/styling/color-scheme) |
 | Anything else: width, spacing, one button, the toggle | A CSS rule on a `data-cy-part` selector | [Custom CSS](/docs/styling/custom-css), [Parts](/docs/styling/part-and-state-contract) |
 | The same, with utility classes | `class` and `@apply` | [Tailwind](/docs/styling/tailwind) |
 | The markup itself | Primitives | [Banner primitives](/docs/headless/banner) |
@@ -65,7 +65,7 @@ The components look finished out of the box. To make them match your site, pick 
 | You want to change | Use | Page |
 | --- | --- | --- |
 | Brand colour, corner radius, font, backgrounds | `theme` in `src/lib/cookieyes.ts` | [Theme tokens](/docs/styling/theme-tokens) |
-| Light, dark, or follow the device | `colorScheme` in `src/lib/cookieyes.ts` | [Colour scheme](/docs/styling/color-scheme) |
+| Light, dark, or follow the device | `colorScheme` in `src/lib/cookieyes.ts` | [Color scheme](/docs/styling/color-scheme) |
 | Anything else: width, spacing, one button, the toggle | A CSS rule on a `data-cy-part` selector | [Custom CSS](/docs/styling/custom-css), [Parts](/docs/styling/part-and-state-contract) |
 | The same, with utility classes | `class` and `@apply` | [Tailwind](/docs/styling/tailwind) |
 | The markup itself | Primitives | [Banner primitives](/docs/headless/banner) |
@@ -77,7 +77,7 @@ The components look finished out of the box. To make them match your site, pick 
 | You want to change | Use | Page |
 | --- | --- | --- |
 | Brand colour, corner radius, font, backgrounds | `theme` in `cookieyes()` | [Theme tokens](/docs/styling/theme-tokens) |
-| Light, dark, or follow the device | `colorScheme` in `cookieyes()` | [Colour scheme](/docs/styling/color-scheme) |
+| Light, dark, or follow the device | `colorScheme` in `cookieyes()` | [Color scheme](/docs/styling/color-scheme) |
 | Anything else: width, spacing, one button, the toggle | A CSS rule on a `data-cy-part` selector | [Custom CSS](/docs/styling/custom-css), [Parts](/docs/styling/part-and-state-contract) |
 | The same, with utility classes | `class` and `@apply` | [Tailwind](/docs/styling/tailwind) |
 
@@ -88,7 +88,7 @@ The components look finished out of the box. To make them match your site, pick 
 | You want to change | Use | Page |
 | --- | --- | --- |
 | Brand colour, corner radius, font, backgrounds | `theme` in `start()` | [Theme tokens](/docs/styling/theme-tokens) |
-| Light, dark, or follow the device | `colorScheme` in `start()` | [Colour scheme](/docs/styling/color-scheme) |
+| Light, dark, or follow the device | `colorScheme` in `start()` | [Color scheme](/docs/styling/color-scheme) |
 | Anything else: width, spacing, one button, the toggle | A CSS rule on a `data-cy-part` selector | [Custom CSS](/docs/styling/custom-css), [Parts](/docs/styling/part-and-state-contract) |
 | The same, with utility classes | `@apply` | [Tailwind](/docs/styling/tailwind) |
 | The markup itself | Your own UI on the store | [Build your own UI](/docs/store/build-your-own-ui) |

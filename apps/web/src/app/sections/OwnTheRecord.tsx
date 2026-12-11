@@ -1,9 +1,11 @@
-// Ported from design/cydev/CookieYes Landing.dc.html — section "04 You own the record".
+// Ported from the landing design's "04 You own the record" section.
 // Markup mirrors the design file; change the design and re-port rather than diverging here.
 //
 // The deliberate divergences: the bundle size is read from the measurement
-// (src/lib/bundle-size.ts), and the package, repository and git figures name this
-// repository rather than the design file's placeholders.
+// (src/lib/bundle-size.ts), and the package and repository name this repository rather
+// than the design file's placeholders. The design's commit and contributor counts are left
+// out: they drift with every commit and cannot be measured at build time. The build log is
+// marked as an example, since its other rows are not measured.
 import type { CSSProperties } from "react";
 import { BANNER_SIZE } from "@/lib/bundle-size";
 
@@ -19,12 +21,6 @@ const LIGHT_MOCK = {
   "--cy-faint": "#8f92af",
   "--cy-ok": "#00754e",
 } as CSSProperties;
-
-// Counted with `git rev-list --count origin/main`, rounded down so it stays true as commits
-// land, and GitHub's own contributor count. CI checks out shallow, so these cannot be
-// generated at build time — refresh them when they drift.
-const COMMIT_COUNT = "270+";
-const CONTRIBUTOR_COUNT = "4";
 
 export function OwnTheRecord() {
   return (
@@ -137,6 +133,7 @@ export function OwnTheRecord() {
               {"You own the record."}
             </h2>{" "}
             <p
+              className="cy-section-intro"
               style={{
                 margin: "var(--cy-space-8) 0 0",
                 fontFamily: 'Inter, -apple-system, "Segoe UI", sans-serif',
@@ -254,7 +251,7 @@ export function OwnTheRecord() {
                     }}
                   >
                     {" "}
-                    <span style={{ color: "var(--cy-muted)" }}>{"$ vite build"}</span>{" "}
+                    <span style={{ color: "var(--cy-muted)" }}>{"$ vite build  # example"}</span>{" "}
                     <span
                       data-anim="bpFade 0.3s ease 0.35s both"
                       style={{
@@ -323,7 +320,7 @@ export function OwnTheRecord() {
                     right: "0px",
                     top: "0px",
                     borderRadius: "10px",
-                    border: "1px solid rgb(231, 234, 244)",
+                    border: "1px solid var(--cy-border-soft)",
                     background: "var(--cy-surface)",
                     boxShadow: "rgba(var(--cy-shadow-rgb), 0.14) 0px 12px 28px",
                     padding: "var(--cy-space-8) var(--cy-space-12)",
@@ -444,6 +441,7 @@ export function OwnTheRecord() {
                 >
                   {" "}
                   <path
+                    data-ill-wire="1"
                     d="M 26 46 C 26 108, 88 130, 182 134"
                     data-anim="bpFade 0.5s ease 1.05s both"
                     style={{
@@ -480,9 +478,9 @@ export function OwnTheRecord() {
                     position: "absolute",
                     left: "0px",
                     top: "8px",
-                    width: "208px",
+                    width: "240px",
                     borderRadius: "10px",
-                    border: "1px solid rgb(231, 234, 244)",
+                    border: "1px solid var(--cy-border-soft)",
                     background: "var(--cy-surface)",
                     boxShadow: "rgba(var(--cy-shadow-rgb), 0.14) 0px 12px 28px",
                     padding: "var(--cy-space-8) var(--cy-space-12)",
@@ -502,9 +500,17 @@ export function OwnTheRecord() {
                       flexDirection: "row",
                       alignItems: "center",
                       gap: "6px",
+                      minWidth: "0px",
                     }}
                   >
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <svg
+                      width="12"
+                      height="12"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      aria-hidden="true"
+                      style={{ flexShrink: 0 }}
+                    >
                       <circle cx="6" cy="5" r="2.4" stroke="var(--cy-accent)" strokeWidth="2" />
                       <circle cx="6" cy="19" r="2.4" stroke="var(--cy-accent)" strokeWidth="2" />
                       <circle cx="18" cy="9" r="2.4" stroke="var(--cy-accent)" strokeWidth="2" />
@@ -521,6 +527,10 @@ export function OwnTheRecord() {
                         lineHeight: "14px",
                         fontWeight: "600",
                         color: "var(--cy-fg)",
+                        minWidth: "0px",
+                        overflow: "hidden",
+                        textOverflow: "ellipsis",
+                        whiteSpace: "nowrap",
                       }}
                     >
                       {"cookieyes/cookieyes"}
@@ -536,29 +546,12 @@ export function OwnTheRecord() {
                       border: "1px solid rgba(0, 117, 78, 0.35)",
                       borderRadius: "999px",
                       padding: "2px 7px",
+                      whiteSpace: "nowrap",
+                      flexShrink: "0",
                     }}
                   >
                     {"Apache-2.0"}
                   </span>{" "}
-                </div>{" "}
-                <div
-                  className="bp-fade"
-                  style={{
-                    opacity: "0",
-                    position: "absolute",
-                    left: "52px",
-                    top: "56px",
-                    display: "flex",
-                    flexDirection: "column",
-                    gap: "var(--cy-space-4)",
-                    fontSize: "8.5px",
-                    lineHeight: "12px",
-                    color: "rgba(var(--cy-muted-rgb),0.75)",
-                    animation: "0.5s ease 0s 1 normal forwards running bpFade",
-                  }}
-                >
-                  {" "}
-                  <span>{`${COMMIT_COUNT} commits`}</span> <span>{`${CONTRIBUTOR_COUNT} contributors`}</span>{" "}
                 </div>{" "}
                 <div
                   data-anim="gfPop 0.35s cubic-bezier(0.34,1.56,0.64,1) 1.55s both"
@@ -569,7 +562,7 @@ export function OwnTheRecord() {
                     right: "0px",
                     bottom: "8px",
                     borderRadius: "10px",
-                    border: "1px solid rgb(231, 234, 244)",
+                    border: "1px solid var(--cy-border-soft)",
                     background: "var(--cy-surface)",
                     boxShadow: "rgba(var(--cy-shadow-rgb), 0.14) 0px 12px 28px",
                     padding: "var(--cy-space-8) var(--cy-space-12)",
@@ -701,7 +694,7 @@ export function OwnTheRecord() {
                     top: "0px",
                     width: "252px",
                     borderRadius: "10px",
-                    border: "1px solid rgb(231, 234, 244)",
+                    border: "1px solid var(--cy-border-soft)",
                     background: "var(--cy-surface)",
                     boxShadow: "rgba(var(--cy-shadow-rgb), 0.14) 0px 12px 28px",
                     overflow: "hidden",

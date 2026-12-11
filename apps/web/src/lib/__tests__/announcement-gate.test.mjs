@@ -128,3 +128,17 @@ describe("announcementGateScript", () => {
     assert.equal(browser.load(gate({ waitForConsent: true })), false);
   });
 });
+
+describe("announcementGateScript escaping", () => {
+  it("does not let a closing script tag in a field end the inline script", () => {
+    const script = announcementGateScript({
+      id: "x",
+      expiresAt: NOW + DAY,
+      linkPath: "/a</script><b>",
+      skipPath: "/playground/preview",
+      waitForConsent: false,
+    });
+    assert.ok(!script.includes("</script"));
+    assert.ok(script.includes("\\u003c/script"));
+  });
+});

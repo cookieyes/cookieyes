@@ -13,7 +13,7 @@ export interface ViewMarkdownDialogHandle {
 }
 
 /**
- * "View as Markdown" overlay — the design's .mdov / .mdbx (docs.html:181-187).
+ * "View as Markdown" overlay: the design's .mdov / .mdbx.
  *
  * Built on the native <dialog> element rather than a popover library: it gives the
  * modal behaviour the design implies (focus trap, Escape to dismiss, inert
@@ -21,16 +21,16 @@ export interface ViewMarkdownDialogHandle {
  * not already have. The design's overlay div maps onto ::backdrop and its .mdbx box
  * onto the dialog itself.
  *
- * Tier D (docs.html:157-179, the .pm-split split-button) is this component's only
- * caller and supplies its own trigger — the "View as Markdown" row inside
- * .cy-doc-pm-menu — rather than a standalone button rendered by this component, as
+ * Tier D (the .pm-split split-button) is this component's only
+ * caller and supplies its own trigger: the "View as Markdown" row inside
+ * .cy-doc-pm-menu, rather than a standalone button rendered by this component, as
  * the earlier placeholder version did. This component renders ONLY the <dialog> now,
  * exposing `open()` via `ref` so any trigger can drive it. This is the only change
- * versus the version Tiers A-C shipped — the dialog's own markup, classes, and
- * fetch/cache behaviour are untouched. See design doc content-tier-d.md §5.1.
+ * versus the version Tiers A-C shipped: the dialog's own markup, classes, and
+ * fetch/cache behaviour are untouched.
  *
  * The content is the raw file served by /api/md, not a re-serialisation of the
- * rendered page, so frontmatter and code fences survive — which is the point of
+ * rendered page, so frontmatter and code fences survive, which is the point of
  * showing it. It is fetched on first open and kept for subsequent opens.
  */
 export const ViewMarkdownDialog = forwardRef<ViewMarkdownDialogHandle, { markdownUrl: string }>(

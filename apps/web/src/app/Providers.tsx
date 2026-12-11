@@ -13,6 +13,9 @@ import type { SearchIndexEntry } from "@/lib/search-index";
  * This exists as a client boundary so the custom search dialog can be handed to
  * RootProvider: a component type cannot cross from a server layout, but the page
  * index it needs is plain data and does.
+ *
+ * The site opens light and ignores the OS colour scheme; a visitor's own choice is stored by
+ * next-themes and shared by the landing, Playground, 404 and docs.
  */
 export function Providers({
   pageIndex,
@@ -23,7 +26,10 @@ export function Providers({
 }) {
   return (
     <SearchIndexProvider value={pageIndex}>
-      <RootProvider search={{ SearchDialog }}>
+      <RootProvider
+        search={{ SearchDialog }}
+        theme={{ defaultTheme: "light", enableSystem: false }}
+      >
         <AgentTools />
         {children}
       </RootProvider>

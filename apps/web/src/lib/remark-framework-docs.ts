@@ -42,7 +42,7 @@ const FRAMEWORKS = [
 ] as const;
 type Framework = (typeof FRAMEWORKS)[number];
 
-/** `content/docs/<framework>/…` — the only place wrappers live. */
+/** `content/docs/<framework>/…`: the only place wrappers live. */
 const ROOT_IN_PATH =
   /[\\/]content[\\/]docs[\\/](nextjs|react|vue|nuxt|svelte|sveltekit|astro|core)[\\/]/;
 
@@ -122,7 +122,7 @@ function resolve(parent: Node, framework: Framework, where: string): void {
   for (const child of parent.children) {
     if (isFrameworkBlock(child)) {
       if (frameworksNamed(child, where).includes(framework)) {
-        // Keep the contents, drop the wrapper — and resolve any block nested inside.
+        // Keep the contents, drop the wrapper, and resolve any block nested inside.
         resolve(child, framework, where);
         next.push(...child.children);
       }

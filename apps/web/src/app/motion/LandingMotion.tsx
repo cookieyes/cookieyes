@@ -11,7 +11,7 @@ const GLOBE_MOUNT_SELECTOR = "[data-globe-mount]";
  * scroll reveals, the typing headline, and the canvas globe.
  *
  * The motion code is imperative and finds its own elements by the data-attributes the
- * design puts on them, so this component only owns its lifetime — mount it once inside
+ * design puts on them, so this component only owns its lifetime: mount it once inside
  * the page wrapper.
  *
  * Renders nothing.
@@ -38,7 +38,7 @@ export function LandingMotion() {
       }
 
       // The design's teardown stops its timers but leaves the globe in place, and the
-      // globe builds asynchronously — a torn-down instance can still be awaiting its
+      // globe builds asynchronously: a torn-down instance can still be awaiting its
       // import. Dropping the reference makes that late build bail, and emptying the node
       // stops a remount stacking a second WebGL context.
       if (motion) motion._globeMount = null;

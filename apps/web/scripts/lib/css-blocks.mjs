@@ -1,6 +1,6 @@
 // Brace-balanced top-level block splitter for a plain CSS stylesheet.
 //
-// Deliberately mirrors — rather than imports — `topLevelBlocks()` in
+// Deliberately mirrors, rather than imports, `topLevelBlocks()` in
 // `sdk/react/scripts/build-critical-css.mjs`: `apps/web` cannot reach into a
 // sibling package's private `scripts/` directory, so this is a local
 // reimplementation of the same brace-counting algorithm, not a shared module.
@@ -9,13 +9,13 @@
 /**
  * Splits `css` into brace-balanced top-level blocks. Each block is
  * `{ selector, body, text }`:
- *   - `selector` — the text before the opening `{`, comments stripped, trimmed.
+ *   - `selector`: the text before the opening `{`, comments stripped, trimmed.
  *     For an `@media (...) { ... }` block this is the full `@media (...)` text.
- *   - `body` — the raw text between the outermost `{` and its matching `}`
- *     (exclusive of the braces themselves) — for a `@media` block this is the
+ *   - `body`: the raw text between the outermost `{` and its matching `}`
+ *     (exclusive of the braces themselves): for a `@media` block this is the
  *     nested rules, unparsed; call `topLevelBlocks(body)` again to recurse one
  *     level (the only nesting this stylesheet uses).
- *   - `text` — the full block, `selector { ...body... }`, verbatim.
+ *   - `text`: the full block, `selector { ...body... }`, verbatim.
  */
 export function topLevelBlocks(css) {
   const blocks = [];
@@ -46,7 +46,7 @@ export function topLevelBlocks(css) {
 
 /**
  * Splits a declaration block's raw body into `{ property, value }` pairs.
- * Declaration-level only — does not understand nested braces (a declaration
+ * Declaration-level only: does not understand nested braces (a declaration
  * body inside a plain rule never contains one), so this must only be called
  * on the `body` of a non-`@media`, non-`@keyframes` block.
  */

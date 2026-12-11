@@ -1,0 +1,138 @@
+---
+title: "Overview (asChild, part contract)"
+description: "How the Banner, Preferences and OptOut pieces work: what they do for you, the part contract they keep, and how asChild hands a piece to your own element."
+frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit]
+---
+
+## What headless means here
+
+The ready-made components ([`CookieBanner`](/docs/components/cookie-banner), [`CookiePreferences`](/docs/components/cookie-preferences), [`CookieOptOut`](/docs/components/cookie-opt-out)) draw the whole surface. The headless pieces, `Banner.*`, `Preferences.*` and `OptOut.*`, give you the same behaviour without the markup: when the surface shows, what each button does, the translated text, focus handling and keyboard handling. You supply the elements and the classes.
+
+Reach for them only when the ready-made components cannot produce the markup your design needs. For colours, spacing or fonts, [restyle the component](/docs/styling/overview) instead.
+
+## What each piece owns
+
+| Surface | Pieces | Guide |
+| --- | --- | --- |
+| Banner | `Banner.Root`, `Title`, `Description`, `Actions`, `AcceptAll`, `RejectAll`, `OpenPreferences`, `DoNotSell`, `Close`, `Branding` | [Banner](/docs/headless/banner) |
+| Preferences dialog | `Preferences.Root`, `Title`, `Intro`, `Description`, `Close`, `Categories`, `Category`, `AcceptAll`, `RejectAll`, `Save`, `Branding` | [Preferences](/docs/headless/preferences) |
+| Opt-out dialog | `OptOut.Root`, `Title`, `Description`, `Close`, `Checkbox`, `CheckboxLabel`, `Cancel`, `Save`, `Buttons`, `Success`, `Branding` | [OptOut](/docs/headless/opt-out) |
+
+In every group the `Root` piece is the wrapper. It decides when the surface is visible and, for the dialogs, traps focus and closes on `Escape`. Keep it as the outer element and put the other pieces inside it.
+
+## The part contract
+
+Each piece renders one element and puts a `data-cy-part` name on it, the same name the ready-made component uses. Three pieces are plain wrappers with no part: `Preferences.Description`, `Preferences.Categories` (which renders a list with one item per category) and `OptOut.Buttons`. A banner built from pieces therefore answers to the same selectors as `CookieBanner`:
+
+```css title="consent.css"
+[data-cy-part="banner"] [data-cy-part="accept-all"] {
+  font-weight: 600;
+}
+```
+
+Because the names match, CSS and tests written for one work for the other. The full list of names is on [Part & state contract](/docs/styling/part-and-state-contract). The `data-cy-state` attribute is the exception: only `CookiePreferences` sets it, on the switch. If you build the preferences dialog from pieces, set it yourself from the `checked` value of each category.
+
+## Your own markup with asChild
+
+<Framework when="nextjs react">
+
+Every button piece renders a `<button>`. Add `asChild` and pass exactly one element, and the piece puts its behaviour on that element instead. Your `className` and `style` are merged with the piece's, your own `onClick` runs first, and the ref reaches your element. If your handler calls `event.preventDefault()`, the consent action does not run. A child that is not a single React element throws.
+
+```tsx title="app/accept-button.tsx"
+"use client";
+
+import { Banner } from "@cookieyes/react";
+import { forwardRef, type ButtonHTMLAttributes } from "react";
+
+const Button = forwardRef<HTMLButtonElement, ButtonHTMLAttributes<HTMLButtonElement>>(
+  function Button(props, ref) {
+    return <button ref={ref} type="button" {...props} />;
+  },
+);
+
+export function AcceptAllButton() {
+  return (
+    <Banner.AcceptAll asChild>
+      <Button className="btn btn-primary">Accept all</Button>
+    </Banner.AcceptAll>
+  );
+}
+```
+
+Your component must pass the props it receives on to the DOM element, as `Button` does, or the behaviour never arrives.
+
+</Framework>
+
+<Framework when="vue nuxt">
+
+Every button piece renders a `<button>`. Add `as-child` and put exactly one element in the default slot, and the piece puts its behaviour on that element instead. The piece throws if the slot holds anything other than exactly one element.
+
+```vue title="src/components/AcceptAllButton.vue"
+<script setup lang="ts">
+import { Banner } from "@cookieyes/vue";
+import { h, type FunctionalComponent } from "vue";
+
+const MyButton: FunctionalComponent<{ variant?: string }> = (props, { slots, attrs }) =>
+  h("button", { ...attrs, type: "button", class: `btn btn-${props.variant}` }, slots.default?.());
+MyButton.props = ["variant"];
+</script>
+
+<template>
+  <Banner.AcceptAll as-child>
+    <MyButton variant="primary">Accept all</MyButton>
+  </Banner.AcceptAll>
+</template>
+```
+
+</Framework>
+
+<Framework when="svelte">
+
+Every button piece renders a `<button>`. Give it a `child` snippet instead. The snippet receives `{ props }`, the attributes and click handler of the piece. Spread them onto your own element and the piece renders that.
+
+```svelte title="src/lib/AcceptButton.svelte"
+<script lang="ts">
+  import { Banner } from "@cookieyes/svelte";
+</script>
+
+<Banner.AcceptAll>
+  {#snippet child({ props })}
+    <button {...props} class="btn btn-primary">Accept all</button>
+  {/snippet}
+</Banner.AcceptAll>
+```
+
+Your own click handler, passed as `onclick`, runs first; call `event.preventDefault()` in it to stop the consent action.
+
+</Framework>
+
+<Framework when="sveltekit">
+
+Every button piece renders a `<button>`. Give it a `child` snippet instead. The snippet receives `{ props }`, the attributes and click handler of the piece. Spread them onto your own element and the piece renders that.
+
+```svelte title="src/lib/AcceptButton.svelte"
+<script lang="ts">
+  import { Banner } from "@cookieyes/sveltekit";
+</script>
+
+<Banner.AcceptAll>
+  {#snippet child({ props })}
+    <button {...props} class="btn btn-primary">Accept all</button>
+  {/snippet}
+</Banner.AcceptAll>
+```
+
+Your own click handler, passed as `onclick`, runs first; call `event.preventDefault()` in it to stop the consent action.
+
+</Framework>
+
+## What stays automatic
+
+Visibility is driven by the consent state, so you never track whether the banner or a dialog is open. The banner shows until the visitor chooses and hides afterwards, the dialogs render nothing while closed, and the text comes from the active language. Buttons that open another surface, `Banner.OpenPreferences` and `Banner.DoNotSell`, need that surface rendered as well: add `CookiePreferences` or `CookieOptOut` (or your own `Preferences.*` or `OptOut.*` build).
+
+## Next steps
+
+- [Banner](/docs/headless/banner): build the banner from pieces
+- [Preferences](/docs/headless/preferences): build the preferences dialog
+- [OptOut](/docs/headless/opt-out): build the CCPA dialog
+- [Rendering & selector contract](/docs/rendering): where surfaces render and which selectors are stable
