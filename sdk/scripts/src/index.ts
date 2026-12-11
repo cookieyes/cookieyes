@@ -89,6 +89,14 @@ export {
 export { safeCall } from "./safe-call.js";
 export { type SegmentConfig, segment } from "./segment.js";
 export {
+  type SentryConfig,
+  type SentryReplayConfig,
+  type SentrySettings,
+  sentry,
+  sentryOptions,
+  sentryReplay,
+} from "./sentry.js";
+export {
   type TikTokEventParams,
   type TikTokPixelConfig,
   type TikTokStandardEvent,

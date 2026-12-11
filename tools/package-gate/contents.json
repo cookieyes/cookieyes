@@ -545,6 +545,7 @@
     "src/reddit-pixel.ts",
     "src/safe-call.ts",
     "src/segment.ts",
+    "src/sentry.ts",
     "src/tiktok-pixel.ts",
     "src/vercel-analytics.ts",
     "src/vercel-speed-insights.ts"
