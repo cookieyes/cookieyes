@@ -1,4 +1,4 @@
-// Ported from design/cydev/CookieYes Landing.dc.html — section "Footer".
+// Ported from the landing design's "Footer" section.
 // Markup mirrors the design file; change the design and re-port rather than diverging here.
 export function SiteFooter() {
   return (
@@ -114,10 +114,11 @@ export function SiteFooter() {
                 whiteSpace: "pre-line",
               }}
             >
-              {"Open-source cookie consent library for React and Next.js.\nMIT licensed."}
+              {"Open-source, frontend-native cookie consent.\nApache 2.0 licensed."}
             </span>{" "}
           </div>{" "}
-          <div
+          <nav
+            aria-label="Footer"
             data-rsp="footer-cols"
             style={{
               display: "flex",
@@ -136,8 +137,9 @@ export function SiteFooter() {
               }}
             >
               {" "}
-              <span
+              <h2
                 style={{
+                  margin: "0px",
                   fontFamily: '"Geist Mono", ui-monospace, Menlo, monospace',
                   fontWeight: "400",
                   fontSize: "10px",
@@ -148,71 +150,94 @@ export function SiteFooter() {
                 }}
               >
                 {"Product"}
-              </span>{" "}
-              <a
-                href="/docs"
-                className="scpf"
+              </h2>{" "}
+              <ul
                 style={{
-                  padding: "var(--cy-space-12) 0 var(--cy-space-12)",
-                  fontFamily: 'Inter, -apple-system, "Segoe UI", sans-serif',
-                  fontWeight: "400",
-                  fontSize: "14px",
-                  lineHeight: "20px",
-                  color: "rgb(130, 134, 139)",
-                  textDecoration: "none",
-                  transition: "color 0.15s",
+                  margin: "0px",
+                  padding: "0px",
+                  listStyle: "none",
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "flex-start",
                 }}
               >
-                {"Documentation"}
-              </a>{" "}
-              <a
-                href="/docs/nextjs/getting-started/installation"
-                className="scpf"
-                style={{
-                  padding: "var(--cy-space-12) 0",
-                  fontFamily: 'Inter, -apple-system, "Segoe UI", sans-serif',
-                  fontWeight: "400",
-                  fontSize: "14px",
-                  lineHeight: "20px",
-                  color: "rgb(130, 134, 139)",
-                  textDecoration: "none",
-                  transition: "color 0.15s",
-                }}
-              >
-                {"Next.js"}
-              </a>{" "}
-              <a
-                href="/docs/react/getting-started/installation"
-                className="scpf"
-                style={{
-                  padding: "var(--cy-space-12) 0",
-                  fontFamily: 'Inter, -apple-system, "Segoe UI", sans-serif',
-                  fontWeight: "400",
-                  fontSize: "14px",
-                  lineHeight: "20px",
-                  color: "rgb(130, 134, 139)",
-                  textDecoration: "none",
-                  transition: "color 0.15s",
-                }}
-              >
-                {"React"}
-              </a>{" "}
-              <a
-                href="/docs/nextjs/integrations"
-                className="scpf"
-                style={{
-                  padding: "var(--cy-space-12) 0",
-                  fontFamily: 'Inter, -apple-system, "Segoe UI", sans-serif',
-                  fontWeight: "400",
-                  fontSize: "14px",
-                  lineHeight: "20px",
-                  color: "rgb(130, 134, 139)",
-                  textDecoration: "none",
-                  transition: "color 0.15s",
-                }}
-              >
-                {"Integrations"}
-              </a>{" "}
+                <li>
+                  <a
+                    href="/docs"
+                    className="scpf"
+                    style={{
+                      display: "block",
+                      padding: "var(--cy-space-12) 0 var(--cy-space-12)",
+                      fontFamily: 'Inter, -apple-system, "Segoe UI", sans-serif',
+                      fontWeight: "400",
+                      fontSize: "14px",
+                      lineHeight: "20px",
+                      color: "rgb(130, 134, 139)",
+                      textDecoration: "none",
+                      transition: "color 0.15s",
+                    }}
+                  >
+                    {"Documentation"}
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="/docs/nextjs/getting-started/installation"
+                    className="scpf"
+                    style={{
+                      display: "block",
+                      padding: "var(--cy-space-12) 0",
+                      fontFamily: 'Inter, -apple-system, "Segoe UI", sans-serif',
+                      fontWeight: "400",
+                      fontSize: "14px",
+                      lineHeight: "20px",
+                      color: "rgb(130, 134, 139)",
+                      textDecoration: "none",
+                      transition: "color 0.15s",
+                    }}
+                  >
+                    {"Next.js"}
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="/docs/react/getting-started/installation"
+                    className="scpf"
+                    style={{
+                      display: "block",
+                      padding: "var(--cy-space-12) 0",
+                      fontFamily: 'Inter, -apple-system, "Segoe UI", sans-serif',
+                      fontWeight: "400",
+                      fontSize: "14px",
+                      lineHeight: "20px",
+                      color: "rgb(130, 134, 139)",
+                      textDecoration: "none",
+                      transition: "color 0.15s",
+                    }}
+                  >
+                    {"React"}
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="/docs/nextjs/integrations"
+                    className="scpf"
+                    style={{
+                      display: "block",
+                      padding: "var(--cy-space-12) 0",
+                      fontFamily: 'Inter, -apple-system, "Segoe UI", sans-serif',
+                      fontWeight: "400",
+                      fontSize: "14px",
+                      lineHeight: "20px",
+                      color: "rgb(130, 134, 139)",
+                      textDecoration: "none",
+                      transition: "color 0.15s",
+                    }}
+                  >
+                    {"Integrations"}
+                  </a>
+                </li>
+              </ul>
             </div>{" "}
             <div
               style={{
@@ -223,8 +248,9 @@ export function SiteFooter() {
               }}
             >
               {" "}
-              <span
+              <h2
                 style={{
+                  margin: "0px",
                   fontFamily: '"Geist Mono", ui-monospace, Menlo, monospace',
                   fontWeight: "400",
                   fontSize: "10px",
@@ -235,55 +261,75 @@ export function SiteFooter() {
                 }}
               >
                 {"Project"}
-              </span>{" "}
-              <a
-                href="https://github.com/cookieyes/cookieyes"
-                className="scpf"
+              </h2>{" "}
+              <ul
                 style={{
-                  padding: "var(--cy-space-12) 0 var(--cy-space-12)",
-                  fontFamily: 'Inter, -apple-system, "Segoe UI", sans-serif',
-                  fontWeight: "400",
-                  fontSize: "14px",
-                  lineHeight: "20px",
-                  color: "rgb(130, 134, 139)",
-                  textDecoration: "none",
-                  transition: "color 0.15s",
+                  margin: "0px",
+                  padding: "0px",
+                  listStyle: "none",
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "flex-start",
                 }}
               >
-                {"GitHub"}
-              </a>{" "}
-              <a
-                href="https://www.npmjs.com/org/cookieyes"
-                className="scpf"
-                style={{
-                  padding: "var(--cy-space-12) 0",
-                  fontFamily: 'Inter, -apple-system, "Segoe UI", sans-serif',
-                  fontWeight: "400",
-                  fontSize: "14px",
-                  lineHeight: "20px",
-                  color: "rgb(130, 134, 139)",
-                  textDecoration: "none",
-                  transition: "color 0.15s",
-                }}
-              >
-                {"npm"}
-              </a>{" "}
-              <a
-                href="/docs/changelog"
-                className="scpf"
-                style={{
-                  padding: "var(--cy-space-12) 0",
-                  fontFamily: 'Inter, -apple-system, "Segoe UI", sans-serif',
-                  fontWeight: "400",
-                  fontSize: "14px",
-                  lineHeight: "20px",
-                  color: "rgb(130, 134, 139)",
-                  textDecoration: "none",
-                  transition: "color 0.15s",
-                }}
-              >
-                {"Changelog"}
-              </a>{" "}
+                <li>
+                  <a
+                    href="https://github.com/cookieyes/cookieyes"
+                    className="scpf"
+                    style={{
+                      display: "block",
+                      padding: "var(--cy-space-12) 0 var(--cy-space-12)",
+                      fontFamily: 'Inter, -apple-system, "Segoe UI", sans-serif',
+                      fontWeight: "400",
+                      fontSize: "14px",
+                      lineHeight: "20px",
+                      color: "rgb(130, 134, 139)",
+                      textDecoration: "none",
+                      transition: "color 0.15s",
+                    }}
+                  >
+                    {"GitHub"}
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="https://www.npmjs.com/org/cookieyes"
+                    className="scpf"
+                    style={{
+                      display: "block",
+                      padding: "var(--cy-space-12) 0",
+                      fontFamily: 'Inter, -apple-system, "Segoe UI", sans-serif',
+                      fontWeight: "400",
+                      fontSize: "14px",
+                      lineHeight: "20px",
+                      color: "rgb(130, 134, 139)",
+                      textDecoration: "none",
+                      transition: "color 0.15s",
+                    }}
+                  >
+                    {"npm"}
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="/docs/changelog"
+                    className="scpf"
+                    style={{
+                      display: "block",
+                      padding: "var(--cy-space-12) 0",
+                      fontFamily: 'Inter, -apple-system, "Segoe UI", sans-serif',
+                      fontWeight: "400",
+                      fontSize: "14px",
+                      lineHeight: "20px",
+                      color: "rgb(130, 134, 139)",
+                      textDecoration: "none",
+                      transition: "color 0.15s",
+                    }}
+                  >
+                    {"Changelog"}
+                  </a>
+                </li>
+              </ul>
             </div>{" "}
             <div
               style={{
@@ -294,8 +340,9 @@ export function SiteFooter() {
               }}
             >
               {" "}
-              <span
+              <h2
                 style={{
+                  margin: "0px",
                   fontFamily: '"Geist Mono", ui-monospace, Menlo, monospace',
                   fontWeight: "400",
                   fontSize: "10px",
@@ -306,55 +353,56 @@ export function SiteFooter() {
                 }}
               >
                 {"Company"}
-              </span>{" "}
-              <a
-                href="https://www.cookieyes.com"
-                className="scpf"
+              </h2>{" "}
+              <ul
                 style={{
-                  padding: "var(--cy-space-12) 0 var(--cy-space-12)",
-                  fontFamily: 'Inter, -apple-system, "Segoe UI", sans-serif',
-                  fontWeight: "400",
-                  fontSize: "14px",
-                  lineHeight: "20px",
-                  color: "rgb(130, 134, 139)",
-                  textDecoration: "none",
-                  transition: "color 0.15s",
+                  margin: "0px",
+                  padding: "0px",
+                  listStyle: "none",
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "flex-start",
                 }}
               >
-                {"CookieYes"}
-              </a>{" "}
-              <a
-                href="https://github.com/cookieyes/cookieyes"
-                className="scpf"
-                style={{
-                  padding: "var(--cy-space-12) 0",
-                  fontFamily: 'Inter, -apple-system, "Segoe UI", sans-serif',
-                  fontWeight: "400",
-                  fontSize: "14px",
-                  lineHeight: "20px",
-                  color: "rgb(130, 134, 139)",
-                  textDecoration: "none",
-                  transition: "color 0.15s",
-                }}
-              >
-                {"GitHub"}
-              </a>{" "}
-              <a
-                href="https://www.cookieyes.com/contact/"
-                className="scpf"
-                style={{
-                  padding: "var(--cy-space-12) 0",
-                  fontFamily: 'Inter, -apple-system, "Segoe UI", sans-serif',
-                  fontWeight: "400",
-                  fontSize: "14px",
-                  lineHeight: "20px",
-                  color: "rgb(130, 134, 139)",
-                  textDecoration: "none",
-                  transition: "color 0.15s",
-                }}
-              >
-                {"Contact"}
-              </a>{" "}
+                <li>
+                  <a
+                    href="https://www.cookieyes.com"
+                    className="scpf"
+                    style={{
+                      display: "block",
+                      padding: "var(--cy-space-12) 0 var(--cy-space-12)",
+                      fontFamily: 'Inter, -apple-system, "Segoe UI", sans-serif',
+                      fontWeight: "400",
+                      fontSize: "14px",
+                      lineHeight: "20px",
+                      color: "rgb(130, 134, 139)",
+                      textDecoration: "none",
+                      transition: "color 0.15s",
+                    }}
+                  >
+                    {"CookieYes"}
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="https://www.cookieyes.com/contact/"
+                    className="scpf"
+                    style={{
+                      display: "block",
+                      padding: "var(--cy-space-12) 0",
+                      fontFamily: 'Inter, -apple-system, "Segoe UI", sans-serif',
+                      fontWeight: "400",
+                      fontSize: "14px",
+                      lineHeight: "20px",
+                      color: "rgb(130, 134, 139)",
+                      textDecoration: "none",
+                      transition: "color 0.15s",
+                    }}
+                  >
+                    {"Contact"}
+                  </a>
+                </li>
+              </ul>
             </div>{" "}
             <div
               style={{
@@ -365,8 +413,9 @@ export function SiteFooter() {
               }}
             >
               {" "}
-              <span
+              <h2
                 style={{
+                  margin: "0px",
                   fontFamily: '"Geist Mono", ui-monospace, Menlo, monospace',
                   fontWeight: "400",
                   fontSize: "10px",
@@ -377,73 +426,96 @@ export function SiteFooter() {
                 }}
               >
                 {"Legal"}
-              </span>{" "}
-              <a
-                href="https://github.com/cookieyes/cookieyes/blob/main/LICENSE"
-                className="scpf"
+              </h2>{" "}
+              <ul
                 style={{
-                  padding: "var(--cy-space-12) 0 var(--cy-space-12)",
-                  fontFamily: 'Inter, -apple-system, "Segoe UI", sans-serif',
-                  fontWeight: "400",
-                  fontSize: "14px",
-                  lineHeight: "20px",
-                  color: "rgb(130, 134, 139)",
-                  textDecoration: "none",
-                  transition: "color 0.15s",
+                  margin: "0px",
+                  padding: "0px",
+                  listStyle: "none",
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "flex-start",
                 }}
               >
-                {"Apache-2.0 License"}
-              </a>{" "}
-              <a
-                href="https://www.cookieyes.com/privacy-policy/"
-                className="scpf"
-                style={{
-                  padding: "var(--cy-space-12) 0",
-                  fontFamily: 'Inter, -apple-system, "Segoe UI", sans-serif',
-                  fontWeight: "400",
-                  fontSize: "14px",
-                  lineHeight: "20px",
-                  color: "rgb(130, 134, 139)",
-                  textDecoration: "none",
-                  transition: "color 0.15s",
-                }}
-              >
-                {"Privacy Policy"}
-              </a>{" "}
-              <a
-                href="https://www.cookieyes.com/cookie-policy/"
-                className="scpf"
-                style={{
-                  padding: "var(--cy-space-12) 0",
-                  fontFamily: 'Inter, -apple-system, "Segoe UI", sans-serif',
-                  fontWeight: "400",
-                  fontSize: "14px",
-                  lineHeight: "20px",
-                  color: "rgb(130, 134, 139)",
-                  textDecoration: "none",
-                  transition: "color 0.15s",
-                }}
-              >
-                {"Cookie Policy"}
-              </a>{" "}
-              <a
-                href="https://www.cookieyes.com/terms-and-conditions/"
-                className="scpf"
-                style={{
-                  padding: "var(--cy-space-12) 0",
-                  fontFamily: 'Inter, -apple-system, "Segoe UI", sans-serif',
-                  fontWeight: "400",
-                  fontSize: "14px",
-                  lineHeight: "20px",
-                  color: "rgb(130, 134, 139)",
-                  textDecoration: "none",
-                  transition: "color 0.15s",
-                }}
-              >
-                {"Terms and Conditions"}
-              </a>{" "}
+                <li>
+                  <a
+                    href="https://github.com/cookieyes/cookieyes/blob/main/LICENSE"
+                    className="scpf"
+                    style={{
+                      display: "block",
+                      padding: "var(--cy-space-12) 0 var(--cy-space-12)",
+                      fontFamily: 'Inter, -apple-system, "Segoe UI", sans-serif',
+                      fontWeight: "400",
+                      fontSize: "14px",
+                      lineHeight: "20px",
+                      color: "rgb(130, 134, 139)",
+                      textDecoration: "none",
+                      transition: "color 0.15s",
+                    }}
+                  >
+                    {"Apache-2.0 License"}
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="https://www.cookieyes.com/privacy-policy/"
+                    className="scpf"
+                    style={{
+                      display: "block",
+                      padding: "var(--cy-space-12) 0",
+                      fontFamily: 'Inter, -apple-system, "Segoe UI", sans-serif',
+                      fontWeight: "400",
+                      fontSize: "14px",
+                      lineHeight: "20px",
+                      color: "rgb(130, 134, 139)",
+                      textDecoration: "none",
+                      transition: "color 0.15s",
+                    }}
+                  >
+                    {"Privacy Policy"}
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="https://www.cookieyes.com/cookie-policy/"
+                    className="scpf"
+                    style={{
+                      display: "block",
+                      padding: "var(--cy-space-12) 0",
+                      fontFamily: 'Inter, -apple-system, "Segoe UI", sans-serif',
+                      fontWeight: "400",
+                      fontSize: "14px",
+                      lineHeight: "20px",
+                      color: "rgb(130, 134, 139)",
+                      textDecoration: "none",
+                      transition: "color 0.15s",
+                    }}
+                  >
+                    {"Cookie Policy"}
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="https://www.cookieyes.com/terms-and-conditions/"
+                    className="scpf"
+                    style={{
+                      display: "block",
+                      padding: "var(--cy-space-12) 0",
+                      fontFamily: 'Inter, -apple-system, "Segoe UI", sans-serif',
+                      fontWeight: "400",
+                      fontSize: "14px",
+                      lineHeight: "20px",
+                      color: "rgb(130, 134, 139)",
+                      textDecoration: "none",
+                      transition: "color 0.15s",
+                    }}
+                  >
+                    {"Terms and Conditions"}
+                  </a>
+                </li>
+              </ul>
             </div>{" "}
-          </div>{" "}
+          </nav>{" "}
         </div>{" "}
         <canvas
           aria-hidden="true"

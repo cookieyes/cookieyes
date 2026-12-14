@@ -15,26 +15,24 @@ import { ViewMarkdownDialog, type ViewMarkdownDialogHandle } from "./ViewMarkdow
 type CopyState = "idle" | "loading" | "copied" | "error";
 
 /**
- * The design's .pm-split split-button + .pm-menu dropdown (docs.html:157-179,
- * behaviour docs.html:2020-2109). Replaces the two plain action buttons
- * content-tier-a.md's `.cy-doc-page-actions` seam held as a placeholder.
+ * The design's .pm-split split-button + .pm-menu dropdown (split-button
+ * behaviour). Replaces the two plain action buttons
+ * of the `.cy-doc-page-actions` placeholder.
  *
  * This is a bespoke component, not a wrapper around Fumadocs' own
  * `MarkdownCopyButton`: that hook drives exactly one `checked` boolean for exactly
  * one caller, but this design needs ONE shared copy-state driving TWO elements at
- * once — `.pm-main`'s label/icon swap AND the `.pm-row-copy` menu row's text swap —
+ * once: `.pm-main`'s label/icon swap AND the `.pm-row-copy` menu row's text swap:
  * that change and revert together. Wrapping two separate `MarkdownCopyButton`s would
  * mean two independent fetches, two independent clipboard writes, and two
  * independent timers that could visibly desync, which is the opposite of the
- * design's "both change and revert as one" behaviour. See design doc
- * content-tier-d.md §2.7 for the full comparison.
+ * design's "both change and revert as one" behaviour.
  *
  * The third row ("Agent setup") links to the `ai-agents` page. Like the prototype, the
- * changelog leaves it out: the caller passes no `agentSetupHref` there. See design doc
- * content-tier-d.md §1/§2.3-2.8 for every other decision
- * this component makes versus the prototype (accessibility pattern, click-outside
- * handling, width-pinning, and a verified prototype colour bug it does NOT
- * reproduce).
+ * changelog leaves it out: the caller passes no `agentSetupHref` there.
+ * Where it departs from the prototype (accessibility pattern, click-outside
+ * handling, width-pinning, a prototype colour bug it does NOT reproduce) is
+ * deliberate.
  */
 export function PmSplit({
   markdownUrl,
@@ -65,7 +63,7 @@ export function PmSplit({
   }, [markdownUrl]);
 
   // Drives BOTH .cy-doc-pm-main and .cy-doc-pm-row-copy from one state, so they
-  // change and revert together (docs.html:2049-2068's `[main, row].forEach`).
+  // change and revert together (the main and row buttons).
   const handleCopy = useCallback(async () => {
     if (copyTimeoutRef.current !== null) window.clearTimeout(copyTimeoutRef.current);
     setCopyState("loading");
@@ -76,7 +74,7 @@ export function PmSplit({
     } catch {
       setCopyState("error");
     } finally {
-      // 2000ms, transcribed from docs.html:2066.
+      // 2000ms, transcribed.
       copyTimeoutRef.current = window.setTimeout(() => setCopyState("idle"), 2000);
     }
   }, [fetchMarkdown]);
@@ -90,15 +88,14 @@ export function PmSplit({
   const closeMenu = useCallback(() => setOpen(false), []);
 
   const handleViewMarkdown = useCallback(() => {
-    // docs.html:2103-2108's viewPageMd() also closes the menu before opening the
+    // the design's viewPageMd() also closes the menu before opening the
     // overlay; copyPageMd() (above) deliberately does NOT close it, so the row can
     // show its own "Copied to clipboard" feedback in place.
     closeMenu();
     viewDialogRef.current?.open();
   }, [closeMenu]);
 
-  // Click-outside-to-close, scoped to this instance — see design doc §2.3 for why
-  // this removes the need for the prototype's 250ms timing guard entirely.
+  // Click-outside-to-close, scoped to this instance: this removes the need for the prototype's 250ms timing guard entirely.
   useEffect(() => {
     if (!open) return;
     function onPointerDown(event: PointerEvent) {
@@ -109,7 +106,7 @@ export function PmSplit({
     return () => document.removeEventListener("pointerdown", onPointerDown);
   }, [open]);
 
-  // Escape closes the menu and returns focus to the caret (docs.html:2101 only
+  // Escape closes the menu and returns focus to the caret (the design only
   // closes; it never manages focus at all).
   useEffect(() => {
     if (!open) return;

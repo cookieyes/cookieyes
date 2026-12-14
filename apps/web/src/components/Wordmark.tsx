@@ -3,8 +3,8 @@
  * 154×25 viewBox the landing nav uses).
  *
  * Inline rather than an <img> to public/figma-logos/cookieyes-wordmark.svg because
- * the design recolours it per theme — the lettering becomes #ECEDEF in dark and the
- * "Y" mark turns white — which an external SVG cannot pick up. The lettering is driven
+ * the design recolours it per theme: the lettering becomes #ECEDEF in dark and the
+ * "Y" mark turns white, which an external SVG cannot pick up. The lettering is driven
  * by --cy-doc-wordmark, the mark by --cy-doc-mark and --cy-doc-mark-b.
  *
  * NOTE: src/app/sections/SiteNav.tsx carries the same paths inline for the landing

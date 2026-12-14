@@ -4,8 +4,8 @@
     "installation",
     "quick-start",
     "configuration",
-    "self-hosted",
-    "which-api"
+    "which-api",
+    "self-hosted"
   ],
   "defaultOpen": true,
   "collapsible": false

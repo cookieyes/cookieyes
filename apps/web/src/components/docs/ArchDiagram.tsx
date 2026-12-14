@@ -35,13 +35,29 @@ export function ArchBox({ tone, children }: { tone?: ArchTone | undefined; child
 }
 
 /**
- * Directional connector. `aria-hidden` because the arrow is decorative — the
- * reading order of the boxes already carries the direction.
+ * Directional connector. The glyph is `aria-hidden` because the reading order of the boxes
+ * already carries the direction; a `label` ("renders", "imports from") names the relationship
+ * and is read out.
  */
-export function ArchArrow({ direction = "right" }: { direction?: "right" | "down" }) {
+export function ArchArrow({
+  direction = "right",
+  label,
+}: {
+  direction?: "right" | "down";
+  label?: string | undefined;
+}) {
+  const glyph = direction === "down" ? "↓" : "→";
+  if (!label) {
+    return (
+      <span className="cy-doc-arch-arrow" aria-hidden="true">
+        {glyph}
+      </span>
+    );
+  }
   return (
-    <span className="cy-doc-arch-arrow" aria-hidden="true">
-      {direction === "down" ? "↓" : "→"}
+    <span className="cy-doc-arch-arrow">
+      <span aria-hidden="true">{glyph}</span>{" "}
+      <span className="cy-doc-arch-arrow-label">{label}</span>
     </span>
   );
 }

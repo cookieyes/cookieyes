@@ -6,7 +6,7 @@
  * `/docs/react`, `/docs/vue`, `/docs/nuxt`, `/docs/svelte`, `/docs/sveltekit`, `/docs/astro` and
  * `/docs/core`
  * (scripts/generate-framework-docs.mjs). A page's framework
- * is therefore the first path segment, and nothing else — no stored preference decides
+ * is therefore the first path segment, and nothing else: no stored preference decides
  * what a URL shows, which is what makes a docs link mean the same thing for everyone who
  * opens it.
  */
@@ -65,7 +65,7 @@ export function sharedPath(wrapperPath: string): string {
  * Resolves an absolute docs link written in a shared body for the framework the reader
  * is on.
  *
- * Bodies link the way they always did — `/docs/hooks/use-consent` — so that authors never
+ * Bodies link the way they always did, `/docs/hooks/use-consent`, so that authors never
  * think about frameworks when cross-referencing. At render time that becomes
  * `/docs/<framework>/hooks/use-consent` if the page exists there. If it does not (a
  * JavaScript reader following a link to a React hook), the link goes to the first
@@ -106,8 +106,8 @@ export function resolveDocsHref(
 // ---------------------------------------------------------------------------------------
 // Plain-text form of what remark-framework-docs does to the syntax tree. Used where the
 // composed page is wanted as Markdown rather than HTML: the raw-Markdown route behind
-// "Copy as Markdown". Kept deliberately narrow — <Framework> blocks are authored
-// blank-line delimited — and kept next to the plugin's rules so the two cannot drift apart
+// "Copy as Markdown". Kept deliberately narrow: <Framework> blocks are authored
+// blank-line delimited, and kept next to the plugin's rules so the two cannot drift apart
 // in what they mean.
 // ---------------------------------------------------------------------------------------
 
@@ -157,7 +157,7 @@ export function composeMarkdown(body: string, framework: Framework): string {
   let out = body.replace(FRONTMATTER, "");
 
   // Blocks nest (a React-and-Next section with a Next-only recipe inside), so resolve from
-  // the inside out until none are left — the same result the tree-based plugin produces.
+  // the inside out until none are left: the same result the tree-based plugin produces.
   for (;;) {
     const next = out.replace(BLOCK, (_m, when: string, inner: string) =>
       when.split(/\s+/).includes(framework) ? `${inner}\n` : "",

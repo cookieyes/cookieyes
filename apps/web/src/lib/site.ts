@@ -71,3 +71,11 @@ export const TRACKING_ENABLED =
 
 /** The page the playground loads in its iframe, which shows the SDK's own demo banner. */
 export const PLAYGROUND_PREVIEW_PATH = "/playground/preview";
+
+/** The skill an AI agent reads to install the banner, served by the agent-skills route. */
+export const INSTALL_SKILL_PATH = "/.well-known/agent-skills/install-consent-banner/SKILL.md";
+
+export const INSTALL_SKILL_URL = `${SITE_URL}${INSTALL_SKILL_PATH}`;
+
+/** The prompt the hero's "Install with your AI agent" pill copies. */
+export const AGENT_INSTALL_PROMPT = `Install CookieYes in my app: ${INSTALL_SKILL_URL}`;

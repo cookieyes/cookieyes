@@ -2,7 +2,7 @@ import type { BaseLayoutProps } from "fumadocs-ui/layouts/shared";
 import { Wordmark } from "@/components/Wordmark";
 
 /**
- * Chrome shared by every Fumadocs layout — the docs shell today, and any future
+ * Chrome shared by every Fumadocs layout: the docs shell today, and any future
  * layout that should carry the same header.
  *
  * The three sections and their order come straight from the design: SDKs,
@@ -10,7 +10,7 @@ import { Wordmark } from "@/components/Wordmark";
  *
  * No version badge: the design carried a "v1.4 stable" pill in an earlier revision
  * and dropped it in the current one (its .ver-badge rule is now dead CSS). The
- * sidebar's Version select is a separate control and still to come.
+ * sidebar's Version select is a separate control (see VersionSelect).
  */
 export function baseOptions(): BaseLayoutProps {
   return {
@@ -24,7 +24,7 @@ export function baseOptions(): BaseLayoutProps {
       url: "/",
     },
     // `on: "nav"` keeps these in the header only. Left at the default they are also
-    // rendered into the sidebar, which duplicates them below 1024px — and the design
+    // rendered into the sidebar, which duplicates them below 1024px, and the design
     // keeps the section nav visible at every width, so the sidebar copy is redundant.
     links: [
       { text: "SDKs", url: "/docs", active: "nested-url", on: "nav" },

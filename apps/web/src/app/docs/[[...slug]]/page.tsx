@@ -1,13 +1,13 @@
 // Notebook, not docs: the page components are paired with the layout they render
 // under, and src/app/docs/layout.tsx uses the notebook layout for its top header.
 import { getBreadcrumbItems } from "fumadocs-core/breadcrumb";
-import { findNeighbour } from "fumadocs-core/page-tree";
 import { DocsBody, DocsDescription, DocsPage, DocsTitle } from "fumadocs-ui/layouts/notebook/page";
 import { createRelativeLink } from "fumadocs-ui/mdx";
 import type { MDXComponents } from "mdx/types";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
-import type { ComponentProps } from "react";
+import { type ComponentProps, Fragment } from "react";
 import { MAIN_CONTENT_ID } from "@/app/SkipLink";
 import {
   ComponentPropsTable,
@@ -15,6 +15,7 @@ import {
 } from "@/components/docs/ComponentPropsTable";
 import { LinkedDescription } from "@/components/docs/LinkedDescription";
 import { PmSplit } from "@/components/docs/PmSplit";
+import { SidebarBadge } from "@/components/docs/SidebarBadge";
 import { TocFooter } from "@/components/docs/TocFooter";
 import { JsonLd } from "@/components/JsonLd";
 import { getMDXComponents } from "@/components/mdx";
@@ -27,6 +28,7 @@ import {
 } from "@/lib/framework-docs";
 import { pageMetadata, SITE_URL } from "@/lib/site";
 import { source } from "@/lib/source";
+import { findNeighbourInSection, withUnlistedPagesInTheirRoot } from "@/lib/unlisted-pages";
 
 /** Where the MDX for a page is served as raw Markdown. See app/api/md. */
 function markdownUrl(slugs: string[]): string {
@@ -109,6 +111,20 @@ function breadcrumbData(
   };
 }
 
+/**
+ * A neighbour's name as plain text. The sidebar tree carries a NEW / BETA chip inside
+ * `name`, which the footer link must not show, so the page's own title is used when the
+ * name is not already a string.
+ */
+function plainName(item: { name: React.ReactNode; url: string }): React.ReactNode {
+  if (typeof item.name === "string") return item.name;
+  const slugs = item.url
+    .replace(/^\/docs\/?/, "")
+    .split("/")
+    .filter(Boolean);
+  return source.getPage(slugs)?.data.title ?? item.name;
+}
+
 function issueUrl(title: string, url: string): string {
   const params = new URLSearchParams({
     title: `Docs: ${title}`,
@@ -135,7 +151,10 @@ export default async function Page(props: PageProps<"/docs/[[...slug]]">) {
   // - the whole section drops Fumadocs' previous/next footer, navigating instead by the
   //   index's cards and the sidebar's release list;
   // - a release page puts badges and summary directly under its h1, with no generic
-  //   chrome in between (design doc §2.6);
+  //   chrome in between, and a "Changelog" back link above it in place of the
+  //   breadcrumb;
+  // - no changelog page offers "Copy as Markdown": the design draws no title actions
+  //   on the index or on a release;
   // - the index has no folder above it, so its breadcrumb would only repeat its own
   //   title (the same rule hides the trail on every such page below);
   // - no changelog page offers "Edit page" or "Report issue": every one of them is
@@ -150,22 +169,26 @@ export default async function Page(props: PageProps<"/docs/[[...slug]]">) {
   // repeats the h1, so the trail is drawn only when it adds a parent. The Integrations
   // tab is a root folder the SDK menus do not list, which Fumadocs keeps in `fallback`.
   const breadcrumbOptions = { includePage: true, includeSeparator: true };
-  const tree = source.pageTree;
-  const trail =
-    getBreadcrumbItems(page.url, tree, breadcrumbOptions).length ||
-    (tree.fallback ? getBreadcrumbItems(page.url, tree.fallback, breadcrumbOptions).length : 0);
-  const showBreadcrumb = trail > 1;
+  // The same tree the layout hands the sidebar, so the trail counted here is the one drawn.
+  const tree = withUnlistedPagesInTheirRoot(source.pageTree);
+  const trailItems = (() => {
+    const own = getBreadcrumbItems(page.url, tree, breadcrumbOptions);
+    if (own.length) return own;
+    return tree.fallback ? getBreadcrumbItems(page.url, tree.fallback, breadcrumbOptions) : [];
+  })();
+  const trail = trailItems.length;
+  const showBreadcrumb = trail > 1 && !isReleasePage;
 
-  // Design's .pnav-b (docs.html:279-283) carries only a literal "Previous"/"Next"
-  // caption (`.nl`) and the neighbouring page's title (`.nt`) — never its description.
+  // The design's previous/next links carry only a literal "Previous"/"Next" caption and
+  // the neighbouring page's title, never its description.
   // Fumadocs' own Footer, left to compute previous/next itself, renders the real
   // frontmatter description there instead (verified against fumadocs-ui@16.15.1's
   // layouts/notebook/page/slots/footer.js: `item.description ?? t("Previous Page")`).
-  // findNeighbour is fumadocs-core's own supported way to look this up server-side —
-  // the same page-tree walk Footer's internal useFooterItems()+isActive() approximates,
-  // but ordered/rooted correctly — so `items` can be passed through DocsPage's real
-  // prop with the description forced to the design's literal caption instead.
-  const { previous, next } = findNeighbour(source.pageTree, page.url);
+  // findNeighbourInSection looks this up server-side with fumadocs-core's findNeighbour,
+  // and keeps an unlisted page's or an Integrations page's neighbours inside its own
+  // framework or tab (see src/lib/unlisted-pages.ts). So `items` can be passed through
+  // DocsPage's real prop with the description forced to the design's literal caption.
+  const { previous, next } = findNeighbourInSection(source.pageTree, page.url);
 
   // "react 0.9.0: Critical CSS, …" -> "react 0.9.0". Colon split, falling back to the whole
   // title if a release page is ever authored without one.
@@ -183,18 +206,53 @@ export default async function Page(props: PageProps<"/docs/[[...slug]]">) {
       <DocsPage
         toc={page.data.toc}
         full={page.data.full}
-        // The design shows the full trail including the current page —
-        // "Getting Started › Quickstart" — rather than the parent alone.
+        // The design shows the full trail including the current page
+        // ("Getting Started › Quickstart") rather than the parent alone.
         breadcrumb={{
           enabled: showBreadcrumb,
-          ...breadcrumbOptions,
-          className: "cy-doc-bc",
+          // Drawn here rather than by Fumadocs' own trail: its names come from the sidebar
+          // tree, where a page's NEW / BETA chip is part of the name.
+          component: (
+            <div className="cy-doc-bc flex items-center gap-1.5">
+              {trailItems.map((item, index) => {
+                const key = `${index}-${item.url ?? ""}`;
+                const name = item.url ? plainName({ name: item.name, url: item.url }) : item.name;
+                return (
+                  <Fragment key={key}>
+                    {index !== 0 && (
+                      <svg
+                        width="14"
+                        height="14"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        className="shrink-0"
+                        aria-hidden="true"
+                      >
+                        <path d="m9 18 6-6-6-6" />
+                      </svg>
+                    )}
+                    {item.url ? (
+                      <Link href={item.url} className="truncate">
+                        {name}
+                      </Link>
+                    ) : (
+                      <span className="truncate">{name}</span>
+                    )}
+                  </Fragment>
+                );
+              })}
+            </div>
+          ),
         }}
         tableOfContent={{
           // TOCItemsProps spreads unrecognized keys onto the rendered container
           // <div> (verified in fumadocs-ui's default.js), but its type is typed
           // as ComponentProps<'div'>, which has no index signature for data-*
-          // attributes — the cast reflects a real, verified runtime prop, not a
+          // attributes. The cast reflects a real, verified runtime prop, not a
           // type escape hatch for unrelated code.
           list: { "data-cy-toc-list": "" } as ComponentProps<"div">,
           footer: isChangelogSection ? undefined : (
@@ -206,27 +264,45 @@ export default async function Page(props: PageProps<"/docs/[[...slug]]">) {
         }}
         // Fumadocs' own default Footer renders unconditionally today with no class of
         // its own (verified: neither <footer> nor [data-footer] exist anywhere in its
-        // render tree — the theme.css selectors that used to target those matched
+        // render tree, so the theme.css selectors that used to target those matched
         // nothing). This restyles Fumadocs' own element, the same "restyle, don't
-        // rebuild" call the TOC rail and Steps rail already made — see design doc
-        // §2.6. `items` (below) now supplies previous/next explicitly instead of
-        // leaving Footer to compute — and render its description — itself.
+        // rebuild" call the TOC rail and Steps rail already made. `items` (below)
+        // supplies previous/next explicitly instead of leaving Footer to compute them,
+        // and render their descriptions, itself.
         footer={{
           enabled: !isChangelogSection,
           className: "cy-doc-pnav",
           items: {
-            previous: previous ? { ...previous, description: "Previous" } : undefined,
-            next: next ? { ...next, description: "Next" } : undefined,
+            previous: previous
+              ? { ...previous, name: plainName(previous), description: "Previous" }
+              : undefined,
+            next: next ? { ...next, name: plainName(next), description: "Next" } : undefined,
           },
         }}
       >
-        {/* Header: .bc (breadcrumb prop, above) → .ptitle[h1 + actions] → .pd → .pmeta → .phr,
-          matching docs.html's own runtime assembly (initPageMeta(), docs.html:2119-2168). */}
+        {/* Header order: breadcrumb (prop, above), then the title row (h1 and actions), then
+          the description. */}
         {/* The skip link's target. Fumadocs' own <main> is display: contents, which cannot
             be scrolled to, so the page title stands in for it. */}
+        {isReleasePage && (
+          <Link href="/docs/changelog" className="cy-doc-rl-back">
+            <svg
+              width="12"
+              height="12"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <polyline points="15 6 9 12 15 18" />
+            </svg>
+            Changelog
+          </Link>
+        )}
         <div className="cy-doc-ptitle" id={MAIN_CONTENT_ID}>
           {/* A release page's frontmatter title carries "react X.Y.Z: Headline" so the sidebar
-            and breadcrumb read like the prototype's changelog nav, but its own <h1> shows
+            and breadcrumb read like a changelog nav, but its own <h1> shows
             the bare version (the headline is already the summary's lead-in just below). */}
           {/* A framework page's h1 names its framework ("CSP for Next.js"), so the copies of a
             page under each framework don't share a heading. The sidebar and breadcrumb keep
@@ -234,27 +310,32 @@ export default async function Page(props: PageProps<"/docs/[[...slug]]">) {
           <DocsTitle>
             {isReleasePage ? releaseVersionLabel : page.data.title}
             {framework && <span className="cy-doc-h1-fw"> for {FRAMEWORK_LABEL[framework]}</span>}
+            {/* A visual chip: out of the heading's accessible name. */}
+            <span aria-hidden="true">
+              <SidebarBadge status={page.data.status} />
+            </span>
           </DocsTitle>
 
-          {/* .pm-split split-button (docs.html:157-179) — Copy as Markdown / caret / menu.
-            See design doc content-tier-d.md. */}
-          <div className="cy-doc-page-actions">
-            <PmSplit
-              markdownUrl={md}
-              agentSetupHref={framework ? `/docs/${framework}/ai-agents` : undefined}
-            />
-          </div>
+          {/* Split button: Copy as Markdown, then a caret opening the menu. */}
+          {!isChangelogSection && (
+            <div className="cy-doc-page-actions">
+              <PmSplit
+                markdownUrl={md}
+                agentSetupHref={framework ? `/docs/${framework}/ai-agents` : undefined}
+              />
+            </div>
+          )}
         </div>
 
-        {/* Suppressed on a release detail page (§2.6): frontmatter `description` is
+        {/* Suppressed on a release detail page: frontmatter `description` is
           retained there only for generateMetadata's SEO/social tags, never rendered,
           and <DocsBody> begins immediately after the h1 with <ReleaseBadges> etc. */}
         {!isReleasePage && (
           <>
-            {/* The design hyperlinks "Keep a Changelog" / "Semantic Versioning" inside .pd
-              (docs.html:1780). `description` is a plain frontmatter string reused as the SEO
-              meta description below, so the anchors are applied at render — see
-              LinkedDescription. A description with no known phrase renders unchanged. */}
+            {/* The design hyperlinks "Keep a Changelog" and "Semantic Versioning" inside the
+              description. `description` is a plain frontmatter string reused as the SEO
+              meta description below, so the anchors are applied at render (see
+              LinkedDescription). A description with no known phrase renders unchanged. */}
             <DocsDescription className="cy-doc-pd">
               <LinkedDescription text={page.data.description ?? ""} />
             </DocsDescription>

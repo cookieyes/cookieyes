@@ -2,18 +2,17 @@ import type { Metadata } from "next";
 import "./landing.css";
 import { JsonLd } from "@/components/JsonLd";
 import { pageMetadata, SITE_NAME, SITE_URL } from "@/lib/site";
-import { InstallCommandCopy } from "./InstallCommandCopy";
 import { MobileMenu } from "./MobileMenu";
+import { MobileMenuGitHub } from "./MobileMenuGitHub";
 import { LandingMotion } from "./motion/LandingMotion";
 import { SearchTriggers } from "./SearchTriggers";
 import { MAIN_CONTENT_ID } from "./SkipLink";
 import { BuiltToLast } from "./sections/BuiltToLast";
-import { FAQ_ITEMS, Faq } from "./sections/Faq";
+import { FAQ_ITEMS } from "./sections/faq-items";
 import { GridFrame } from "./sections/GridFrame";
 import { Hero } from "./sections/Hero";
 import { OwnTheRecord } from "./sections/OwnTheRecord";
 import { Performance } from "./sections/Performance";
-import { Playground } from "./sections/Playground";
 import { SiteFooter } from "./sections/SiteFooter";
 import { SiteNav } from "./sections/SiteNav";
 import { StartWithInstall } from "./sections/StartWithInstall";
@@ -79,7 +78,7 @@ const STRUCTURED_DATA = {
  * The landing page: the design's sections in the design's order, plus the two headless
  * components that give the ported markup its behaviour and motion.
  *
- * The wrapper's classes are the design's own appearance switches — `cy-page` scopes the
+ * The wrapper's classes are the design's own appearance switches: `cy-page` scopes the
  * design's body-level rules to this subtree, `cy-light` selects the light theme, and
  * `cy-nolines` hides the decorative section rules.
  */
@@ -87,21 +86,18 @@ export default function LandingPage() {
   return (
     <div className="cy-page cy-light cy-nolines">
       <JsonLd data={STRUCTURED_DATA} />
-      <InstallCommandCopy />
       <SearchTriggers />
       <LandingMotion />
       <GridFrame />
       <SiteNav />
-      <MobileMenu />
+      <MobileMenu github={<MobileMenuGitHub />} />
       <main id={MAIN_CONTENT_ID}>
         <Hero />
-        <Playground />
         <Performance />
         <WhatItDoes />
         <WorksWithYourStack />
         <OwnTheRecord />
         <BuiltToLast />
-        <Faq />
         <StartWithInstall />
       </main>
       <SiteFooter />

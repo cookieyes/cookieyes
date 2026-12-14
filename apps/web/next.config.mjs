@@ -2,7 +2,7 @@ import { createMDX } from "fumadocs-mdx/next";
 
 /**
  * The Content-Security-Policy: every origin a page may load from. It is enforced, and the
- * browser also posts each thing it blocks to /api/csp-report, which logs it — search the
+ * browser also posts each thing it blocks to /api/csp-report, which logs it: search the
  * runtime logs for "csp-violation" to see what was stopped, and add an origin here if a
  * service the site relies on starts loading from somewhere new.
  *
@@ -75,8 +75,8 @@ const config = {
 
   /**
    * The docs moved under a framework root: `/docs/<section>/…` is now
-   * `/docs/{nextjs,react,core}/<section>/…`. These keep every old link working — the ones
-   * in READMEs, issues and bookmarks — by sending them to the default framework, or to the
+   * `/docs/{nextjs,react,core}/<section>/…`. These keep every old link working: the ones
+   * in READMEs, issues and bookmarks: by sending them to the default framework, or to the
    * one a `?pkg=` link asked for. Sections that exist under one framework only still land
    * on the default; the page then offers the framework that has it.
    */
@@ -178,7 +178,7 @@ const config = {
       },
       {
         source: `/docs/${fw}/rendering-and-selector-contract`,
-        destination: `/docs/${fw}/styling/part-and-state-contract`,
+        destination: `/docs/${fw}/rendering`,
         permanent: true,
       },
     ]);
@@ -217,7 +217,7 @@ const config = {
   },
 
   /**
-   * A miss on a file — an image, a font, a stylesheet — answers in plain text instead of
+   * A miss on a file, an image, a font, a stylesheet, answers in plain text instead of
    * rendering the whole 404 page into something that only wanted bytes.
    *
    * `fallback` is the last stage of routing: real files and every route are matched first,

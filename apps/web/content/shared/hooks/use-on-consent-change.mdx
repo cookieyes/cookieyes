@@ -160,6 +160,100 @@ Use `"change"` for loading things, so re-saving the same choices does not run yo
 
 The first call happens when the component mounts, with `isInitial: true` and the visitor's saved state. That is how a returning visitor who accepted last week still gets analytics today. On that first call `changedCategories` is empty, so check `categories`, as the example above does. If you only check `changedCategories`, returning visitors are never handled.
 
+## Callbacks outside a component
+
+`useOnConsentChange` lives and dies with a component. For a callback that must outlive any component, such as one in a plain module, call `getCookieYes().on(type, listener, options?)` from browser code instead. It takes the same `type`, `listener` and `options` as the hook, calls the listener once straight away with `isInitial: true`, and returns a function that unsubscribes. Nothing unsubscribes it for you, so call that function when you no longer need the callback. [Low-level hooks](/docs/hooks/low-level-hooks) covers `getCookieYes()` and when it is safe to call.
+
+<Framework when="nextjs react">
+
+```ts title="src/lib/analytics-consent.ts"
+import { getCookieYes } from "@cookieyes/react";
+
+/** Whatever starts analytics in your app. Safe to call more than once. */
+declare function loadAnalytics(): void;
+
+export function watchAnalyticsConsent() {
+  const unsubscribe = getCookieYes().on("change", ({ categories }) => {
+    if (categories.analytics) loadAnalytics();
+  }, { category: "analytics" });
+  return unsubscribe;
+}
+```
+
+</Framework>
+
+<Framework when="vue">
+
+```ts title="src/lib/analytics-consent.ts"
+import { getCookieYes } from "@cookieyes/vue";
+
+/** Whatever starts analytics in your app. Safe to call more than once. */
+declare function loadAnalytics(): void;
+
+export function watchAnalyticsConsent() {
+  const unsubscribe = getCookieYes().on("change", ({ categories }) => {
+    if (categories.analytics) loadAnalytics();
+  }, { category: "analytics" });
+  return unsubscribe;
+}
+```
+
+</Framework>
+
+<Framework when="nuxt">
+
+```ts title="src/lib/analytics-consent.ts"
+/** Whatever starts analytics in your app. Safe to call more than once. */
+declare function loadAnalytics(): void;
+
+export function watchAnalyticsConsent() {
+  const unsubscribe = getCookieYes().on("change", ({ categories }) => {
+    if (categories.analytics) loadAnalytics();
+  }, { category: "analytics" });
+  return unsubscribe;
+}
+```
+
+</Framework>
+
+<Framework when="svelte">
+
+```ts title="src/lib/analytics-consent.ts"
+import { getCookieYes } from "@cookieyes/svelte";
+
+/** Whatever starts analytics in your app. Safe to call more than once. */
+declare function loadAnalytics(): void;
+
+export function watchAnalyticsConsent() {
+  const unsubscribe = getCookieYes().on("change", ({ categories }) => {
+    if (categories.analytics) loadAnalytics();
+  }, { category: "analytics" });
+  return unsubscribe;
+}
+```
+
+</Framework>
+
+<Framework when="sveltekit">
+
+```ts title="src/lib/analytics-consent.ts"
+import { getCookieYes } from "@cookieyes/sveltekit";
+
+/** Whatever starts analytics in your app. Safe to call more than once. */
+declare function loadAnalytics(): void;
+
+export function watchAnalyticsConsent() {
+  const unsubscribe = getCookieYes().on("change", ({ categories }) => {
+    if (categories.analytics) loadAnalytics();
+  }, { category: "analytics" });
+  return unsubscribe;
+}
+```
+
+</Framework>
+
+`getCookieYes()` throws if it runs before the CookieYes runtime exists, so call it only from code that runs in the browser after CookieYes has been set up, never during server rendering. [Low-level hooks](/docs/hooks/low-level-hooks) lists the exact error for your framework.
+
 ## Common mistakes
 
 **Analytics never loads for a returning visitor.**

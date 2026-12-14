@@ -1,6 +1,7 @@
 {
   "title": "Headless primitives",
   "pages": [
+    "index",
     "banner",
     "preferences",
     "opt-out"

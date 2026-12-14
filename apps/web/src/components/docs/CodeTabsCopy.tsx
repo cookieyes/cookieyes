@@ -14,9 +14,9 @@ import { writeToClipboard } from "./clipboard";
 /**
  * Tracks whether the current `pre` (mdx.tsx's `DocsPre`, below) sits inside a tabbed
  * code group (CodeBlockTabsWithCopyContext) or stands alone. The standalone case keeps
- * Fumadocs' own icon-only copy button unchanged (an accepted, unrelated gap — see
+ * Fumadocs' own icon-only copy button unchanged (an accepted, unrelated gap: see
  * theme.css's `.cy-doc-cb button` comment); the tabbed case gets exactly one copy
- * control, moved into the tab bar itself (docs.html:534-545, `.ct` + `.cp`), so
+ * control, moved into the tab bar itself, so
  * suppressing each pane's own button here keeps the two from doubling up.
  */
 const InsideCodeTabsContext = createContext(false);
@@ -32,20 +32,20 @@ export function CodeBlockTabsWithCopyContext(props: ComponentProps<typeof CodeBl
 
 /**
  * mdx.tsx's `pre` mapping, factored out into its own "use client" module because it
- * needs to read InsideCodeTabsContext — mdx.tsx itself has no "use client" directive
+ * needs to read InsideCodeTabsContext: mdx.tsx itself has no "use client" directive
  * (it is composed into the server-rendered docs page), and hooks are only valid in a
  * client module.
  *
  * `allowCopy` is always `false` here, for both the tabbed and standalone case: the
- * design's `.cp` (docs.html:209-211) is a bordered "Copy"/"Copied!" TEXT button, not
+ * design's `.cp` is a bordered "Copy"/"Copied!" TEXT button, not
  * Fumadocs' own icon-only `CopyButton` (codeblock.js) that `allowCopy: true` would
- * render — that gap used to be accepted for standalone blocks only (this comment's
+ * render: that gap used to be accepted for standalone blocks only (this comment's
  * previous revision), but the design wants the same text button on every snippet, not
  * just tabbed ones. The tabbed case already supplies its own via
  * `CodeTabsCopyButton` (CodeBlockTabsList, mdx.tsx); the standalone case gets its own
  * copy of the same button through `Actions` below, since Fumadocs only exposes the
  * per-block `<pre>` to its OWN `CopyButton` (via an internal `containerRef` the
- * `Actions` render prop is never handed) — `useBlockCopyButton` below re-derives it
+ * `Actions` render prop is never handed): `useBlockCopyButton` below re-derives it
  * from the DOM instead, the same way `CodeTabsCopyButton` already had to.
  */
 export function DocsPre(props: ComponentProps<"pre">) {
@@ -62,7 +62,7 @@ export function DocsPre(props: ComponentProps<"pre">) {
   );
 }
 
-/** Fumadocs' own `Actions` slot (codeblock.js) — same position/backdrop classes it
+/** Fumadocs' own `Actions` slot (codeblock.js): same position/backdrop classes it
  * would otherwise wrap its own icon `CopyButton` in, holding our text button instead. */
 function StandaloneCopyActions({ className }: { className?: string }) {
   return (
@@ -76,9 +76,9 @@ function StandaloneCopyActions({ className }: { className?: string }) {
  * Shared "copy the block's own `<pre>`" logic behind both text copy buttons
  * (`CodeTabsCopyButton` below and `StandaloneCopyActions` above). `blockSelector` is
  * `.cy-doc-cb-tabs` for the tabbed case (the whole tab group; Radix `Tabs.Content`
- * unmounts inactive panes — verified against @radix-ui/react-tabs: `Presence
+ * unmounts inactive panes: verified against @radix-ui/react-tabs: `Presence
  * present={forceMount || isSelected}`, and Fumadocs' own CodeBlockTab never sets
- * forceMount — so exactly one `<pre>` exists under it at a time) and `.cy-doc-cb` for
+ * forceMount, so exactly one `<pre>` exists under it at a time) and `.cy-doc-cb` for
  * the standalone case (the block's own figure).
  */
 function useBlockCopyButton(blockSelector: string) {
@@ -103,20 +103,20 @@ function useBlockCopyButton(blockSelector: string) {
       await writeToClipboard(clone.textContent ?? "");
     } catch {
       // Clipboard write can throw (permission denied, insecure context with no
-      // fallback available) — leave the button in its idle "Copy" state rather than
+      // fallback available): leave the button in its idle "Copy" state rather than
       // claiming success it did not have.
       return;
     }
     setCopied(true);
     if (timeoutRef.current !== null) window.clearTimeout(timeoutRef.current);
-    // 2000ms, transcribed from docs.html:2003.
+    // 2000ms, transcribed.
     timeoutRef.current = window.setTimeout(() => setCopied(false), 2000);
   }, [blockSelector]);
 
   return { buttonRef, copied, handleClick };
 }
 
-/** The design's `.cp` (docs.html:209-211): a bordered "Copy"/"Copied!" text button. */
+/** The design's `.cp`: a bordered "Copy"/"Copied!" text button. */
 function CopyTextButton({ blockSelector }: { blockSelector: string }) {
   const { buttonRef, copied, handleClick } = useBlockCopyButton(blockSelector);
   return (
@@ -133,7 +133,7 @@ function CopyTextButton({ blockSelector }: { blockSelector: string }) {
 }
 
 /**
- * The design's `.cp` inside `.ct` (docs.html:539, 551): one text-labelled Copy
+ * The design's `.cp` inside `.ct`: one text-labelled Copy
  * control per tabbed block, sitting in the tab bar and copying whichever tab is
  * currently active.
  */

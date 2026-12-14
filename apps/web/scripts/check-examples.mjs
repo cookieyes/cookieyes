@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 // Type-checks the ts/tsx fences inside an enable-listed set of MDX doc pages against the real,
-// built @cookieyes/* SDK types. Compile-only — nothing is rendered or executed.
+// built @cookieyes/* SDK types. Compile-only: nothing is rendered or executed.
 // See ai-context/designs/getting-started-pages.md §2.5 for the design; §7 for the exact contract.
 //
 // The pages live in content/shared and are published once per framework
 // (scripts/generate-framework-docs.mjs). A body is therefore checked once per framework it
 // is published under, after the same two transformations the build applies for that
-// framework — <Framework when="…"> blocks resolved, `@cookieyes/nextjs|react` swapped to the
+// framework: <Framework when="…"> blocks resolved, `@cookieyes/nextjs|react` swapped to the
 // framework's package (src/lib/remark-framework-docs.ts). A Vue, Nuxt, Svelte, SvelteKit or Astro
 // page is never swapped, and fails here if a React fence (or, on a Svelte, SvelteKit or Astro
 // page, a Vue one) is left in it. A swap that produced code which does not compile fails here, not in front
@@ -33,7 +33,7 @@ const runDir = partial ? join(outDir, `run-${process.pid}`) : outDir;
 // skill that stops compiling after an API change must fail the build, not ship.
 const skillsDir = join(webRoot, "..", "..", "skills");
 
-// Enable-list. Expand this array to bring more pages under the harness — see design §2.5 for why
+// Enable-list. Expand this array to bring more pages under the harness: see design §2.5 for why
 // this is a plain array and not a frontmatter flag.
 const ENABLED_FILES = [
   "getting-started/installation.mdx",
@@ -53,6 +53,7 @@ const ENABLED_FILES = [
   "store/build-your-own-ui.mdx",
   "store/build-an-adapter.mdx",
   "migration.mdx",
+  "hooks/index.mdx",
   "hooks/use-consent.mdx",
   "hooks/use-consent-actions.mdx",
   "hooks/use-on-consent-change.mdx",
@@ -60,9 +61,12 @@ const ENABLED_FILES = [
   "hooks/low-level-hooks.mdx",
   "client-functions.mdx",
   "accessibility.mdx",
+  "headless/index.mdx",
+  "rendering.mdx",
   "headless/banner.mdx",
   "headless/preferences.mdx",
   "headless/opt-out.mdx",
+  "components/index.mdx",
   "components/cookie-banner.mdx",
   "components/cookie-preferences.mdx",
   "components/cookie-opt-out.mdx",
@@ -71,6 +75,10 @@ const ENABLED_FILES = [
   "components/gated-frame.mdx",
   "components/reload-notice.mdx",
   "troubleshooting.mdx",
+  "testing.mdx",
+  "glossary.mdx",
+  "typescript.mdx",
+  "architecture.mdx",
   "network-blocking.mdx",
   "embeds.mdx",
   "styling/overview.mdx",
@@ -98,6 +106,9 @@ const ENABLED_FILES = [
   "integrations/posthog.mdx",
   "integrations/segment.mdx",
   "integrations/custom-integration.mdx",
+  // translations.mdx is not listed yet: its samples import `@cookieyes/translations`, which
+  // this app does not depend on, so they cannot resolve here. Add that workspace dependency,
+  // fix the `core` samples that rely on an export the page never defines, then enable the page.
 ];
 
 const FENCE_OPEN_RE = /^```(\w+)(.*)$/;
@@ -141,7 +152,7 @@ function frameworksOf(source, relFile) {
 }
 
 function composeFor(source, framework) {
-  // Innermost blocks first, repeated until none remain — blocks nest.
+  // Innermost blocks first, repeated until none remain: blocks nest.
   let out = source;
   for (;;) {
     const next = out.replace(BLOCK, (_m, when, inner) =>
@@ -301,7 +312,7 @@ function resolveContained(groupDir, relPath, relFile, line) {
   const rel = relative(groupDir, target);
   if (rel === "" || rel === ".." || rel.startsWith(`..${sep}`)) {
     throw new Error(
-      `[check-examples] ${relFile}:${line} — fence title ${JSON.stringify(relPath)} resolves ` +
+      `[check-examples] ${relFile}:${line}: fence title ${JSON.stringify(relPath)} resolves ` +
         `outside the example directory. Titles must be relative paths inside the example, ` +
         `e.g. "app/layout.tsx".`,
     );
@@ -380,7 +391,7 @@ function writeBaseTsconfig() {
       skipLibCheck: true,
       isolatedModules: true,
       resolveJsonModule: true,
-      // Pulls in next/types/global.d.ts (declare module '*.css' {}) — see design §2.5.
+      // Pulls in next/types/global.d.ts (declare module '*.css' {}): see design §2.5.
       types: ["next"],
     },
   };
@@ -442,7 +453,7 @@ function reportFailure(error, relFile, variant, group) {
   process.stderr.write(String(error.stdout ?? ""));
   process.stderr.write(String(error.stderr ?? ""));
   process.stderr.write(
-    `\n[check-examples] FAILED: ${relFile} as ${variant} (heading group ${group.sectionId}) — ` +
+    `\n[check-examples] FAILED: ${relFile} as ${variant} (heading group ${group.sectionId}); ` +
       `${group.files.map((f) => f.relPath).join(", ")}\n`,
   );
 }
@@ -833,7 +844,7 @@ function main() {
     // skipped with a clear warning rather than crashing the whole run. Once
     // the page lands it is picked up automatically on the next run.
     if (!existsSync(absFile)) {
-      console.warn(`[check-examples] WARNING: skipping "${relFile}" — file does not exist yet.`);
+      console.warn(`[check-examples] WARNING: skipping "${relFile}"; file does not exist yet.`);
       continue;
     }
     const source = readFileSync(absFile, "utf8");

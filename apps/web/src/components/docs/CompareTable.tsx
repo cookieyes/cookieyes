@@ -33,7 +33,7 @@ interface CompareColumn {
   id: string;
   /** Column heading. */
   label: ReactNode;
-  /** Tints the heading in the accent colour — use for the CookieYes column. */
+  /** Tints the heading in the accent colour: use for the CookieYes column. */
   highlight?: boolean;
 }
 

@@ -1,0 +1,36 @@
+---
+title: Glossary
+description: The terms the CookieYes docs use, such as category, committed consent, regulation, mode and gating, each defined in a sentence or two.
+frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit, astro, core]
+---
+
+The words the docs use, in alphabetical order.
+
+| Term | Definition |
+| --- | --- |
+| <span id="adapter" />**Adapter** | A package that connects the consent engine to one framework, such as `@cookieyes/react`, `@cookieyes/vue` or `@cookieyes/svelte`. An adapter holds wiring, not consent logic. See [Architecture overview](/docs/architecture). |
+| <span id="banner" />**Banner** | The first surface a visitor sees. Under GDPR it offers Accept All, Reject All and Customise; under CCPA it offers Do Not Sell. It shows until the visitor chooses. You can restyle it, or build your own from the same state. |
+| <span id="category" />**Category** | A group of cookies and scripts that a visitor allows or blocks together. The built-in five are `necessary`, `functional`, `analytics`, `performance` and `advertisement`. `necessary` is required and always on. You can define your own list with the `categories` option. See [Configuration](/docs/getting-started/configuration). |
+| <span id="committed-consent" />**Committed consent** | The consent that is saved, changing only when the visitor accepts, rejects or saves. It is what your code should gate on. Compare with [live values](#live-values). |
+| <span id="consent-id" />**Consent ID** | A random id kept in the visitor's consent cookie. Records are filed under it, so a visitor who quotes it lets you find theirs. |
+| <span id="consent-record" />**Consent record** | One decision, as stored. It carries the visitor's `consentId`, what they chose, the regulation, a fingerprint of the categories they saw, and whether their browser sent Global Privacy Control. In self-hosted mode each record is also sent to your server. See [Self-hosted mode](/docs/getting-started/self-hosted). |
+| <span id="cookie-only-mode" />**Cookie-only mode** | The default `mode`. The choice is kept in the visitor's browser cookie and nothing is sent to a server. The other mode is self-hosted. |
+| <span id="gating" />**Gating** | Holding back a script, a frame or a request until its category is allowed. The SDK gates the ready-made [integrations](/docs/integrations) for you, and you can gate your own scripts and embeds. See [Embeds](/docs/embeds) and [Network blocking](/docs/network-blocking). |
+| <span id="global-privacy-control-gpc" />**Global Privacy Control (GPC)** | A signal a browser sends to say the visitor opts out of sale or sharing of their data. Under `"CCPA"` the SDK starts such a visitor opted out until they choose. `region.honorGpc: false` turns this off. |
+| <span id="google-consent-mode" />**Google Consent Mode** | Google's way of telling its tags what a visitor allowed. Each category lists the signals it governs, such as `analytics_storage` or `ad_storage`, and the SDK sends them to Google when consent loads and on every decision. |
+| <span id="hook" />**Hook** | A function in a framework adapter that reads or changes consent from your own code, such as `useConsent()`. Vue and Svelte use the same names for their own reactive form. The Astro adapter has client functions instead. |
+| <span id="live-values" />**Live values** | The current state of the switches in the preferences dialog, before the visitor presses Save. Reading them is useful for drawing the dialog, and wrong for loading a script. |
+| <span id="mode" />**Mode** | How a decision is kept: `"cookie-only"` in the browser alone, or `"self-hosted"` in the browser and on your server. |
+| <span id="part" />**Part** | A named piece of the SDK's markup, set as a `data-cy-part` attribute, such as `accept-all`. Parts are the stable way to style the banner with CSS. See [Part & state contract](/docs/styling/part-and-state-contract). |
+| <span id="preferences-dialog" />**Preferences dialog** | The surface where a visitor turns each category on or off, and saves. It opens from Customise on the banner, or from your own control. |
+| <span id="recall-button" />**Recall button** | A small floating button that reopens the preferences dialog after the visitor has chosen, so they can change their mind later. |
+| <span id="region" />**Region** | Where the visitor is. The `region` option maps a country to a regulation, so a European visitor can see a GDPR banner and a Californian one a CCPA banner on the same site. |
+| <span id="regulation" />**Regulation** | The privacy law the banner follows: `"GDPR"`, `"CCPA"` or `"DEFAULT"`. It decides the buttons shown and whether categories start off (GDPR) or on (CCPA). Set it once with `regulation`, or per visitor with `region`. |
+| <span id="reload-notice" />**Reload notice** | A small message that asks the visitor to reload the page. It appears when consent is withdrawn for a tool that cannot be switched off while it is running. |
+| <span id="self-hosted-mode" />**Self-hosted mode** | The `mode` in which every decision is also sent to your own server, so you hold the proof. See [Self-hosted mode](/docs/getting-started/self-hosted). |
+| <span id="taxonomy-hash" />**Taxonomy hash** | A fingerprint of the categories a visitor was shown. If you change a category id, or which one is required, the fingerprint changes and returning visitors are asked again. |
+
+## Next steps
+
+- [Architecture overview](/docs/architecture): how the packages fit together
+- [Accessibility](/docs/accessibility): how the surfaces behave for keyboard and screen-reader users

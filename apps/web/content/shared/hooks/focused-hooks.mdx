@@ -142,6 +142,8 @@ The category can also be a getter, such as `useConsentCategory(() => category)` 
 
 </Framework>
 
+`useConsentCategory` answers for one category. To depend on two, call it once for each and combine the results. When you want to run code on a change instead of render differently, use [`useOnConsentChange()`](/docs/hooks/use-on-consent-change).
+
 `useConsentCategory` reads the **saved** value, so a switch flipped in the dialog but not saved changes nothing here. For an `<iframe>` with a ready-made placeholder, [`GatedFrame`](/docs/components/gated-frame) does this for you.
 
 ## Which law applies, and why

@@ -1,7 +1,7 @@
 /**
  * The TOC footer: the page links, under the "On this page" list, scrolling with it.
  *
- * The design also puts a "Was this helpful?" vote here. It is not reproduced — there is
+ * The design also puts a "Was this helpful?" vote here. It is not reproduced: there is
  * no endpoint behind it, so it asked a question and discarded the answer.
  */
 export function TocFooter({ editUrl, issueUrl }: { editUrl: string; issueUrl: string }) {
@@ -38,7 +38,7 @@ function PencilIcon() {
 }
 
 /** The design's "Report issue" mark is a bell, not the GitHub octocat
- *  (docs.html:1867). Paths transcribed verbatim from the prototype. */
+ * . Paths transcribed verbatim from the prototype. */
 function BellIcon() {
   return (
     <svg
