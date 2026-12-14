@@ -26,13 +26,13 @@ import {
   resolveDocsHref,
   sharedPath,
 } from "@/lib/framework-docs";
-import { pageMetadata, SITE_URL } from "@/lib/site";
+import { IS_LIVE_SITE, pageMetadata, SITE_URL } from "@/lib/site";
 import { source } from "@/lib/source";
 import { findNeighbourInSection, withUnlistedPagesInTheirRoot } from "@/lib/unlisted-pages";
 
-/** Where the MDX for a page is served as raw Markdown. See app/api/md. */
+/** A page's Markdown address: its own address plus `.md` (proxy.ts rewrites it to app/api/md). */
 function markdownUrl(slugs: string[]): string {
-  return `/api/md${slugs.length ? `/${slugs.join("/")}` : ""}`;
+  return `/docs${slugs.length ? `/${slugs.join("/")}` : ""}.md`;
 }
 
 const REPO = "https://github.com/cookieyes/cookieyes";
@@ -321,6 +321,11 @@ export default async function Page(props: PageProps<"/docs/[[...slug]]">) {
             <div className="cy-doc-page-actions">
               <PmSplit
                 markdownUrl={md}
+                title={page.data.title}
+                framework={framework}
+                frameworkLabel={framework ? FRAMEWORK_LABEL[framework] : "CookieYes SDK"}
+                hasMarkdown
+                isLiveSite={IS_LIVE_SITE}
                 agentSetupHref={framework ? `/docs/${framework}/ai-agents` : undefined}
               />
             </div>

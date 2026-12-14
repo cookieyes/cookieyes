@@ -31,3 +31,19 @@ export function toTypeMap(options: MergedOption[]): Record<string, TypeNode> {
       .map((option) => [option.path, toTypeNode(option)]),
   );
 }
+
+/**
+ * The same rows as `toTypeMap`, as plain strings for the Markdown form of a reference table:
+ * deprecated options are left out and the type loses its redundant `| undefined`.
+ */
+export function toConfigMarkdownRows(options: MergedOption[]): string[][] {
+  return options
+    .filter((option) => option.deprecatedReplacement === undefined)
+    .map((option) => [
+      `\`${option.path}\``,
+      `\`${option.type.replace(/\s*\|\s*undefined$/, "")}\``,
+      option.required ? "Yes" : "No",
+      option.default ? `\`${option.default}\`` : "-",
+      option.description,
+    ]);
+}

@@ -42,7 +42,7 @@ const body = [
   "# Agent entry points",
   `# Docs index for LLMs: ${SITE_URL}/llms.txt`,
   `# Agent skills: ${SITE_URL}/.well-known/agent-skills/index.json`,
-  "# Markdown: send Accept: text/markdown to any page URL.",
+  "# Markdown: add .md to a page address, or send Accept: text/markdown.",
   "",
 ].join("\n");
 

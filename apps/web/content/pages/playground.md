@@ -1,6 +1,6 @@
 # Playground
 
-> This is the Markdown form of https://developers.cookieyes.com/playground. The docs index for agents is at /llms.txt. Every page is also available as Markdown: send `Accept: text/markdown` to the page URL.
+> This is the Markdown form of https://developers.cookieyes.com/playground. The docs index for agents is at /llms.txt. Every page is also available as Markdown: send `Accept: text/markdown` to the page URL, or add `.md` to a docs page address.
 
 Try the CookieYes banner before you install it. Change the settings, use the banner the way a visitor would, then copy the setup.
 

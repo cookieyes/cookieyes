@@ -46,4 +46,40 @@ describe("writeToClipboard", () => {
     fakeDom(true);
     await writeToClipboard("x");
   });
+
+  const denyApi = () =>
+    Object.defineProperty(globalThis, "navigator", {
+      value: {
+        clipboard: {
+          writeText: async () => {
+            throw new Error("denied");
+          },
+        },
+      },
+      configurable: true,
+    });
+
+  it("falls back to the textarea copy when the async Clipboard API is denied", async () => {
+    denyApi();
+    const removed = fakeDom(true);
+    await writeToClipboard("x");
+    assert.equal(removed.length, 1);
+  });
+
+  it("rejects when the Clipboard API is denied and the fallback also fails, removing the textarea", async () => {
+    denyApi();
+    const removed = fakeDom(false);
+    await assert.rejects(writeToClipboard("x"));
+    assert.equal(removed.length, 1);
+  });
+
+  it("cleans up the fallback textarea when the copy command throws", async () => {
+    Object.defineProperty(globalThis, "navigator", { value: {}, configurable: true });
+    const removed = fakeDom(true);
+    globalThis.document.execCommand = () => {
+      throw new Error("blocked");
+    };
+    await assert.rejects(writeToClipboard("x"), /blocked/);
+    assert.equal(removed.length, 1);
+  });
 });

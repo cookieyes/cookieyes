@@ -1310,6 +1310,69 @@
   visibility: visible;
 }
 
+/* The main button's label for a remembered choice, shown before React has loaded. The
+   inline script in <head> copies the stored id onto <html>; these rules show that label
+   while the server-rendered copy state would otherwise be on screen. They apply only to
+   an id this page renders (:has), so a stale id leaves "Copy as Markdown" in place, and
+   stop once the component marks itself ready and takes over through data-active. Every
+   assistant id is named here; the test for the default action checks none is missing. */
+html[data-cy-doc-action="view"] .cy-doc-pm-main:not([data-ready]):has([data-action="view"])
+  .cy-doc-pm-main-state[data-action="copy"],
+html[data-cy-doc-action="chatgpt"]
+  .cy-doc-pm-main:not([data-ready]):has([data-action="chatgpt"])
+  .cy-doc-pm-main-state[data-action="copy"],
+html[data-cy-doc-action="claude"]
+  .cy-doc-pm-main:not([data-ready]):has([data-action="claude"])
+  .cy-doc-pm-main-state[data-action="copy"],
+html[data-cy-doc-action="t3"]
+  .cy-doc-pm-main:not([data-ready]):has([data-action="t3"])
+  .cy-doc-pm-main-state[data-action="copy"],
+html[data-cy-doc-action="v0"]
+  .cy-doc-pm-main:not([data-ready]):has([data-action="v0"])
+  .cy-doc-pm-main-state[data-action="copy"],
+html[data-cy-doc-action="cursor"]
+  .cy-doc-pm-main:not([data-ready]):has([data-action="cursor"])
+  .cy-doc-pm-main-state[data-action="copy"] {
+  visibility: hidden;
+}
+
+html[data-cy-doc-action="view"]
+  .cy-doc-pm-main:not([data-ready])
+  .cy-doc-pm-main-state[data-action="view"],
+html[data-cy-doc-action="chatgpt"]
+  .cy-doc-pm-main:not([data-ready])
+  .cy-doc-pm-main-state[data-action="chatgpt"],
+html[data-cy-doc-action="claude"]
+  .cy-doc-pm-main:not([data-ready])
+  .cy-doc-pm-main-state[data-action="claude"],
+html[data-cy-doc-action="t3"]
+  .cy-doc-pm-main:not([data-ready])
+  .cy-doc-pm-main-state[data-action="t3"],
+html[data-cy-doc-action="v0"]
+  .cy-doc-pm-main:not([data-ready])
+  .cy-doc-pm-main-state[data-action="v0"],
+html[data-cy-doc-action="cursor"]
+  .cy-doc-pm-main:not([data-ready])
+  .cy-doc-pm-main-state[data-action="cursor"] {
+  visibility: visible;
+}
+
+a.cy-doc-pm-main {
+  text-decoration: none;
+}
+
+.cy-doc-pm-tick {
+  display: flex;
+  margin-left: auto;
+  flex-shrink: 0;
+  color: var(--cy-doc-tx);
+  visibility: hidden;
+}
+
+.cy-doc-pm-row[aria-checked="true"] .cy-doc-pm-tick {
+  visibility: visible;
+}
+
 .cy-doc-pm-menu {
   position: absolute;
   top: calc(100% + 8px);
@@ -1327,6 +1390,16 @@
   flex-direction: column;
   gap: 2px;
   z-index: 60;
+  /* Bounded by the viewport so a short screen scrolls the menu instead of clipping it. */
+  max-height: min(70vh, 640px);
+  overflow-y: auto;
+}
+
+/* dvh tracks a collapsing mobile toolbar; browsers without it keep the vh bound above. */
+@supports (height: 1dvh) {
+  .cy-doc-pm-menu {
+    max-height: min(70dvh, 640px);
+  }
 }
 
 .cy-doc-pm-menu[data-open] {
@@ -1337,7 +1410,7 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  height: 56px;
+  min-height: 56px;
   padding: 8px 12px;
   border: none;
   border-radius: 8px;
@@ -1398,12 +1471,68 @@
   color: var(--cy-doc-gr);
 }
 
-/* sets border-color on .pm-tile, which has no `border` (only a
-   box-shadow ring): a no-op in the design itself. Recolouring the box-shadow
-   is the evidently-intended fix. */
+/* The tile has no border, only an inset box-shadow ring, so the copied
+   state recolours the ring instead. */
 .cy-doc-pm-row[data-copied] .cy-doc-pm-tile {
   background: var(--cy-doc-gr-bg);
   box-shadow: inset 0 0 0 1px var(--cy-doc-gr-bd);
+}
+
+.cy-doc-pm-divider {
+  height: 1px;
+  margin: 4px 4px;
+  background: var(--cy-doc-menu-bd);
+  flex-shrink: 0;
+}
+
+.cy-doc-pm-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.cy-doc-pm-group-h {
+  padding: 4px 12px 2px;
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  letter-spacing: 0.02em;
+  color: var(--cy-doc-tx3);
+}
+
+.cy-doc-pm-group-note {
+  padding: 0 12px 4px;
+  font-family: var(--font-ui);
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--cy-doc-tx3);
+}
+
+/* Shown for a few seconds when copying fails; the live region announces the same text. */
+.cy-doc-pm-error {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  max-width: min(320px, calc(100vw - 40px));
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--cy-doc-surface);
+  box-shadow: inset 0 0 0 1px var(--cy-doc-menu-bd);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--cy-doc-tx);
+  z-index: 50;
+}
+
+.cy-doc-pm-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 /* ── Markdown viewer modal ───────────────────────────────────────────────── */
@@ -3097,6 +3226,11 @@
     max-width: calc(100vw - 40px);
   }
 
+  .cy-doc-pm-error {
+    right: auto;
+    left: 0;
+  }
+
   /* Tables with three or more columns keep their natural width and scroll sideways. */
   .cy-doc-table:has(th:nth-child(3)) {
     width: max-content;
@@ -3140,7 +3274,10 @@
 .cy-doc-psw:focus-visible,
 .cy-doc-pdi:focus-visible,
 .cy-doc-card:focus-visible,
-.cy-doc-cl-more-btn:focus-visible {
+.cy-doc-cl-more-btn:focus-visible,
+.cy-doc-pm-main:focus-visible,
+.cy-doc-pm-caret:focus-visible,
+.cy-doc-pm-row:focus-visible {
   outline: 2px solid var(--cy-doc-ac);
   outline-offset: 2px;
 }
