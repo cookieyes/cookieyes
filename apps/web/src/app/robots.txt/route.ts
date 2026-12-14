@@ -37,7 +37,7 @@ const body = [
   ...RULES,
   "",
   `Sitemap: ${SITE_URL}/sitemap.xml`,
-  `Agentmap: ${SITE_URL}/.well-known/ai-catalog.json`,
+  `# Agentmap: ${SITE_URL}/.well-known/ai-catalog.json`,
   "",
   "# Agent entry points",
   `# Docs index for LLMs: ${SITE_URL}/llms.txt`,
