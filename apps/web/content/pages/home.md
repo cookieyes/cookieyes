@@ -1,6 +1,6 @@
 # CookieYes for Developers
 
-> This is the Markdown form of https://developers.cookieyes.com/. The docs index for agents is at /llms.txt. Every page is also available as Markdown: send `Accept: text/markdown` to the page URL.
+> This is the Markdown form of https://developers.cookieyes.com/. The docs index for agents is at /llms.txt. Every page is also available as Markdown: send `Accept: text/markdown` to the page URL, or add `.md` to a docs page address.
 
 ## Cookie consent that ships in your bundle
 

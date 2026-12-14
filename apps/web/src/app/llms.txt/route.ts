@@ -33,7 +33,7 @@ export function GET() {
     "",
     "> Open-source consent management for React, Next.js and plain JavaScript. The @cookieyes packages render a cookie banner, store the visitor's choice and load third-party tools only after consent. Apache-2.0 licensed, runs in your frontend, no hosted runtime required.",
     "",
-    `> Every page below is also available as Markdown: send \`Accept: text/markdown\` to the page URL. Agent skills: ${SITE_URL}/.well-known/agent-skills/index.json`,
+    `Every page below is also available as Markdown: add \`.md\` to its address, or send \`Accept: text/markdown\`. Agent skills: ${SITE_URL}/.well-known/agent-skills/index.json`,
     "",
     `- [Home](${SITE_URL}/): what the SDK does and how to start`,
     `- [Playground](${SITE_URL}/playground): try the banner before installing`,
