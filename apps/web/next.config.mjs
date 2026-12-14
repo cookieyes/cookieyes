@@ -132,9 +132,17 @@ const config = {
           },
         ],
       },
+      // A page's Markdown address is the page address plus `.md`. The `.md` responses set
+      // their own Link (rel="canonical" back to the page), so they are left out here.
       {
-        source: "/docs/:path*",
-        headers: [{ key: "Link", value: '</docs/:path*>; rel="alternate"; type="text/markdown"' }],
+        source: "/docs",
+        headers: [{ key: "Link", value: '</docs.md>; rel="alternate"; type="text/markdown"' }],
+      },
+      {
+        source: "/docs/:path((?!.*\\.md$).+)",
+        headers: [
+          { key: "Link", value: '</docs/:path.md>; rel="alternate"; type="text/markdown"' },
+        ],
       },
     ];
   },
