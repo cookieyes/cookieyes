@@ -33,6 +33,8 @@ export const PEER_FIELD_MAP = {
   svelte: "svelte",
   "@sveltejs/kit": "kit",
   astro: "astro",
+  "@tanstack/react-start": "start",
+  "@tanstack/react-router": "router",
 };
 
 /**
@@ -45,8 +47,13 @@ const IGNORED_PEERS = new Set(["@cookieyes/devtools"]);
  * Peers that a package's framework peer brings with it, per package. Nuxt depends on Vue itself,
  * so a Nuxt leg pins only `nuxt` and runs the Vue that Nuxt resolves: such a peer needs no floor
  * combination of its own, but a combination that does pin it must still satisfy its range.
+ * TanStack Start depends on an exact router release in the same way, so a Start leg pins the
+ * router that its Start release pins.
  */
-const SUPPLIED_BY_FRAMEWORK = { "@cookieyes/nuxt": new Set(["vue"]) };
+const SUPPLIED_BY_FRAMEWORK = {
+  "@cookieyes/nuxt": new Set(["vue"]),
+  "@cookieyes/tanstackstart": new Set(["@tanstack/react-router"]),
+};
 
 /** Combinations that actually claim to test `packageName` (Story 1 AC3 future-proofing). */
 function combinationsUnderTest(combinations, packageName) {
@@ -176,6 +183,10 @@ async function main() {
     { name: "@cookieyes/svelte", path: join(repoRoot, "sdk", "svelte", "package.json") },
     { name: "@cookieyes/sveltekit", path: join(repoRoot, "sdk", "sveltekit", "package.json") },
     { name: "@cookieyes/astro", path: join(repoRoot, "sdk", "astro", "package.json") },
+    {
+      name: "@cookieyes/tanstackstart",
+      path: join(repoRoot, "sdk", "tanstackstart", "package.json"),
+    },
   ].map(({ name, path }) => {
     const pkg = JSON.parse(readFileSync(path, "utf8"));
     return { name, peerDependencies: pkg.peerDependencies ?? {} };

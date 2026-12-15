@@ -1,0 +1,44 @@
+{
+  "name": "peer-matrix-example-app-tanstackstart",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "vite build",
+    "dev": "vite dev",
+    "start": "vite preview",
+    "test:behaviour": "vitest run --config tests/vitest.config.mts"
+  },
+  "dependencies": {
+    "@cookieyes/core": "__TARBALL_CORE__",
+    "@cookieyes/devtools": "__TARBALL_DEVTOOLS__",
+    "@cookieyes/tanstackstart": "__TARBALL_TANSTACKSTART__",
+    "@tanstack/react-router": "__ROUTER_VERSION__",
+    "@tanstack/react-start": "__START_VERSION__",
+    "react": "__REACT_VERSION__",
+    "react-dom": "__REACT_DOM_VERSION__"
+  },
+  "devDependencies": {
+    "@testing-library/dom": "10.4.1",
+    "@testing-library/react": "16.3.2",
+    "@types/node": "22.20.5",
+    "@types/react": "__TYPES_REACT_VERSION__",
+    "@types/react-dom": "__TYPES_REACT_DOM_VERSION__",
+    "@vitejs/plugin-react": "6.3.1",
+    "jsdom": "29.1.1",
+    "typescript": "6.0.3",
+    "vite": "8.3.8",
+    "vitest": "4.1.10"
+  },
+  "pnpm": {
+    "overrides": {
+      "@cookieyes/core": "__TARBALL_CORE__",
+      "@cookieyes/ui": "__TARBALL_UI__",
+      "@cookieyes/react": "__TARBALL_REACT__",
+      "@cookieyes/devtools": "__TARBALL_DEVTOOLS__",
+      "@cookieyes/tanstackstart": "__TARBALL_TANSTACKSTART__",
+      "@cookieyes/scripts": "__TARBALL_SCRIPTS__"
+    }
+  }
+}

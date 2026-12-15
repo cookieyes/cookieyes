@@ -72,7 +72,8 @@
         { "$ref": "#/$defs/nuxtVersionSet" },
         { "$ref": "#/$defs/svelteVersionSet" },
         { "$ref": "#/$defs/sveltekitVersionSet" },
-        { "$ref": "#/$defs/astroVersionSet" }
+        { "$ref": "#/$defs/astroVersionSet" },
+        { "$ref": "#/$defs/tanstackstartVersionSet" }
       ]
     },
     "nextReactVersionSet": {
@@ -136,6 +137,19 @@
         "adapterNode": { "type": "string" }
       }
     },
+    "tanstackstartVersionSet": {
+      "type": "object",
+      "required": ["start", "router", "react", "reactDom"],
+      "additionalProperties": false,
+      "properties": {
+        "start": { "type": "string" },
+        "router": { "type": "string" },
+        "react": { "type": "string" },
+        "reactDom": { "type": "string" },
+        "typesReact": { "type": "string" },
+        "typesReactDom": { "type": "string" }
+      }
+    },
     "assertionResult": {
       "type": "object",
       "required": ["name", "outcome"],
@@ -192,7 +206,7 @@
         "label": { "type": "string" },
         "app": {
           "type": "string",
-          "enum": ["next", "vue", "nuxt", "svelte", "sveltekit", "astro"]
+          "enum": ["next", "vue", "nuxt", "svelte", "sveltekit", "astro", "tanstackstart"]
         },
         "packagesUnderTest": { "type": "array", "items": { "type": "string" } },
         "requested": { "$ref": "#/$defs/versionSet" },
