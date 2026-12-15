@@ -1,6 +1,6 @@
 ---
 title: Amplitude
-description: Start Amplitude only after analytics consent, send events only with consent, and stop it and delete its data when consent is withdrawn.
+description: Start Amplitude only after analytics consent, send events only with consent, and stop it and delete its cookies and storage when consent is withdrawn.
 frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit, astro, core]
 ---
 
@@ -232,7 +232,6 @@ On withdrawal the recording stops, and Amplitude uploads once more what it recor
 - **What withdrawal does.** Amplitude is opted out and its automatic tracking and your `plugins` are removed. Its cookies `AMP_<key>` and `AMP_MKTG_<key>` (the first 10 characters of your API key) and what it keeps in localStorage, sessionStorage and IndexedDB are deleted. Events Amplitude had already queued are still sent. On withdrawal Amplitude logs a warning for each automatic tracking feature that was not on; they are harmless.
 - **Accepting again on the same page** starts a new anonymous identity, and the helpers and your `plugins` work at once. Amplitude's automatic tracking returns on the next page load.
 - **Calling Amplitude directly.** Only the helpers check consent. After a withdrawal, a direct call to Amplitude, such as `setUserId()`, can write its cookie again. Use the helpers, or set `reloadOnRevoke: true`.
-- **Withdrawal stops new tracking.** It does not delete data already in Amplitude.
 
 ## Check it works
 

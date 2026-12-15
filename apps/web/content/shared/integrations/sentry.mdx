@@ -4,7 +4,7 @@ description: Send Sentry error reports, tracing and Session Replay only with the
 frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit, astro, core]
 ---
 
-`sentryOptions()`, `sentry()` and `sentryReplay()` make your own Sentry setup follow the visitor's consent. Error reports, tracing and Session Replay wait for consent, and stop as soon as it is withdrawn, with no reload.
+`sentryOptions()`, `sentry()` and `sentryReplay()` make your own Sentry setup follow the visitor's consent. Error reports and tracing are gated on the performance category, Session Replay on performance and analytics. Withdrawal stops them at once, with no reload. You can also choose to send stripped error reports without consent.
 
 ## Set it up
 
@@ -78,6 +78,8 @@ export function setupConsent(app: App): void {
 }
 ```
 
+This is the `consent-manager.ts` from [Installation](/docs/getting-started/installation) with the integration added.
+
 </Framework>
 <Framework when="astro">
 
@@ -89,6 +91,8 @@ export default {
   integrations: [sentry(), sentryReplay()],
 } satisfies Partial<CookieYesConfig>;
 ```
+
+`integrations` holds functions, so it goes in `src/cookieyes.client.ts`, not in the Astro config, which reaches the browser as JSON and drops functions. The integration merges the two, so `regulation` and the rest of your configuration stay in `astro.config.ts` from [Installation](/docs/getting-started/installation).
 
 </Framework>
 <Framework when="nuxt">
@@ -102,6 +106,8 @@ export default defineAppConfig({
   },
 });
 ```
+
+`integrations` holds functions, so it goes in `app.config.ts`, not `nuxt.config.ts`. The module merges it with the `cookieyes` key in `nuxt.config.ts` from [Installation](/docs/getting-started/installation), where `regulation` and the rest of your configuration stay.
 
 </Framework>
 <Framework when="svelte">
@@ -117,6 +123,8 @@ export const config: CookieYesConfig = {
 };
 ```
 
+This is the `src/lib/cookieyes.ts` from [Installation](/docs/getting-started/installation) with the integration added.
+
 </Framework>
 <Framework when="sveltekit">
 
@@ -130,6 +138,8 @@ export const config: CookieYesConfig = {
   integrations: [sentry(), sentryReplay()],
 };
 ```
+
+This is the `src/lib/cookieyes.ts` from [Installation](/docs/getting-started/installation) with the integration added.
 
 </Framework>
 <Framework when="core">
@@ -206,8 +216,10 @@ import { sentryOptions } from "@cookieyes/scripts";
 import * as Sentry from "@sentry/vue";
 import { createApp } from "vue";
 import App from "./App.vue";
+import { setupConsent } from "./consent-manager";
 
 const app = createApp(App);
+setupConsent(app);
 
 Sentry.init(
   sentryOptions(
@@ -345,11 +357,11 @@ Sentry.init(
 
 </Framework>
 
-Keep `replayIntegration()` in your options: `sentryReplay()` starts it after consent, with your sample rates. A visitor who consented on an earlier page is read from the consent cookie, so errors from the first moment of the page are kept.
+Keep `replayIntegration()` in your options: `sentryReplay()` starts it after consent, with your sample rates.
 
 ### Choose what is sent without consent
 
-`onReject` is required, because the choice is yours. `"stop"` sends nothing until the visitor consents. `"minimal"` sends error reports without the user, IP address, cookies, headers, query string and breadcrumbs.
+`onReject` is required. `"stop"` sends nothing until the visitor consents. `"minimal"` sends error reports without the user, IP address, cookies, headers, query string and breadcrumbs.
 
 ## Options
 
@@ -359,25 +371,24 @@ The second argument of `sentryOptions()`:
 | --- | --- | --- |
 | `onReject` | required | `"stop"` or `"minimal"`, as above |
 | `categories` | the built-in five | The `categories` you give CookieYes, if you use your own |
-| `category` | `"performance"` | The category that gates error reports, tracing, logs, metrics and the visit report |
+| `category` | `"performance"` | The category that gates error reports, tracing, logs, metrics and sessions (Release Health) |
 | `replayCategory` | `["performance", "analytics"]` | The categories that gate Session Replay. Every one must be granted |
 
 To change a category, give the same value to `sentry({ category })` or `sentryReplay({ category })`. In development the console warns when the two differ.
 
 ## Good to know
 
-- **Withdrawal.** Error reports, tracing and its request headers, logs, metrics and the visit report stop at once, and Session Replay stops without sending what it has not uploaded. With `"minimal"`, stripped error reports go on, except on a page that started with consent: they stop until the next page. Accepting again starts everything again, with a new replay.
+- **Withdrawal.** Error reports, tracing and its request headers, logs, metrics and sessions (Release Health) stop at once, and Session Replay stops without sending what it has not uploaded. With `"minimal"`, stripped error reports go on, except on a page that started with consent: they stop until the next page. Accepting again starts everything again, with a new replay.
 - **Accepting in the middle of a page.** With `"minimal"`, Sentry keeps its minimal settings until the next page. The first replay upload can include the page address, load timings and web vitals measured before consent.
 - **Storage.** Session Replay keeps `sentryReplaySession` in sessionStorage while it records, and deletes it on withdrawal. With Sentry's default options, nothing else is stored.
 - **The feedback form.** Sentry's feedback widget sends a report when the visitor submits it, with or without consent.
-- **Sentry's Loader Script** cannot be gated this way. Load it only after consent, or use the npm package as above.
 <Framework when="nextjs nuxt sveltekit astro">
 - **The server.** This setup covers the browser. In Sentry's server config, set `dataCollection` to collect only what you need.
 </Framework>
 
 ## Check it works
 
-Open your site in a private window and filter the Network tab to `envelope`.
+Open your site in a private window and filter the Network tab to `envelope`. While testing, set `tracesSampleRate` and `replaysSessionSampleRate` to `1` and throw a test error at each step.
 
 1. Before a decision: no request with `"stop"`, only error reports with `"minimal"`. Requests to your own API carry no `sentry-trace` header.
 2. Accept: error reports, traces and replay uploads are sent.
