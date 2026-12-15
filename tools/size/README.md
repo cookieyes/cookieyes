@@ -42,6 +42,8 @@ one component that mounts the SDK:
 | `with-sveltekit` | `sveltekit` | `@cookieyes/sveltekit`'s handle, `loadConsent`, `<CookieYesRoot>` in the root layout and the styles route (the README's quick start) |
 | `baseline-astro` | `baseline-astro` | nothing: the control for the Astro fixture |
 | `with-astro` | `astro` | `@cookieyes/astro`'s `cookieyes()` in `astro.config.mjs` and `<CookieYesRoot />` in the layout (a static build, no router) |
+| `baseline-tanstackstart` | `baseline-tanstackstart` | nothing: the control for the TanStack Start fixture |
+| `with-tanstackstart` | `tanstackstart` | `@cookieyes/tanstackstart`'s `loadConsent` in the root route's loader, `<CookieYesStyles />` in the head, `<CookieYesRoot>` around the outlet and the styles route (the README's quick start) |
 
 `baseline`, `with-core` and `with-react` mirror consentbench's own `baseline`,
 `with-cookieyes-core` and `with-cookieyes-react` apps, so our figures are
@@ -131,6 +133,27 @@ peer-dependency matrix's `pack-tarballs.mjs`. The report's fingerprint covers `.
 the package's copy script. The server code (the middleware and the styles route) never reaches the
 client, and the full stylesheet, which the page loads without blocking, is not a script, so
 neither is in the figure.
+
+### The TanStack Start fixtures
+
+`with-tanstackstart` is measured against `baseline-tanstackstart`, an empty TanStack Start app,
+for the same reason. A fixture whose `vite.config.ts` loads `@tanstack/react-start` is a TanStack
+Start app; `measure.mjs` checks for it before treating a `vite.config.ts` as a plain Vite app. It
+is built with `vite build` into `dist`. Start's build emits a fetch handler
+(`dist/server/server.js`), not a server that listens, so `measure.mjs` calls it once for `/` in a
+child process and saves the HTML as `dist/index.html`. **initial** is the scripts that page
+references (the entry and the route chunks it preloads with `<link rel="modulepreload">`) plus
+the code written inline into it: Start's dehydrated router state on both sides, and on the
+adapter side the critical CSS and the server-read state in the loader data. As for Astro, each
+inline block is compressed on its own and counted on both sides, so the figure carries about
+1.8 KB of critical stylesheet that the Next.js-based fixtures do not count. **total** adds every
+other script in `dist/client/assets`. The control already holds React and the router, so the
+figure is comparable with `interface`. React, the router, Start, the React plugin and Vite are
+pinned exactly in both fixtures. The package's tarball comes from the peer-dependency matrix's
+`pack-tarballs.mjs`. The report's fingerprint covers the package's sources, its Rollup config and
+its stylesheet script. The server code (the server side of the loader, the server helpers and
+the styles route) never reaches the client, and the full stylesheet is not a script, so neither
+is in the figure.
 
 ### `with-nextjs-devtools` (AD-5 / A2)
 

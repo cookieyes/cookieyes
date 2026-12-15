@@ -30,9 +30,13 @@ request and by `release.yml` before publishing.
    cannot load `.svelte` files and the SvelteKit entry imports `$app/*`, which only a SvelteKit
    build provides; `@cookieyes/sveltekit/styles-route` is resolved and must export `GET`;
    `@cookieyes/astro/components` is resolved and every `.astro` file it re-exports must exist,
-   because only Astro's compiler loads them), every stylesheet path resolves, the CLI's `--help`
-   runs, `@cookieyes/astro`'s default export returns an integration of that name, and
-   `initCookieYes()` runs with the documented minimal config both ways.
+   because only Astro's compiler loads them; `@cookieyes/tanstackstart`'s entries, `.`,
+   `./server` and `./styles-route`, are loaded with `import` and only resolved for `require`,
+   because `@tanstack/react-start` ships ES modules only), every stylesheet path resolves, the
+   CLI's `--help` runs, `@cookieyes/astro`'s default export returns an integration of that name,
+   and `initCookieYes()` runs with the documented minimal config both ways. The TanStack Start
+   peers are pinned to the adapter's devDependency versions, and `tsc` type-checks a consumer
+   root route that uses the adapter's three entries as its README does.
 3. **Accessibility**: the existing axe test (`sdk/react/src/__tests__/a11y.test.tsx`).
 
 ## What to protect
