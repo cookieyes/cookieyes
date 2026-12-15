@@ -121,13 +121,15 @@ describe("styles-route GET", () => {
 });
 
 describe("built values (dist)", () => {
-  const dist = join(pkgDir, "dist", "index.js");
+  // The styles module alone, not the index barrel: importing the barrel loads all of
+  // @cookieyes/react and the router, which took longer than the test timeout on a busy CI runner.
+  const dist = join(pkgDir, "dist", "styles.js");
   const skip = !existsSync(dist) || !existsSync(join(reactDist, "critical.css"));
 
   it.skipIf(skip)(
     "inlines exactly @cookieyes/react/critical.css, and the hash matches",
     async () => {
-      const built = (await import(dist)) as typeof import("../index.js");
+      const built = (await import(dist)) as typeof import("../styles.js");
       const critical = readFileSync(join(reactDist, "critical.css"), "utf8");
 
       expect(built.CRITICAL_CSS).not.toContain("__CY_");
