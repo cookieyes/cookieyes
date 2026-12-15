@@ -56,19 +56,6 @@ export const ASSISTANTS: readonly Assistant[] = [
     enabled: true,
   },
   {
-    id: "t3",
-    label: "Open in T3 Chat",
-    description: "Ask about this page in T3 Chat",
-    // simple-icons has no T3 mark, so this is a plain speech bubble.
-    icon: {
-      viewBox: "0 0 24 24",
-      path: "M4 3h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4v-4H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z",
-    },
-    urlTemplate: "https://t3.chat/new?q=",
-    style: "ask",
-    enabled: true,
-  },
-  {
     id: "v0",
     label: "Open in v0",
     description: "Build a UI from this page in v0",
