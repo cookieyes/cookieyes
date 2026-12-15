@@ -148,6 +148,10 @@ describe("markdownTable", () => {
       "| A | B |\n| --- | --- |\n| `'x' \\| 'y'` | one two |",
     );
   });
+
+  it("escapes backslashes so a trailing backslash cannot unescape the next pipe", () => {
+    assert.equal(markdownTable(["A"], [["a\\|b"]]), "| A |\n| --- |\n| a\\\\\\|b |");
+  });
 });
 
 describe("flattenDocComponents", () => {
