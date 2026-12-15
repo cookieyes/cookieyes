@@ -8,6 +8,7 @@ import {
   useCallback,
   useEffect,
   useId,
+  useLayoutEffect,
   useRef,
   useState,
 } from "react";
@@ -22,7 +23,7 @@ import { trackDocsEvent } from "@/lib/docs-analytics";
 import type { Framework } from "@/lib/framework-docs";
 import { writeToClipboard } from "./clipboard";
 
-/** Every focusable row, assistant links and default-action radios included, for arrow-key navigation and first focus. */
+/** Every focusable row of a menu, for arrow-key navigation and first focus. */
 const MENU_ITEM = '[role="menuitem"],[role="menuitemradio"]';
 
 /**
@@ -37,6 +38,11 @@ const COPY_FAILED_MESSAGE = "Couldn't copy. Use View as Markdown instead.";
 /** A failure stays up longer than the "Copied" confirmation so it can be read and acted on. */
 const COPIED_RESET_MS = 2000;
 const ERROR_RESET_MS = 5000;
+const NOTICE_RESET_MS = 2500;
+
+/** Space kept between the submenu and the menu, and between either and the viewport edge. */
+const SUB_GAP = 6;
+const SUB_MARGIN = 8;
 
 /**
  * The page-level split button and its dropdown menu.
@@ -82,10 +88,18 @@ export function PmSplit({
   const [ready, setReady] = useState(false);
   const [open, setOpen] = useState(false);
   const [copyState, setCopyState] = useState<CopyState>("idle");
+  // The "Edit default action" submenu, and whether opening it should move focus into it
+  // (keyboard) or leave focus where it is (hover).
+  const [subOpen, setSubOpen] = useState(false);
+  const subFocusRef = useRef(false);
+  const [notice, setNotice] = useState("");
+  const noticeTimeoutRef = useRef<number | null>(null);
 
   const rootRef = useRef<HTMLDivElement>(null);
   const caretRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
+  const subTriggerRef = useRef<HTMLButtonElement>(null);
+  const subRef = useRef<HTMLDivElement>(null);
   const cachedMarkdown = useRef<string | null>(null);
   const copyTimeoutRef = useRef<number | null>(null);
   const mountedRef = useRef(true);
@@ -107,7 +121,8 @@ export function PmSplit({
 
   const menuId = useId();
   const groupId = useId();
-  const defaultGroupId = useId();
+  const subId = useId();
+  const subHeadingId = useId();
 
   const fetchMarkdown = useCallback(async () => {
     if (cachedMarkdown.current !== null) return cachedMarkdown.current;
@@ -154,23 +169,101 @@ export function PmSplit({
   // An id this page does not offer means copy, so a stale choice never leaves a dead button.
   const activeAction = allowedIds.includes(action) ? action : FALLBACK_ACTION;
 
+  const actionLabel = (id: string) =>
+    id === "view"
+      ? "View as Markdown"
+      : (assistants.find((assistant) => assistant.id === id)?.label ?? "Copy as Markdown");
+
+  // Choosing closes both menus, as picking from any menu does; the main button then shows
+  // the choice and a short note confirms it.
   const chooseAction = useCallback(
-    (id: string) => {
+    (id: string, label: string) => {
       visitChoice = id;
       setAction(id);
       writeDefaultAction(browserStorage(), id);
       if (id !== activeAction) track("docs_default_action_set", id);
+      setSubOpen(false);
+      setOpen(false);
+      caretRef.current?.focus();
+      setNotice(`Default action: ${label}`);
+      if (noticeTimeoutRef.current !== null) window.clearTimeout(noticeTimeoutRef.current);
+      noticeTimeoutRef.current = window.setTimeout(() => setNotice(""), NOTICE_RESET_MS);
     },
     [track, activeAction],
   );
+
+  const openSub = useCallback((moveFocus: boolean) => {
+    subFocusRef.current = moveFocus;
+    setSubOpen(true);
+  }, []);
+
+  const closeSub = useCallback(() => {
+    setSubOpen(false);
+    subTriggerRef.current?.focus();
+  }, []);
 
   useEffect(() => {
     mountedRef.current = true;
     return () => {
       mountedRef.current = false;
       if (copyTimeoutRef.current !== null) window.clearTimeout(copyTimeoutRef.current);
+      if (noticeTimeoutRef.current !== null) window.clearTimeout(noticeTimeoutRef.current);
     };
   }, []);
+
+  // The submenu never outlives its menu.
+  useEffect(() => {
+    if (!open) setSubOpen(false);
+  }, [open]);
+
+  // The submenu sits outside the menu, which scrolls and would clip it, so it is placed
+  // against the viewport: beside the menu where there is room (left first, since the menu
+  // opens at the right of the title), otherwise over the menu.
+  const placeSub = useCallback(() => {
+    const sub = subRef.current;
+    const menu = menuRef.current;
+    const trigger = subTriggerRef.current;
+    if (!sub || !menu || !trigger) return;
+    const menuBox = menu.getBoundingClientRect();
+    const row = trigger.getBoundingClientRect();
+    sub.style.width = "";
+    const width = sub.getBoundingClientRect().width;
+    let left: number;
+    if (menuBox.left - SUB_GAP - width >= SUB_MARGIN) {
+      left = menuBox.left - SUB_GAP - width;
+    } else if (menuBox.right + SUB_GAP + width <= window.innerWidth - SUB_MARGIN) {
+      left = menuBox.right + SUB_GAP;
+    } else {
+      left = menuBox.left;
+      sub.style.width = `${menuBox.width}px`;
+    }
+    const height = sub.getBoundingClientRect().height;
+    const top = Math.max(
+      SUB_MARGIN,
+      Math.min(row.top - SUB_MARGIN, window.innerHeight - SUB_MARGIN - height),
+    );
+    sub.style.left = `${left}px`;
+    sub.style.top = `${top}px`;
+  }, []);
+
+  // Placed before paint so it never shows in the wrong spot, then kept beside its row while
+  // the page or the menu scrolls (a click on a half-hidden row scrolls it into view).
+  useLayoutEffect(() => {
+    if (!subOpen) return;
+    placeSub();
+    if (subFocusRef.current) {
+      const sub = subRef.current;
+      const first = sub?.querySelector<HTMLElement>(MENU_ITEM);
+      (sub?.querySelector<HTMLElement>('[aria-checked="true"]') ?? first)?.focus();
+    }
+    const options = { capture: true, passive: true };
+    window.addEventListener("scroll", placeSub, options);
+    window.addEventListener("resize", placeSub);
+    return () => {
+      window.removeEventListener("scroll", placeSub, options);
+      window.removeEventListener("resize", placeSub);
+    };
+  }, [subOpen, placeSub]);
 
   const closeMenu = useCallback(() => setOpen(false), []);
 
@@ -189,14 +282,18 @@ export function PmSplit({
   useEffect(() => {
     if (!open) return;
     function onKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") {
-        setOpen(false);
-        caretRef.current?.focus();
+      if (event.key !== "Escape") return;
+      // Escape steps back one level: out of the submenu first, then out of the menu.
+      if (subOpen) {
+        closeSub();
+        return;
       }
+      setOpen(false);
+      caretRef.current?.focus();
     }
     document.addEventListener("keydown", onKeyDown);
     return () => document.removeEventListener("keydown", onKeyDown);
-  }, [open]);
+  }, [open, subOpen, closeSub]);
 
   // Move focus to the first row when the menu opens (WAI-ARIA menu-button pattern).
   useEffect(() => {
@@ -239,11 +336,38 @@ export function PmSplit({
     }
   }, []);
 
+  const handleSubKeyDown = useCallback(
+    (event: ReactKeyboardEvent<HTMLDivElement>) => {
+      const items = Array.from(subRef.current?.querySelectorAll<HTMLElement>(MENU_ITEM) ?? []);
+      const index = items.indexOf(document.activeElement as HTMLElement);
+      if (event.key === "ArrowDown") {
+        event.preventDefault();
+        items[(index + 1) % items.length]?.focus();
+      } else if (event.key === "ArrowUp") {
+        event.preventDefault();
+        items[(index - 1 + items.length) % items.length]?.focus();
+      } else if (event.key === "Home") {
+        event.preventDefault();
+        items[0]?.focus();
+      } else if (event.key === "End") {
+        event.preventDefault();
+        items[items.length - 1]?.focus();
+      } else if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+        // Either side key steps back, since the submenu can open on either side.
+        event.preventDefault();
+        closeSub();
+      } else if (event.key === "Tab") {
+        setOpen(false);
+      }
+    },
+    [closeSub],
+  );
+
   const copied = copyState === "copied";
   const failed = copyState === "error";
   // One persistent live region whose text changes is announced reliably; a pair of
   // elements toggled by visibility is not.
-  const announcement = copied ? "Copied" : failed ? COPY_FAILED_MESSAGE : "";
+  const announcement = copied ? "Copied" : failed ? COPY_FAILED_MESSAGE : notice;
 
   const viewing = activeAction === "view";
   const activeAssistant = assistants.find((assistant) => assistant.id === activeAction);
@@ -325,6 +449,11 @@ export function PmSplit({
           {COPY_FAILED_MESSAGE}
         </div>
       )}
+      {notice && !failed && !open && (
+        <div className="cy-doc-pm-error" aria-hidden="true">
+          {notice}
+        </div>
+      )}
 
       <button
         type="button"
@@ -348,6 +477,10 @@ export function PmSplit({
         className="cy-doc-pm-menu"
         data-open={open || undefined}
         onKeyDown={handleMenuKeyDown}
+        onPointerOver={(event) => {
+          const row = (event.target as Element).closest(".cy-doc-pm-row");
+          if (subOpen && row && row !== subTriggerRef.current) setSubOpen(false);
+        }}
       >
         <button
           type="button"
@@ -365,6 +498,7 @@ export function PmSplit({
             </span>
             <span className="cy-doc-pm-d">Copy this page for LLM context</span>
           </span>
+          <DefaultTick on={activeAction === "copy"} />
         </button>
 
         <a
@@ -388,6 +522,7 @@ export function PmSplit({
             </span>
             <span className="cy-doc-pm-d">View this page as plain text</span>
           </span>
+          <DefaultTick on={viewing} />
         </a>
 
         {assistants.length > 0 && (
@@ -422,6 +557,7 @@ export function PmSplit({
                     </span>
                     <span className="cy-doc-pm-d">{assistant.description}</span>
                   </span>
+                  <DefaultTick on={activeAction === assistant.id} />
                 </a>
               ))}
             </div>
@@ -447,21 +583,59 @@ export function PmSplit({
         )}
 
         <hr className="cy-doc-pm-divider" />
-        <div role="group" aria-labelledby={defaultGroupId} className="cy-doc-pm-group">
-          <div id={defaultGroupId} className="cy-doc-pm-group-h">
-            Set default action
+        <button
+          type="button"
+          role="menuitem"
+          ref={subTriggerRef}
+          className="cy-doc-pm-row"
+          aria-haspopup="menu"
+          aria-expanded={subOpen}
+          aria-controls={subId}
+          onClick={() => (subOpen ? setSubOpen(false) : openSub(false))}
+          onPointerEnter={(event) => {
+            if (event.pointerType === "mouse") openSub(false);
+          }}
+          onKeyDown={(event) => {
+            if (["ArrowLeft", "ArrowRight", "Enter", " "].includes(event.key)) {
+              event.preventDefault();
+              event.stopPropagation();
+              openSub(true);
+            }
+          }}
+        >
+          <span className="cy-doc-pm-tile">
+            <SlidersIcon />
+          </span>
+          <span className="cy-doc-pm-tx">
+            <span className="cy-doc-pm-t">Edit default action</span>
+            <span className="cy-doc-pm-d">Main button: {actionLabel(activeAction)}</span>
+          </span>
+        </button>
+      </div>
+
+      {open && subOpen && (
+        <div
+          id={subId}
+          ref={subRef}
+          role="menu"
+          aria-labelledby={subHeadingId}
+          className="cy-doc-pm-sub"
+          onKeyDown={handleSubKeyDown}
+        >
+          <div id={subHeadingId} className="cy-doc-pm-group-h">
+            Select default action
           </div>
           <DefaultActionRow
             checked={activeAction === "copy"}
             label="Copy as Markdown"
-            onChoose={() => chooseAction("copy")}
+            onChoose={() => chooseAction("copy", "Copy as Markdown")}
           >
             <CopyLgIcon />
           </DefaultActionRow>
           <DefaultActionRow
             checked={viewing}
             label="View as Markdown"
-            onChoose={() => chooseAction("view")}
+            onChoose={() => chooseAction("view", "View as Markdown")}
           >
             <EyeIcon />
           </DefaultActionRow>
@@ -470,18 +644,18 @@ export function PmSplit({
               key={assistant.id}
               checked={activeAction === assistant.id}
               label={assistant.label}
-              onChoose={() => chooseAction(assistant.id)}
+              onChoose={() => chooseAction(assistant.id, assistant.label)}
             >
               <AssistantMark assistant={assistant} size={20} />
             </DefaultActionRow>
           ))}
         </div>
-      </div>
+      )}
     </div>
   );
 }
 
-/** One radio in "Set default action". It stays open on choosing so the tick is seen to move. */
+/** One radio in the "Edit default action" submenu. */
 function DefaultActionRow({
   checked,
   label,
@@ -509,6 +683,17 @@ function DefaultActionRow({
         <CheckIcon />
       </span>
     </button>
+  );
+}
+
+/** The tick on the main menu row that the main button currently performs. */
+function DefaultTick({ on }: { on: boolean }) {
+  if (!on) return null;
+  return (
+    <span className="cy-doc-pm-tick" data-on="">
+      <CheckIcon />
+      <span className="cy-doc-pm-sr">(default action)</span>
+    </span>
   );
 }
 
@@ -631,6 +816,26 @@ function GearIcon() {
     >
       <path d="M10.3 4.3a1.7 1.7 0 0 1 3.4 0 1.7 1.7 0 0 0 2.5 1.1 1.7 1.7 0 0 1 2.4 2.4 1.7 1.7 0 0 0 1 2.5 1.7 1.7 0 0 1 0 3.4 1.7 1.7 0 0 0-1 2.5 1.7 1.7 0 0 1-2.4 2.4 1.7 1.7 0 0 0-2.5 1 1.7 1.7 0 0 1-3.4 0 1.7 1.7 0 0 0-2.5-1 1.7 1.7 0 0 1-2.4-2.4 1.7 1.7 0 0 0-1-2.5 1.7 1.7 0 0 1 0-3.4 1.7 1.7 0 0 0 1-2.5 1.7 1.7 0 0 1 2.4-2.4 1.7 1.7 0 0 0 2.5-1.1z" />
       <circle cx="12" cy="12" r="2.5" />
+    </svg>
+  );
+}
+
+function SlidersIcon() {
+  return (
+    <svg
+      width="20"
+      height="20"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.7"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+    >
+      <path d="M4 7h10M18 7h2M4 17h4M12 17h8" />
+      <circle cx="16" cy="7" r="2" />
+      <circle cx="10" cy="17" r="2" />
     </svg>
   );
 }
