@@ -1,0 +1,29 @@
+{
+  "title": "Integrations",
+  "root": true,
+  "pages": [
+    "index",
+    "google-consent-mode",
+    "--- Ready-made integrations ---",
+    "ahrefs-analytics",
+    "ga4",
+    "google-tag-manager",
+    "google-ads",
+    "hotjar",
+    "linkedin-insight",
+    "matomo",
+    "meta-pixel",
+    "microsoft-uet",
+    "microsoft-clarity",
+    "mixpanel",
+    "posthog",
+    "segment",
+    "tiktok-pixel",
+    "vercel-analytics",
+    "--- Embeds ---",
+    "youtube",
+    "google-maps",
+    "--- Build your own ---",
+    "custom-integration"
+  ]
+}

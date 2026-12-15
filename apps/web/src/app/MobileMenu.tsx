@@ -27,6 +27,7 @@ const MENU_FRAMEWORKS: readonly Framework[] = [
   "sveltekit",
   "svelte",
   "astro",
+  "tanstackstart",
   "core",
 ];
 

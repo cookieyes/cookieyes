@@ -6,13 +6,14 @@ else. The root `AGENTS.md` still applies here.
 
 ## Where things live
 
-- `content/shared/**` is the only hand-written docs source. `content/docs/{nextjs,react,vue,nuxt,svelte,sveltekit,astro,core}`
+- `content/shared/**` is the only hand-written docs source. `content/docs/{nextjs,react,vue,nuxt,svelte,sveltekit,astro,tanstackstart,core}`
   are generated from it and committed; never edit them, the generator deletes hand-placed files.
 - A page is published to each framework named in its frontmatter: `frameworks: [nextjs, react,
-  vue, nuxt, svelte, sveltekit, astro, core]`. A page without `frameworks:` fails the build.
+  vue, nuxt, svelte, sveltekit, astro, tanstackstart, core]`. A page without `frameworks:` fails the build.
 - Section order: `content/shared/_root-order.json`. Pages inside a section: that folder's
   `meta.json`.
-- How fenced code is rewritten per framework (`@cookieyes/react` to `@cookieyes/nextjs`, never
+- How fenced code is rewritten per framework (`@cookieyes/react` to `@cookieyes/nextjs` or
+  `@cookieyes/tanstackstart`, never
   applied to Vue, Nuxt, Svelte, SvelteKit or Astro pages, which are written by hand; `"use client"` dropped, `app/` to
   `src/` except on Nuxt pages, `frameworkSwap=false`, `<Framework when="...">`):
   `content/shared/README.md`. Read it before writing a page.
@@ -51,7 +52,9 @@ else. The root `AGENTS.md` still applies here.
   prepared Nuxt app that installs `@cookieyes/nuxt`; Svelte pages: `ts` and `svelte` fences, with
   `svelte-check`; SvelteKit pages: the same fences, inside a prepared SvelteKit app that installs
   `@cookieyes/sveltekit`; Astro pages: `ts` and `astro` fences, inside a prepared Astro app that
-  installs `@cookieyes/astro`, with `astro check`). Use `check="false"` only for
+  installs `@cookieyes/astro`, with `astro check`; TanStack Start pages: `ts` and `tsx` fences with
+  `tsc`, in a folder that links the built `@cookieyes/tanstackstart` and the TanStack packages it
+  is built against). Use `check="false"` only for
   a fragment that cannot compile alone (for example a single `window.*` call), never to silence a
   real error.
 - The config, component and CSS-variable reference generators fail when a sidecar entry is

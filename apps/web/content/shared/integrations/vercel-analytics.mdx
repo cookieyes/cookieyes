@@ -1,7 +1,7 @@
 ---
 title: Vercel Web Analytics
 description: Start Vercel Web Analytics only after analytics consent, and stop it sending when consent is withdrawn.
-frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit, astro, core]
+frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit, astro, tanstackstart, core]
 ---
 
 `vercelAnalytics()` and `vercelBeforeSend` keep Vercel Web Analytics from sending anything until the visitor grants the analytics category. You keep Vercel's own `@vercel/analytics` package and start it only after consent. When consent is withdrawn, Vercel stops sending page views and events straight away, with no reload.
@@ -34,6 +34,11 @@ Install the integrations package and add `vercelAnalytics()` to the config you p
 
 </Framework>
 <Framework when="sveltekit">
+
+Install the integrations package and add `vercelAnalytics()` to the config in `src/lib/cookieyes.ts`:
+
+</Framework>
+<Framework when="tanstackstart">
 
 Install the integrations package and add `vercelAnalytics()` to the config in `src/lib/cookieyes.ts`:
 
@@ -132,6 +137,20 @@ export const config: CookieYesConfig = {
 ```
 
 </Framework>
+<Framework when="tanstackstart">
+
+```ts title="src/lib/cookieyes.ts"
+import type { CookieYesConfig } from "@cookieyes/tanstackstart";
+import { vercelAnalytics } from "@cookieyes/scripts";
+
+export const config: CookieYesConfig = {
+  mode: "cookie-only",
+  regulation: "GDPR",
+  integrations: [vercelAnalytics()],
+};
+```
+
+</Framework>
 
 ### Start Vercel after consent
 
@@ -166,7 +185,7 @@ export function VercelAnalytics() {
 ```
 
 </Framework>
-<Framework when="react">
+<Framework when="react tanstackstart">
 
 Replace Vercel's `<Analytics />` with this component:
 
@@ -397,7 +416,7 @@ Open your Vercel deployment in a private window and filter the Network tab to `_
 3. Withdraw consent in the preferences dialog, then move to another page: no new `view` request.
 4. Accept again: `view` requests start again, with no reload.
 
-<Framework when="nextjs react">
+<Framework when="nextjs react tanstackstart">
 
 The [devtools panel](/docs/devtools) shows the integration as `active`, or `silenced` while consent is withdrawn.
 

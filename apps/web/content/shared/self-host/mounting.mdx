@@ -1,7 +1,7 @@
 ---
 title: Mount the backend
 description: Serve @cookieyes/backend from Next.js, Hono, Express, Fastify, node:http, Bun, Deno or Cloudflare Workers.
-frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit, astro, core]
+frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit, astro, tanstackstart, core]
 ---
 
 `backend.handler` takes a web `Request` and returns a `Response`, so any server that speaks them mounts it with no adapter. Send every method under your `basePath` to it: `POST` saves, `GET` reads, `DELETE` deletes and `OPTIONS` answers the browser's CORS check.
@@ -31,6 +31,32 @@ import { backend } from "../../../../lib/consent-backend";
 
 export const { GET, POST, DELETE, OPTIONS } = backend.routes;
 ```
+
+</Framework>
+
+<Framework when="tanstackstart">
+
+## TanStack Start
+
+One server route file. The splat (`$`) sends every path under `/api/consent` to the backend, and each method hands it the request:
+
+```ts title="src/routes/api/consent/$.ts" group="mount"
+import { createFileRoute } from "@tanstack/react-router";
+import { backend } from "../../../../lib/consent-backend";
+
+export const Route = createFileRoute("/api/consent/$")({
+  server: {
+    handlers: {
+      GET: ({ request }) => backend.handler(request),
+      POST: ({ request }) => backend.handler(request),
+      DELETE: ({ request }) => backend.handler(request),
+      OPTIONS: ({ request }) => backend.handler(request),
+    },
+  },
+});
+```
+
+The route runs on your Start server, wherever you deploy it. Point `apiUrl` in `src/lib/cookieyes.ts` at `/api/consent`. Do not put other middleware, such as auth or body parsing, in front of this route: the backend reads the raw request itself. Behind a proxy, list your public origin in `trustedOrigins` and make sure the client-address header the rate limit uses is set by your proxy; see [Security](/docs/self-host/security).
 
 </Framework>
 

@@ -1,7 +1,7 @@
 ---
 title: LinkedIn Insight Tag
 description: Load the LinkedIn Insight Tag only after advertising consent, and send conversions only with consent.
-frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit, astro, core]
+frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit, astro, tanstackstart, core]
 ---
 
 `linkedinInsight()` loads the LinkedIn Insight Tag after the visitor grants the advertising category. Before that, nothing is loaded or stored.
@@ -34,6 +34,11 @@ Install the integrations package and add `linkedinInsight()` to the config you p
 
 </Framework>
 <Framework when="sveltekit">
+
+Install the integrations package and add `linkedinInsight()` to the config in `src/lib/cookieyes.ts`. `partnerId` is the `_linkedin_partner_id` value in the Insight Tag code from Campaign Manager:
+
+</Framework>
+<Framework when="tanstackstart">
 
 Install the integrations package and add `linkedinInsight()` to the config in `src/lib/cookieyes.ts`. `partnerId` is the `_linkedin_partner_id` value in the Insight Tag code from Campaign Manager:
 
@@ -142,6 +147,22 @@ export const config: CookieYesConfig = {
 This is the `src/lib/cookieyes.ts` from [Installation](/docs/getting-started/installation) with the integration added.
 
 </Framework>
+<Framework when="tanstackstart">
+
+```ts title="src/lib/cookieyes.ts"
+import type { CookieYesConfig } from "@cookieyes/tanstackstart";
+import { linkedinInsight } from "@cookieyes/scripts";
+
+export const config: CookieYesConfig = {
+  mode: "cookie-only",
+  regulation: "GDPR",
+  integrations: [linkedinInsight({ partnerId: "1234567", reloadOnRevoke: true })],
+};
+```
+
+This is the `src/lib/cookieyes.ts` from [Installation](/docs/getting-started/installation) with the integration added.
+
+</Framework>
 <Framework when="core">
 
 ```ts title="src/consent.ts"
@@ -161,7 +182,7 @@ initCookieYes({
 Without it, the tag keeps reporting page visits after a withdrawal until the next page load.
 </Callout>
 
-<Framework when="nextjs react vue nuxt svelte sveltekit astro">
+<Framework when="nextjs react vue nuxt svelte sveltekit astro tanstackstart">
 
 To let the visitor choose when to reload instead, remove `reloadOnRevoke: true` and register the tag for the [reload notice](/docs/components/reload-notice#add-it) with the id `"linkedin-insight"` and the category `"advertisement"`.
 
@@ -216,7 +237,7 @@ Open your site in a private window and filter the Network tab to `licdn` and `li
 3. Withdraw consent: the `li_` keys and cookies are gone, and `linkedinTrack()` sends nothing.
 4. After a reload: no request to LinkedIn.
 
-<Framework when="nextjs react">
+<Framework when="nextjs react tanstackstart">
 
 The [devtools panel](/docs/devtools) shows the integration as `active`, or `silenced` while consent is withdrawn.
 

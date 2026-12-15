@@ -1,7 +1,7 @@
 ---
 title: TypeScript types
 description: The types the SDK exports and how to use them to type your config, your own categories and the consent state you read.
-frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit, astro, core]
+frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit, astro, tanstackstart, core]
 ---
 
 The SDK is written in TypeScript and ships its own types, so there is nothing extra to install. Import the types from the same package as the rest of the SDK.
@@ -24,7 +24,7 @@ Every adapter, and `@cookieyes/core` itself, exports these five:
 
 Annotate the config with `CookieYesConfig` and the editor completes every option and rejects a wrong one.
 
-<Framework when="nextjs react">
+<Framework when="nextjs react tanstackstart">
 
 ```ts title="src/cookieyes-config.ts"
 import type { CookieYesConfig } from "@cookieyes/react";
@@ -121,7 +121,7 @@ export const config: CookieYesConfig = {
 
 The built-in ids are `necessary`, `functional`, `analytics`, `performance` and `advertisement`. A custom taxonomy is a list of `CategoryDef`:
 
-<Framework when="nextjs react">
+<Framework when="nextjs react tanstackstart">
 
 ```ts title="src/categories.ts"
 import type { CategoryDef } from "@cookieyes/react";
@@ -227,7 +227,7 @@ A category id is a plain string, so the built-in five are offered for autocomple
 
 A `ConsentSnapshot` has `consentId`, `hasActed`, `categories` (live values, keyed by category id), `regulation`, and the optional `lastRenewed` and `taxonomyHash`. A function that takes one is easy to test, because a plain object satisfies it.
 
-<Framework when="nextjs react">
+<Framework when="nextjs react tanstackstart">
 
 ```ts title="src/can-load-analytics.ts"
 import type { ConsentSnapshot } from "@cookieyes/react";

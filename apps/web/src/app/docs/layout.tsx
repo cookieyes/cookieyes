@@ -12,6 +12,7 @@ import nuxt from "../../../../../sdk/nuxt/package.json";
 import react from "../../../../../sdk/react/package.json";
 import svelte from "../../../../../sdk/svelte/package.json";
 import sveltekit from "../../../../../sdk/sveltekit/package.json";
+import tanstackstart from "../../../../../sdk/tanstackstart/package.json";
 import vue from "../../../../../sdk/vue/package.json";
 
 /** The published version of the package each framework's docs describe. */
@@ -23,6 +24,7 @@ const VERSIONS: Record<Framework, string> = {
   svelte: svelte.version,
   sveltekit: sveltekit.version,
   astro: astro.version,
+  tanstackstart: tanstackstart.version,
   core: core.version,
 };
 

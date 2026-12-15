@@ -1,7 +1,7 @@
 ---
 title: Configuration (initCookieYes)
 description: Every option of initCookieYes(), grouped by what it changes.
-frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit, astro, core]
+frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit, astro, tanstackstart, core]
 ---
 
 <Framework when="nextjs react core">
@@ -70,6 +70,24 @@ export const config: CookieYesConfig = {
 ```
 
 `cookieyesHandle(config)` in `src/hooks.server.ts` and `<CookieYesRoot {config}>` in `src/routes/+layout.svelte` both import this object, so the server and the browser run the same options. The config never travels in `data`: SvelteKit serialises what a server `load` returns, so `loadConsent` hands over only what the server read, and options that hold functions, such as `integrations` and callbacks, come from this module on each side.
+
+</Framework>
+
+<Framework when="tanstackstart">
+
+`src/lib/cookieyes.ts` is the one place you configure CookieYes. `mode` is the only required option; everything else has a sensible default. The config is the same `CookieYesConfig` that `initCookieYes()` takes in the other packages.
+
+```ts title="src/lib/cookieyes.ts"
+import type { CookieYesConfig } from "@cookieyes/tanstackstart";
+
+export const config: CookieYesConfig = {
+  mode: "cookie-only",
+  regulation: "GDPR",
+  theme: { primaryColor: "#1863dc" },
+};
+```
+
+`loadConsent(config)` in the root route's loader and `<CookieYesRoot config={config}>` in its component both import this object, so the server and the browser run the same options. The config never travels in the loader data: Start serialises what a loader returns, so `loadConsent` hands over only what the server read, and options that hold functions, such as `integrations` and callbacks, come from this module on each side.
 
 </Framework>
 
@@ -187,6 +205,21 @@ The handle composes with your own: `export const handle = sequence(cookieyesHand
 
 </Framework>
 
+<Framework when="tanstackstart">
+
+### Component options
+
+Two options live on components in the root route, not in the config:
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `href` on `<CookieYesStyles />` | `"/cookieyes/styles.css"` | The path the stylesheet route is mounted at. See [Critical CSS](/docs/styling/critical-css). |
+| `ui` on `<CookieYesRoot>` | the stock banner, preferences dialog, opt-out dialog and recall button | Replaces what `<CookieYesRoot>` renders, for example with your own [primitives](/docs/headless/banner). |
+
+Google's deny-by-default snippet is a component of its own, `<GoogleConsentMode />`. See [Google Consent Mode](/docs/integrations/google-consent-mode).
+
+</Framework>
+
 ### Setup
 
 <ConfigOptionsTable group="setup" />
@@ -209,7 +242,7 @@ The handle composes with your own: `export const handle = sequence(cookieyesHand
 
 ### `theme`
 
-<Framework when="nextjs react vue nuxt svelte sveltekit astro">
+<Framework when="nextjs react vue nuxt svelte sveltekit astro tanstackstart">
 
 Nine keys for colour, corner radius and font. Each is listed with its default on [Theme tokens](/docs/styling/theme-tokens).
 
@@ -243,9 +276,32 @@ On a page the server renders per request, the handle reads the region from the V
 
 </Framework>
 
+<Framework when="tanstackstart">
+
+During server rendering, `loadConsent` reads the region from the request's geo headers, and those headers are the only region source, for the banner and for the browser alike:
+
+| Host | Headers read | Gives |
+| --- | --- | --- |
+| Vercel | `x-vercel-ip-country`, `x-vercel-ip-country-region` | Country and region, such as `"US-CA"` |
+| Cloudflare | `cf-ipcountry` | Country only, such as `"US"` |
+
+Cloudflare sends no region, so a California visitor behind Cloudflare is `"US"`: a `"US-CA"` rule cannot match, and the visitor gets your `"US"` rule if you have one, or `strictest`. A visitor with no geo header, on any other host (Netlify included, for now) or on your laptop, gets `strictest`, `"GDPR"` unless you set it. In development the region you pick in the CookieYes DevTools panel overrides the headers through a cookie; a production build ignores that cookie.
+
+A page the server did not render per request (`ssr: false`, SPA mode, a prerendered page) has no headers to read. It shows the banner of the strictest regulation, and a `region.detect` of yours runs in the browser once the page has loaded. See [Rendering](/docs/rendering#rendering-modes).
+
+To check the region without deploying, send the Vercel headers to your dev server (port 3000 in the Start template), with `region: { map: { "US-CA": "CCPA" } }` in the config and no consent cookie:
+
+```bash title="Terminal"
+curl -s -H "x-vercel-ip-country: US" -H "x-vercel-ip-country-region: CA" http://localhost:3000/ | grep -c "Do Not Sell"
+```
+
+`1` means the CCPA banner is in the server HTML; `0` means the request fell back to `strictest`.
+
+</Framework>
+
 ### `i18n`
 
-<Framework when="nextjs react vue nuxt svelte sveltekit astro">
+<Framework when="nextjs react vue nuxt svelte sveltekit astro tanstackstart">
 
 `messages` per language, `locale`, `detectBrowserLanguage` and `loadLanguage`. See [Translations](/docs/translations).
 
@@ -283,6 +339,12 @@ On a page the server renders per request, the handle reads the region from the V
 
 </Framework>
 
+<Framework when="tanstackstart">
+
+`rules` for requests to block until a category is granted, plus `onRequestBlocked` and `logBlockedRequests`. Needs `registerNetworkBlocker()` called once in `src/lib/cookieyes.ts`, before `<CookieYesRoot>` starts the runtime. See [Network blocking](/docs/network-blocking).
+
+</Framework>
+
 <Framework when="astro">
 
 `rules` for requests to block until a category is granted, plus `onRequestBlocked` and `logBlockedRequests`. Put `rules` in `astro.config.ts`: the integration registers the blocker before the SDK starts and bundles it only when there are rules. `onRequestBlocked` is a function, so it goes in `src/cookieyes.client.ts`. See [Network blocking](/docs/network-blocking).
@@ -313,7 +375,7 @@ Under `"CCPA"`, render `<CookieOptOut />` next to the banner: Do Not Sell opens 
 
 </Framework>
 
-<Framework when="nuxt sveltekit astro">
+<Framework when="nuxt sveltekit astro tanstackstart">
 
 Under `"CCPA"`, `<CookieYesRoot />` renders `<CookieOptOut />` for you, and so it does when `region` can resolve to `"CCPA"`: Do Not Sell opens it.
 
@@ -393,6 +455,22 @@ export const config: CookieYesConfig = {
 ```
 
 </Framework>
+<Framework when="tanstackstart">
+
+```ts title="src/lib/cookieyes.ts"
+import type { CookieYesConfig } from "@cookieyes/tanstackstart";
+
+export const config: CookieYesConfig = {
+  mode: "cookie-only",
+  categories: [
+    { id: "necessary", required: true, label: "Essential" },
+    { id: "analytics", label: "Analytics", gcm: ["analytics_storage"] },
+    { id: "marketing", label: "Marketing", gcm: ["ad_storage", "ad_user_data"] },
+  ],
+};
+```
+
+</Framework>
 
 <Framework when="astro">
 
@@ -453,7 +531,7 @@ Your `categories` list broke one of the rules above; the console warning says wh
 
 ## Next steps
 
-<Framework when="nextjs react vue nuxt svelte sveltekit astro">
+<Framework when="nextjs react vue nuxt svelte sveltekit astro tanstackstart">
 
 - [Translations](/docs/translations): every text in every language, through `i18n`
 - [Theme tokens](/docs/styling/theme-tokens): what each `theme` value changes
