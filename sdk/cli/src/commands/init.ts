@@ -22,6 +22,7 @@ import {
   reactProjectPaths,
   sveltekitProjectPaths,
   svelteProjectPaths,
+  tanstackstartProjectPaths,
   vueProjectPaths,
 } from "../utils/detect-layout.js";
 import { detectPackageManager, type PackageManager } from "../utils/detect-pm.js";
@@ -38,8 +39,10 @@ import {
   patchSveltekitHooks,
   patchSveltekitLayout,
   patchSvelteMain,
+  patchTanstackstartRoot,
   patchVueApp,
   patchVueMain,
+  tanstackstartRootLines,
 } from "../utils/patchers.js";
 
 // ─── Option builders ──────────────────────────────────────────────────────────
@@ -310,6 +313,19 @@ function sveltekitLayoutTemplate(typescript: boolean, withState: boolean): strin
   ].join("\n");
 }
 
+/** The server route the banner's stylesheet link points to, at `/cookieyes/styles.css`. */
+function tanstackstartStylesRouteTemplate(): string {
+  return [
+    `import { GET } from "@cookieyes/tanstackstart/styles-route";`,
+    `import { createFileRoute } from "@tanstack/react-router";`,
+    ``,
+    `export const Route = createFileRoute("/cookieyes/styles.css")({`,
+    `  server: { handlers: { GET: ({ request }) => GET(request) } },`,
+    `});`,
+    ``,
+  ].join("\n");
+}
+
 /**
  * The options go in `app.config.ts`, not under `cookieyes` in `nuxt.config.ts`: that key becomes
  * runtime config, which is JSON, so integrations and callbacks added there later would be dropped.
@@ -420,6 +436,7 @@ function pkgForFramework(framework: Framework): string {
   if (framework === "astro") return "@cookieyes/astro";
   if (framework === "sveltekit") return "@cookieyes/sveltekit";
   if (framework === "svelte") return "@cookieyes/svelte";
+  if (framework === "tanstackstart") return "@cookieyes/tanstackstart";
   return "@cookieyes/core";
 }
 
@@ -507,6 +524,7 @@ export function parseInitFlags(args: readonly string[]): InitFlags {
           "astro",
           "svelte",
           "sveltekit",
+          "tanstackstart",
           "vanilla",
         ] as const);
         break;
@@ -620,6 +638,11 @@ export async function runInit(args: readonly string[] = []): Promise<void> {
                 label: "SvelteKit",
                 hint: detected === "sveltekit" ? "detected" : "SvelteKit 2",
               },
+              {
+                value: "tanstackstart" as const,
+                label: "TanStack Start",
+                hint: detected === "tanstackstart" ? "detected" : "React",
+              },
               { value: "vanilla" as const, label: "Vanilla JS / Other" },
             ],
             initialValue: detected ?? ("nextjs" as const),
@@ -655,6 +678,14 @@ export async function runInit(args: readonly string[] = []): Promise<void> {
     flags.framework === framework
   ) {
     cancel(`--framework ${framework} is not supported in an Astro project. Use --framework astro.`);
+    process.exit(1);
+  }
+
+  // A Start app has no entry file for the React setup to patch; its files would sit unused.
+  if (framework === "react" && detected === "tanstackstart" && flags.framework === "react") {
+    cancel(
+      "--framework react is not supported in a TanStack Start project. Use --framework tanstackstart.",
+    );
     process.exit(1);
   }
 
@@ -1313,6 +1344,52 @@ export async function runInit(args: readonly string[] = []): Promise<void> {
       }
     } else if (paths.typescript) {
       writeFile(paths.appDtsPath, `${reference}\n\nexport {};\n`, "src/app.d.ts");
+    }
+  } else if (framework === "tanstackstart") {
+    const paths = tanstackstartProjectPaths(cwd);
+
+    if (!existsSync(paths.configPath)) {
+      writeFile(
+        paths.configPath,
+        svelteConfigTemplate(optionInputs, true, "@cookieyes/tanstackstart"),
+        paths.configLabel,
+      );
+    } else {
+      log.info(`${pc.yellow(paths.configLabel)} already exists, skipped.`);
+    }
+
+    if (!existsSync(paths.stylesRoutePath)) {
+      writeFile(paths.stylesRoutePath, tanstackstartStylesRouteTemplate(), paths.stylesRouteLabel);
+    } else {
+      log.info(`${pc.yellow(paths.stylesRouteLabel)} already exists, skipped.`);
+    }
+
+    const root = patchFile(paths.rootPath, patchTanstackstartRoot, /CookieYesRoot/);
+    if (root === "patched") {
+      log.success(`Updated ${pc.cyan(paths.rootLabel)}: loaded consent and mounted CookieYesRoot`);
+    } else if (root === "already") {
+      log.info(`${pc.yellow(paths.rootLabel)} already uses CookieYesRoot, skipped.`);
+    } else {
+      const lines = tanstackstartRootLines();
+      note(
+        [
+          `Add these lines to ${paths.rootLabel}:`,
+          ``,
+          ...lines.imports,
+          `// Add Outlet to your existing @tanstack/react-router import.`,
+          ``,
+          `// In createRootRoute({ ... }), next to shellComponent. If the route already has a`,
+          `// component, keep it and wrap what it renders in <CookieYesRoot> as below, instead of`,
+          `// adding a second component key:`,
+          ...lines.options.map((l) => `  ${l}`),
+          ``,
+          `// In the shell's <head>, after <HeadContent />:`,
+          lines.styles,
+          ``,
+          ...lines.component,
+        ].join("\n"),
+        "Manual step needed",
+      );
     }
   } else {
     // Vanilla
