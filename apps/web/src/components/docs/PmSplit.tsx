@@ -4,7 +4,6 @@ import { useConsentCategory } from "@cookieyes/nextjs";
 import Link from "next/link";
 import {
   type KeyboardEvent as ReactKeyboardEvent,
-  type ReactNode,
   useCallback,
   useEffect,
   useId,
@@ -12,24 +11,12 @@ import {
   useState,
 } from "react";
 import { type Assistant, assistantsFor, buildAssistantUrl } from "@/lib/ai-assistants";
-import {
-  browserStorage,
-  FALLBACK_ACTION,
-  readDefaultAction,
-  writeDefaultAction,
-} from "@/lib/default-action";
 import { trackDocsEvent } from "@/lib/docs-analytics";
 import type { Framework } from "@/lib/framework-docs";
 import { writeToClipboard } from "./clipboard";
 
-/** Every focusable row, assistant links and default-action radios included, for arrow-key navigation and first focus. */
-const MENU_ITEM = '[role="menuitem"],[role="menuitemradio"]';
-
-/**
- * The choice made earlier in this visit. It outlives a page change (the component remounts
- * on navigation) so a reader whose browser blocks storage keeps their choice until they leave.
- */
-let visitChoice: string | null = null;
+/** Every focusable row, assistant links included, for arrow-key navigation and first focus. */
+const MENU_ITEM = '[role="menuitem"]';
 
 type CopyState = "idle" | "loading" | "copied" | "error";
 
@@ -70,16 +57,9 @@ export function PmSplit({
   isLiveSite: boolean;
 }) {
   const assistants = hasMarkdown ? assistantsFor(framework) : [];
-  const allowedIds = ["copy", "view", ...assistants.map((assistant) => assistant.id)];
   const assistantHref = (assistant: Assistant) =>
     buildAssistantUrl(assistant, { mdUrl: markdownUrl, title, frameworkLabel });
 
-  // The server and the first client render show copy; the remembered choice is applied after
-  // mount so the two match. The label itself is already right from first paint through the
-  // pre-paint attribute (see theme.css), and every label shares one pinned width, so
-  // nothing moves when this state changes.
-  const [action, setAction] = useState(FALLBACK_ACTION);
-  const [ready, setReady] = useState(false);
   const [open, setOpen] = useState(false);
   const [copyState, setCopyState] = useState<CopyState>("idle");
 
@@ -95,9 +75,9 @@ export function PmSplit({
   // carries a query string or fragment.
   const pagePath = markdownUrl.replace(/\.md$/, "");
   const track = useCallback(
-    (name: "docs_markdown_action" | "docs_default_action_set", actionId: string) => {
+    (actionId: string) => {
       trackDocsEvent(
-        name,
+        "docs_markdown_action",
         { action: actionId, page_path: pagePath, ...(framework ? { framework } : {}) },
         { granted: analyticsGranted, gtag: (window as { gtag?: unknown }).gtag },
       );
@@ -107,7 +87,6 @@ export function PmSplit({
 
   const menuId = useId();
   const groupId = useId();
-  const defaultGroupId = useId();
 
   const fetchMarkdown = useCallback(async () => {
     if (cachedMarkdown.current !== null) return cachedMarkdown.current;
@@ -121,7 +100,7 @@ export function PmSplit({
   // Drives BOTH .cy-doc-pm-main and .cy-doc-pm-row-copy from one state, so they
   // change and revert together.
   const handleCopy = useCallback(async () => {
-    track("docs_markdown_action", "copy");
+    track("copy");
     if (copyTimeoutRef.current !== null) window.clearTimeout(copyTimeoutRef.current);
     setCopyState("loading");
     let delay = COPIED_RESET_MS;
@@ -140,29 +119,6 @@ export function PmSplit({
       }
     }
   }, [fetchMarkdown, track]);
-
-  // biome-ignore lint/correctness/useExhaustiveDependencies: the allowed ids are derived from the same props as the page, and the choice is read once per mount.
-  useEffect(() => {
-    setAction(
-      visitChoice !== null && allowedIds.includes(visitChoice)
-        ? visitChoice
-        : readDefaultAction(browserStorage(), allowedIds),
-    );
-    setReady(true);
-  }, []);
-
-  // An id this page does not offer means copy, so a stale choice never leaves a dead button.
-  const activeAction = allowedIds.includes(action) ? action : FALLBACK_ACTION;
-
-  const chooseAction = useCallback(
-    (id: string) => {
-      visitChoice = id;
-      setAction(id);
-      writeDefaultAction(browserStorage(), id);
-      if (id !== activeAction) track("docs_default_action_set", id);
-    },
-    [track, activeAction],
-  );
 
   useEffect(() => {
     mountedRef.current = true;
@@ -245,76 +201,25 @@ export function PmSplit({
   // elements toggled by visibility is not.
   const announcement = copied ? "Copied" : failed ? COPY_FAILED_MESSAGE : "";
 
-  const viewing = activeAction === "view";
-  const activeAssistant = assistants.find((assistant) => assistant.id === activeAction);
-  const mainLink = viewing
-    ? { href: markdownUrl, id: "view" }
-    : activeAssistant
-      ? { href: assistantHref(activeAssistant), id: activeAssistant.id }
-      : null;
-
-  // Every label the main button can show sits in one grid cell, so the button is as wide as
-  // the longest and only visibility changes between them.
-  const stack = (
-    <span className="cy-doc-pm-main-stack">
-      <span
-        className="cy-doc-pm-main-state"
-        data-action="copy"
-        data-active={activeAction === "copy" && !copied}
-      >
-        <CopyIcon />
-        <span>Copy as Markdown</span>
-      </span>
-      <span
-        className="cy-doc-pm-main-state"
-        data-action="copied"
-        data-active={activeAction === "copy" && copied}
-      >
-        <CheckIcon />
-        <span>Copied</span>
-      </span>
-      <span className="cy-doc-pm-main-state" data-action="view" data-active={viewing}>
-        <EyeIcon size={13} />
-        <span>View as Markdown</span>
-      </span>
-      {assistants.map((assistant) => (
-        <span
-          key={assistant.id}
-          className="cy-doc-pm-main-state"
-          data-action={assistant.id}
-          data-active={activeAction === assistant.id}
-        >
-          <AssistantMark assistant={assistant} size={13} />
-          <span>{assistant.label}</span>
-        </span>
-      ))}
-    </span>
-  );
-
   return (
     <div className="cy-doc-pm-split" data-open={open || undefined} ref={rootRef}>
-      {mainLink ? (
-        <a
-          className="cy-doc-pm-main"
-          data-ready={ready || undefined}
-          href={mainLink.href}
-          target="_blank"
-          rel="noopener noreferrer"
-          onClick={() => track("docs_markdown_action", mainLink.id)}
-        >
-          {stack}
-        </a>
-      ) : (
-        <button
-          type="button"
-          className="cy-doc-pm-main"
-          data-copied={copied || undefined}
-          data-ready={ready || undefined}
-          onClick={handleCopy}
-        >
-          {stack}
-        </button>
-      )}
+      <button
+        type="button"
+        className="cy-doc-pm-main"
+        data-copied={copied || undefined}
+        onClick={handleCopy}
+      >
+        <span className="cy-doc-pm-main-stack">
+          <span className="cy-doc-pm-main-state" data-active={!copied}>
+            <CopyIcon />
+            <span>Copy as Markdown</span>
+          </span>
+          <span className="cy-doc-pm-main-state" data-active={copied}>
+            <CheckIcon />
+            <span>Copied</span>
+          </span>
+        </span>
+      </button>
 
       <span className="cy-doc-pm-sr" role="status" aria-live="polite" aria-atomic="true">
         {announcement}
@@ -374,7 +279,7 @@ export function PmSplit({
           target="_blank"
           rel="noopener noreferrer"
           onClick={() => {
-            track("docs_markdown_action", "view");
+            track("view");
             closeMenu();
           }}
         >
@@ -407,7 +312,7 @@ export function PmSplit({
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => {
-                    track("docs_markdown_action", assistant.id);
+                    track(assistant.id);
                     closeMenu();
                   }}
                 >
@@ -445,70 +350,8 @@ export function PmSplit({
             </Link>
           </>
         )}
-
-        <hr className="cy-doc-pm-divider" />
-        <div role="group" aria-labelledby={defaultGroupId} className="cy-doc-pm-group">
-          <div id={defaultGroupId} className="cy-doc-pm-group-h">
-            Set default action
-          </div>
-          <DefaultActionRow
-            checked={activeAction === "copy"}
-            label="Copy as Markdown"
-            onChoose={() => chooseAction("copy")}
-          >
-            <CopyLgIcon />
-          </DefaultActionRow>
-          <DefaultActionRow
-            checked={viewing}
-            label="View as Markdown"
-            onChoose={() => chooseAction("view")}
-          >
-            <EyeIcon />
-          </DefaultActionRow>
-          {assistants.map((assistant) => (
-            <DefaultActionRow
-              key={assistant.id}
-              checked={activeAction === assistant.id}
-              label={assistant.label}
-              onChoose={() => chooseAction(assistant.id)}
-            >
-              <AssistantMark assistant={assistant} size={20} />
-            </DefaultActionRow>
-          ))}
-        </div>
       </div>
     </div>
-  );
-}
-
-/** One radio in "Set default action". It stays open on choosing so the tick is seen to move. */
-function DefaultActionRow({
-  checked,
-  label,
-  onChoose,
-  children,
-}: {
-  checked: boolean;
-  label: string;
-  onChoose: () => void;
-  children: ReactNode;
-}) {
-  return (
-    <button
-      type="button"
-      role="menuitemradio"
-      aria-checked={checked}
-      className="cy-doc-pm-row"
-      onClick={onChoose}
-    >
-      <span className="cy-doc-pm-tile">{children}</span>
-      <span className="cy-doc-pm-tx">
-        <span className="cy-doc-pm-t">{label}</span>
-      </span>
-      <span className="cy-doc-pm-tick">
-        <CheckIcon />
-      </span>
-    </button>
   );
 }
 
@@ -597,11 +440,11 @@ function CopyLgIcon() {
   );
 }
 
-function EyeIcon({ size = 20 }: { size?: number }) {
+function EyeIcon() {
   return (
     <svg
-      width={size}
-      height={size}
+      width="20"
+      height="20"
       fill="none"
       stroke="currentColor"
       strokeWidth="1.7"

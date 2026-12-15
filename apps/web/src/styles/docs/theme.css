@@ -1310,69 +1310,6 @@
   visibility: visible;
 }
 
-/* The main button's label for a remembered choice, shown before React has loaded. The
-   inline script in <head> copies the stored id onto <html>; these rules show that label
-   while the server-rendered copy state would otherwise be on screen. They apply only to
-   an id this page renders (:has), so a stale id leaves "Copy as Markdown" in place, and
-   stop once the component marks itself ready and takes over through data-active. Every
-   assistant id is named here; the test for the default action checks none is missing. */
-html[data-cy-doc-action="view"] .cy-doc-pm-main:not([data-ready]):has([data-action="view"])
-  .cy-doc-pm-main-state[data-action="copy"],
-html[data-cy-doc-action="chatgpt"]
-  .cy-doc-pm-main:not([data-ready]):has([data-action="chatgpt"])
-  .cy-doc-pm-main-state[data-action="copy"],
-html[data-cy-doc-action="claude"]
-  .cy-doc-pm-main:not([data-ready]):has([data-action="claude"])
-  .cy-doc-pm-main-state[data-action="copy"],
-html[data-cy-doc-action="t3"]
-  .cy-doc-pm-main:not([data-ready]):has([data-action="t3"])
-  .cy-doc-pm-main-state[data-action="copy"],
-html[data-cy-doc-action="v0"]
-  .cy-doc-pm-main:not([data-ready]):has([data-action="v0"])
-  .cy-doc-pm-main-state[data-action="copy"],
-html[data-cy-doc-action="cursor"]
-  .cy-doc-pm-main:not([data-ready]):has([data-action="cursor"])
-  .cy-doc-pm-main-state[data-action="copy"] {
-  visibility: hidden;
-}
-
-html[data-cy-doc-action="view"]
-  .cy-doc-pm-main:not([data-ready])
-  .cy-doc-pm-main-state[data-action="view"],
-html[data-cy-doc-action="chatgpt"]
-  .cy-doc-pm-main:not([data-ready])
-  .cy-doc-pm-main-state[data-action="chatgpt"],
-html[data-cy-doc-action="claude"]
-  .cy-doc-pm-main:not([data-ready])
-  .cy-doc-pm-main-state[data-action="claude"],
-html[data-cy-doc-action="t3"]
-  .cy-doc-pm-main:not([data-ready])
-  .cy-doc-pm-main-state[data-action="t3"],
-html[data-cy-doc-action="v0"]
-  .cy-doc-pm-main:not([data-ready])
-  .cy-doc-pm-main-state[data-action="v0"],
-html[data-cy-doc-action="cursor"]
-  .cy-doc-pm-main:not([data-ready])
-  .cy-doc-pm-main-state[data-action="cursor"] {
-  visibility: visible;
-}
-
-a.cy-doc-pm-main {
-  text-decoration: none;
-}
-
-.cy-doc-pm-tick {
-  display: flex;
-  margin-left: auto;
-  flex-shrink: 0;
-  color: var(--cy-doc-tx);
-  visibility: hidden;
-}
-
-.cy-doc-pm-row[aria-checked="true"] .cy-doc-pm-tick {
-  visibility: visible;
-}
-
 .cy-doc-pm-menu {
   position: absolute;
   top: calc(100% + 8px);

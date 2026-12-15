@@ -4,7 +4,6 @@ import "./global.css";
 import { GoogleConsentMode } from "@cookieyes/nextjs/server";
 import { AnnouncementGate, AnnouncementStrip } from "@/components/Announcement";
 import { SiteConsent } from "@/components/SiteConsent";
-import { DEFAULT_ACTION_SCRIPT } from "@/lib/default-action";
 import { getSearchIndex } from "@/lib/search-index";
 import { SITE_NAME, SITE_URL, TRACKING_ENABLED } from "@/lib/site";
 import { Providers } from "./Providers";
@@ -87,8 +86,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         {/* Before any Google tag: the deny-by-default the GA4 integration updates. */}
         <GoogleConsentMode />
         <AnnouncementGate />
-        {/* biome-ignore lint/security/noDangerouslySetInnerHtml: a fixed inline snippet, not user input. */}
-        <script dangerouslySetInnerHTML={{ __html: DEFAULT_ACTION_SCRIPT }} />
       </head>
       <body>
         <SkipLink />

@@ -10,11 +10,10 @@
  * extensionless sibling imports do not resolve.
  */
 
-type DocsEventName = "docs_markdown_action" | "docs_default_action_set";
+type DocsEventName = "docs_markdown_action";
 
 const ALLOWED_PARAMS: Record<DocsEventName, readonly string[]> = {
   docs_markdown_action: ["action", "page_path", "framework"],
-  docs_default_action_set: ["action"],
 };
 
 export type DocsEventParams = Record<string, unknown>;
