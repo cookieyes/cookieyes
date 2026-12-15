@@ -25,7 +25,7 @@ export function ConsolePanel({
 }) {
   const rows = useRef<HTMLOListElement>(null);
 
-  // Follow the tail, the way a console does — but only while the visitor is already at the
+  // Follow the tail, the way a console does, but only while the visitor is already at the
   // bottom, so scrolling back to read an earlier line does not get yanked away.
   useEffect(() => {
     const el = rows.current;

@@ -5,11 +5,11 @@ import { inlineCode } from "./inline-code";
 /**
  * Turns one generated `MergedComponentOption` into a `TypeTable` `TypeNode`.
  * Its own file, not a generalization of `config-reference-render.tsx`'s
- * `toTypeNode`/`toTypeMap` pair — `MergedOption` carries a `branch: "common" |
+ * `toTypeNode`/`toTypeMap` pair: `MergedOption` carries a `branch: "common" |
  * "self-hosted-only"` field with no component equivalent, so the two
  * `TypeNode` builders would immediately diverge; keeping them separate is
  * less code than parameterizing one for a difference that exists in exactly
- * one field. See ai-context/designs/component-reference-docs.md §2.6.
+ * one field.
  */
 export function toComponentTypeNode(option: MergedComponentOption): TypeNode {
   return {

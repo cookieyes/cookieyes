@@ -1,25 +1,19 @@
 "use client";
 
 import { useTheme } from "next-themes";
-import { type MouseEvent, useEffect, useState } from "react";
+import type { MouseEvent } from "react";
 import { flushSync } from "react-dom";
 
 /**
- * The design's `#themeBtn` (docs.html:335/2195-2201) — a single-glyph square button
+ * The design's `#themeBtn`: a single-glyph square button
  * that shows the mode you would switch TO, not the current one: a moon while light,
  * a sun while dark. Uses `next-themes`' own `useTheme` (the same API Fumadocs'
- * `ThemeSwitch` is built on, transcribed above) so behaviour — persistence,
- * `RootProvider`'s `attribute="class"` wiring — is identical.
+ * `ThemeSwitch` is built on, transcribed above) so behaviour: persistence,
+ * `RootProvider`'s `attribute="class"` wiring: is identical.
  *
- * `resolvedTheme` is undefined on the server and on the first client render (before
- * `next-themes` has read `localStorage`/`prefers-color-scheme`), so branching on it
- * directly would paint one icon on the server and possibly flip to the other the
- * instant the client hydrates — a hydration mismatch. `mounted` guards that: it is
- * `false` on both the server render and React's first client render (they must
- * match for hydration to succeed), so both paint the moon; only once mounted
- * flips `true` in a `useEffect` (client-only, after hydration is already complete)
- * does the icon reconcile with the real resolved theme. That is a plain post-mount
- * state update, not a hydration mismatch.
+ * Both glyphs are always rendered and `html.dark` (set before paint by `next-themes`)
+ * picks which one is visible, so the first paint matches the persisted theme and the
+ * server and client markup are identical.
  */
 
 /**
@@ -53,10 +47,10 @@ function revealTheme(event: MouseEvent<HTMLButtonElement>, change: () => void): 
   root.setProperty("--vt-y", `${((y / window.innerHeight) * 100).toFixed(3)}%`);
   root.setProperty("--vt-r", `${((radius / diagonal) * 100).toFixed(3)}%`);
 
-  // `startViewTransition` snapshots the page, runs the callback, then snapshots again —
+  // `startViewTransition` snapshots the page, runs the callback, then snapshots again:
   // so the callback has to change the DOM *synchronously*. `setTheme` is a React state
   // update, which is not: without the flush the class lands after the second snapshot and
-  // the reveal animates one frame against an identical one (verified — the class was
+  // the reveal animates one frame against an identical one (verified: the class was
   // still unchanged when the callback returned).
   document.startViewTransition(() => {
     flushSync(change);
@@ -65,13 +59,7 @@ function revealTheme(event: MouseEvent<HTMLButtonElement>, change: () => void): 
 
 export function ThemeToggle({ className }: { className: string }) {
   const { resolvedTheme, setTheme } = useTheme();
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  const isDark = mounted && resolvedTheme === "dark";
+  const isDark = resolvedTheme === "dark";
 
   return (
     <button
@@ -79,46 +67,50 @@ export function ThemeToggle({ className }: { className: string }) {
       className={className}
       aria-label="Dark mode"
       aria-pressed={isDark}
+      suppressHydrationWarning
       title="Toggle dark mode"
       onClick={(event) => revealTheme(event, () => setTheme(isDark ? "light" : "dark"))}
     >
-      {isDark ? <SunIcon /> : <MoonIcon />}
+      <MoonIcon />
+      <SunIcon />
     </button>
   );
 }
 
-/** Verbatim from `applyTheme()`'s light-mode branch (docs.html:2199) — a crescent moon. */
+/** Verbatim from `applyTheme()`'s light-mode branch: a crescent moon. */
 function MoonIcon() {
   return (
     <svg
-      width="17"
-      height="17"
+      width="16"
+      height="16"
       fill="none"
       stroke="currentColor"
-      strokeWidth="1.7"
+      strokeWidth="2"
       strokeLinecap="round"
       strokeLinejoin="round"
       viewBox="0 0 24 24"
       aria-hidden="true"
+      className="cy-theme-moon"
     >
-      <path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z" />
+      <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
     </svg>
   );
 }
 
-/** Verbatim from `applyTheme()`'s dark-mode branch (docs.html:2200) — a sun. */
+/** Verbatim from `applyTheme()`'s dark-mode branch: a sun. */
 function SunIcon() {
   return (
     <svg
-      width="17"
-      height="17"
+      width="16"
+      height="16"
       fill="none"
       stroke="currentColor"
-      strokeWidth="1.7"
+      strokeWidth="2"
       strokeLinecap="round"
       strokeLinejoin="round"
       viewBox="0 0 24 24"
       aria-hidden="true"
+      className="cy-theme-sun"
     >
       <circle cx="12" cy="12" r="4" />
       <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />

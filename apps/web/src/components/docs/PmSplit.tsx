@@ -1,59 +1,113 @@
 "use client";
 
+import { useConsentCategory } from "@cookieyes/nextjs";
 import Link from "next/link";
 import {
   type KeyboardEvent as ReactKeyboardEvent,
+  type ReactNode,
   useCallback,
   useEffect,
   useId,
   useRef,
   useState,
 } from "react";
+import { type Assistant, assistantsFor, buildAssistantUrl } from "@/lib/ai-assistants";
+import {
+  browserStorage,
+  FALLBACK_ACTION,
+  readDefaultAction,
+  writeDefaultAction,
+} from "@/lib/default-action";
+import { trackDocsEvent } from "@/lib/docs-analytics";
+import type { Framework } from "@/lib/framework-docs";
 import { writeToClipboard } from "./clipboard";
-import { ViewMarkdownDialog, type ViewMarkdownDialogHandle } from "./ViewMarkdownDialog";
+
+/** Every focusable row, assistant links and default-action radios included, for arrow-key navigation and first focus. */
+const MENU_ITEM = '[role="menuitem"],[role="menuitemradio"]';
+
+/**
+ * The choice made earlier in this visit. It outlives a page change (the component remounts
+ * on navigation) so a reader whose browser blocks storage keeps their choice until they leave.
+ */
+let visitChoice: string | null = null;
 
 type CopyState = "idle" | "loading" | "copied" | "error";
 
+const COPY_FAILED_MESSAGE = "Couldn't copy. Use View as Markdown instead.";
+/** A failure stays up longer than the "Copied" confirmation so it can be read and acted on. */
+const COPIED_RESET_MS = 2000;
+const ERROR_RESET_MS = 5000;
+
 /**
- * The design's .pm-split split-button + .pm-menu dropdown (docs.html:157-179,
- * behaviour docs.html:2020-2109). Replaces the two plain action buttons
- * content-tier-a.md's `.cy-doc-page-actions` seam held as a placeholder.
+ * The page-level split button and its dropdown menu.
  *
- * This is a bespoke component, not a wrapper around Fumadocs' own
- * `MarkdownCopyButton`: that hook drives exactly one `checked` boolean for exactly
- * one caller, but this design needs ONE shared copy-state driving TWO elements at
- * once — `.pm-main`'s label/icon swap AND the `.pm-row-copy` menu row's text swap —
- * that change and revert together. Wrapping two separate `MarkdownCopyButton`s would
- * mean two independent fetches, two independent clipboard writes, and two
- * independent timers that could visibly desync, which is the opposite of the
- * design's "both change and revert as one" behaviour. See design doc
- * content-tier-d.md §2.7 for the full comparison.
+ * This is a bespoke component, not a wrapper around Fumadocs' own `MarkdownCopyButton`:
+ * that hook drives one `checked` boolean for one caller, but here ONE shared copy state
+ * drives TWO elements at once, the main button's label/icon and the menu's copy row, so
+ * they change and revert together. Two wrapped buttons would mean two fetches, two
+ * clipboard writes and two timers that could visibly desync.
  *
- * The third row ("Agent setup") links to the `ai-agents` page. Like the prototype, the
- * changelog leaves it out: the caller passes no `agentSetupHref` there. See design doc
- * content-tier-d.md §1/§2.3-2.8 for every other decision
- * this component makes versus the prototype (accessibility pattern, click-outside
- * handling, width-pinning, and a verified prototype colour bug it does NOT
- * reproduce).
+ * The "Agent setup" row links to the `ai-agents` page; the changelog passes no
+ * `agentSetupHref`, so it leaves the row out.
  */
 export function PmSplit({
   markdownUrl,
   agentSetupHref,
+  title,
+  framework,
+  frameworkLabel,
+  hasMarkdown,
+  isLiveSite,
 }: {
   markdownUrl: string;
   agentSetupHref?: string | undefined;
+  title: string;
+  framework: Framework | null;
+  frameworkLabel: string;
+  /** False for a page without Markdown: the AI assistants group is then left out. */
+  hasMarkdown: boolean;
+  /** False on a preview or local build, where assistant links open the live page instead. */
+  isLiveSite: boolean;
 }) {
+  const assistants = hasMarkdown ? assistantsFor(framework) : [];
+  const allowedIds = ["copy", "view", ...assistants.map((assistant) => assistant.id)];
+  const assistantHref = (assistant: Assistant) =>
+    buildAssistantUrl(assistant, { mdUrl: markdownUrl, title, frameworkLabel });
+
+  // The server and the first client render show copy; the remembered choice is applied after
+  // mount so the two match. The label itself is already right from first paint through the
+  // pre-paint attribute (see theme.css), and every label shares one pinned width, so
+  // nothing moves when this state changes.
+  const [action, setAction] = useState(FALLBACK_ACTION);
+  const [ready, setReady] = useState(false);
   const [open, setOpen] = useState(false);
   const [copyState, setCopyState] = useState<CopyState>("idle");
 
   const rootRef = useRef<HTMLDivElement>(null);
   const caretRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
-  const viewDialogRef = useRef<ViewMarkdownDialogHandle>(null);
   const cachedMarkdown = useRef<string | null>(null);
   const copyTimeoutRef = useRef<number | null>(null);
+  const mountedRef = useRef(true);
+
+  const analyticsGranted = useConsentCategory("analytics");
+  // The page's own address, taken from the props rather than window.location so it never
+  // carries a query string or fragment.
+  const pagePath = markdownUrl.replace(/\.md$/, "");
+  const track = useCallback(
+    (name: "docs_markdown_action" | "docs_default_action_set", actionId: string) => {
+      trackDocsEvent(
+        name,
+        { action: actionId, page_path: pagePath, ...(framework ? { framework } : {}) },
+        { granted: analyticsGranted, gtag: (window as { gtag?: unknown }).gtag },
+      );
+    },
+    [analyticsGranted, pagePath, framework],
+  );
 
   const menuId = useId();
+  const groupId = useId();
+  const defaultGroupId = useId();
 
   const fetchMarkdown = useCallback(async () => {
     if (cachedMarkdown.current !== null) return cachedMarkdown.current;
@@ -65,40 +119,62 @@ export function PmSplit({
   }, [markdownUrl]);
 
   // Drives BOTH .cy-doc-pm-main and .cy-doc-pm-row-copy from one state, so they
-  // change and revert together (docs.html:2049-2068's `[main, row].forEach`).
+  // change and revert together.
   const handleCopy = useCallback(async () => {
+    track("docs_markdown_action", "copy");
     if (copyTimeoutRef.current !== null) window.clearTimeout(copyTimeoutRef.current);
     setCopyState("loading");
+    let delay = COPIED_RESET_MS;
     try {
       const text = await fetchMarkdown();
       await writeToClipboard(text);
-      setCopyState("copied");
+      if (mountedRef.current) setCopyState("copied");
     } catch {
-      setCopyState("error");
+      if (mountedRef.current) setCopyState("error");
+      delay = ERROR_RESET_MS;
     } finally {
-      // 2000ms, transcribed from docs.html:2066.
-      copyTimeoutRef.current = window.setTimeout(() => setCopyState("idle"), 2000);
+      // The copy can finish after unmount or after a newer copy started its own timer.
+      if (mountedRef.current) {
+        if (copyTimeoutRef.current !== null) window.clearTimeout(copyTimeoutRef.current);
+        copyTimeoutRef.current = window.setTimeout(() => setCopyState("idle"), delay);
+      }
     }
-  }, [fetchMarkdown]);
+  }, [fetchMarkdown, track]);
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the allowed ids are derived from the same props as the page, and the choice is read once per mount.
+  useEffect(() => {
+    setAction(
+      visitChoice !== null && allowedIds.includes(visitChoice)
+        ? visitChoice
+        : readDefaultAction(browserStorage(), allowedIds),
+    );
+    setReady(true);
+  }, []);
+
+  // An id this page does not offer means copy, so a stale choice never leaves a dead button.
+  const activeAction = allowedIds.includes(action) ? action : FALLBACK_ACTION;
+
+  const chooseAction = useCallback(
+    (id: string) => {
+      visitChoice = id;
+      setAction(id);
+      writeDefaultAction(browserStorage(), id);
+      if (id !== activeAction) track("docs_default_action_set", id);
+    },
+    [track, activeAction],
+  );
 
   useEffect(() => {
+    mountedRef.current = true;
     return () => {
+      mountedRef.current = false;
       if (copyTimeoutRef.current !== null) window.clearTimeout(copyTimeoutRef.current);
     };
   }, []);
 
   const closeMenu = useCallback(() => setOpen(false), []);
 
-  const handleViewMarkdown = useCallback(() => {
-    // docs.html:2103-2108's viewPageMd() also closes the menu before opening the
-    // overlay; copyPageMd() (above) deliberately does NOT close it, so the row can
-    // show its own "Copied to clipboard" feedback in place.
-    closeMenu();
-    viewDialogRef.current?.open();
-  }, [closeMenu]);
-
-  // Click-outside-to-close, scoped to this instance — see design doc §2.3 for why
-  // this removes the need for the prototype's 250ms timing guard entirely.
+  // Click-outside-to-close, scoped to this instance, so it needs no timing guard.
   useEffect(() => {
     if (!open) return;
     function onPointerDown(event: PointerEvent) {
@@ -109,8 +185,7 @@ export function PmSplit({
     return () => document.removeEventListener("pointerdown", onPointerDown);
   }, [open]);
 
-  // Escape closes the menu and returns focus to the caret (docs.html:2101 only
-  // closes; it never manages focus at all).
+  // Escape closes the menu and returns focus to the caret so keyboard users keep their place.
   useEffect(() => {
     if (!open) return;
     function onKeyDown(event: KeyboardEvent) {
@@ -126,7 +201,7 @@ export function PmSplit({
   // Move focus to the first row when the menu opens (WAI-ARIA menu-button pattern).
   useEffect(() => {
     if (!open) return;
-    menuRef.current?.querySelector<HTMLElement>('[role="menuitem"]')?.focus();
+    menuRef.current?.querySelector<HTMLElement>(MENU_ITEM)?.focus();
   }, [open]);
 
   const handleCaretKeyDown = useCallback((event: ReactKeyboardEvent<HTMLButtonElement>) => {
@@ -137,9 +212,13 @@ export function PmSplit({
   }, []);
 
   const handleMenuKeyDown = useCallback((event: ReactKeyboardEvent<HTMLDivElement>) => {
-    const items = Array.from(
-      menuRef.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? [],
-    );
+    // Links only activate on Enter natively; a menu item is expected to take Space as well.
+    if (event.key === " " && event.target instanceof HTMLAnchorElement) {
+      event.preventDefault();
+      event.target.click();
+      return;
+    }
+    const items = Array.from(menuRef.current?.querySelectorAll<HTMLElement>(MENU_ITEM) ?? []);
     if (items.length === 0) return;
     const index = items.indexOf(document.activeElement as HTMLElement);
     if (event.key === "ArrowDown") {
@@ -148,30 +227,104 @@ export function PmSplit({
     } else if (event.key === "ArrowUp") {
       event.preventDefault();
       items[(index - 1 + items.length) % items.length]?.focus();
+    } else if (event.key === "Home") {
+      event.preventDefault();
+      items[0]?.focus();
+    } else if (event.key === "End") {
+      event.preventDefault();
+      items[items.length - 1]?.focus();
+    } else if (event.key === "Tab") {
+      // No preventDefault: focus moves on naturally while the menu closes behind it.
+      setOpen(false);
     }
   }, []);
 
   const copied = copyState === "copied";
+  const failed = copyState === "error";
+  // One persistent live region whose text changes is announced reliably; a pair of
+  // elements toggled by visibility is not.
+  const announcement = copied ? "Copied" : failed ? COPY_FAILED_MESSAGE : "";
+
+  const viewing = activeAction === "view";
+  const activeAssistant = assistants.find((assistant) => assistant.id === activeAction);
+  const mainLink = viewing
+    ? { href: markdownUrl, id: "view" }
+    : activeAssistant
+      ? { href: assistantHref(activeAssistant), id: activeAssistant.id }
+      : null;
+
+  // Every label the main button can show sits in one grid cell, so the button is as wide as
+  // the longest and only visibility changes between them.
+  const stack = (
+    <span className="cy-doc-pm-main-stack">
+      <span
+        className="cy-doc-pm-main-state"
+        data-action="copy"
+        data-active={activeAction === "copy" && !copied}
+      >
+        <CopyIcon />
+        <span>Copy as Markdown</span>
+      </span>
+      <span
+        className="cy-doc-pm-main-state"
+        data-action="copied"
+        data-active={activeAction === "copy" && copied}
+      >
+        <CheckIcon />
+        <span>Copied</span>
+      </span>
+      <span className="cy-doc-pm-main-state" data-action="view" data-active={viewing}>
+        <EyeIcon size={13} />
+        <span>View as Markdown</span>
+      </span>
+      {assistants.map((assistant) => (
+        <span
+          key={assistant.id}
+          className="cy-doc-pm-main-state"
+          data-action={assistant.id}
+          data-active={activeAction === assistant.id}
+        >
+          <AssistantMark assistant={assistant} size={13} />
+          <span>{assistant.label}</span>
+        </span>
+      ))}
+    </span>
+  );
 
   return (
     <div className="cy-doc-pm-split" data-open={open || undefined} ref={rootRef}>
-      <button
-        type="button"
-        className="cy-doc-pm-main"
-        data-copied={copied || undefined}
-        onClick={handleCopy}
-      >
-        <span className="cy-doc-pm-main-stack" aria-live="polite">
-          <span className="cy-doc-pm-main-state" data-active={!copied}>
-            <CopyIcon />
-            <span>Copy as Markdown</span>
-          </span>
-          <span className="cy-doc-pm-main-state" data-active={copied}>
-            <CheckIcon />
-            <span>Copied</span>
-          </span>
-        </span>
-      </button>
+      {mainLink ? (
+        <a
+          className="cy-doc-pm-main"
+          data-ready={ready || undefined}
+          href={mainLink.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={() => track("docs_markdown_action", mainLink.id)}
+        >
+          {stack}
+        </a>
+      ) : (
+        <button
+          type="button"
+          className="cy-doc-pm-main"
+          data-copied={copied || undefined}
+          data-ready={ready || undefined}
+          onClick={handleCopy}
+        >
+          {stack}
+        </button>
+      )}
+
+      <span className="cy-doc-pm-sr" role="status" aria-live="polite" aria-atomic="true">
+        {announcement}
+      </span>
+      {/* While the menu is open it covers this spot, so the copy row shows the failure instead. */}
+      {failed && !open && (
+        <div className="cy-doc-pm-error" aria-hidden="true">
+          {COPY_FAILED_MESSAGE}
+        </div>
+      )}
 
       <button
         type="button"
@@ -208,17 +361,22 @@ export function PmSplit({
           </span>
           <span className="cy-doc-pm-tx">
             <span className="cy-doc-pm-t">
-              {copied ? "Copied to clipboard" : "Copy as Markdown"}
+              {copied ? "Copied to clipboard" : failed ? COPY_FAILED_MESSAGE : "Copy as Markdown"}
             </span>
             <span className="cy-doc-pm-d">Copy this page for LLM context</span>
           </span>
         </button>
 
-        <button
-          type="button"
+        <a
           role="menuitem"
           className="cy-doc-pm-row"
-          onClick={handleViewMarkdown}
+          href={markdownUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={() => {
+            track("docs_markdown_action", "view");
+            closeMenu();
+          }}
         >
           <span className="cy-doc-pm-tile">
             <EyeIcon />
@@ -230,26 +388,142 @@ export function PmSplit({
             </span>
             <span className="cy-doc-pm-d">View this page as plain text</span>
           </span>
-        </button>
+        </a>
+
+        {assistants.length > 0 && (
+          <>
+            <hr className="cy-doc-pm-divider" />
+            <div role="group" aria-labelledby={groupId} className="cy-doc-pm-group">
+              <div id={groupId} className="cy-doc-pm-group-h">
+                AI assistants
+              </div>
+              {!isLiveSite && <div className="cy-doc-pm-group-note">Opens the live page.</div>}
+              {assistants.map((assistant) => (
+                <a
+                  key={assistant.id}
+                  role="menuitem"
+                  className="cy-doc-pm-row"
+                  href={assistantHref(assistant)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => {
+                    track("docs_markdown_action", assistant.id);
+                    closeMenu();
+                  }}
+                >
+                  <span className="cy-doc-pm-tile">
+                    <AssistantMark assistant={assistant} size={20} />
+                  </span>
+                  <span className="cy-doc-pm-tx">
+                    <span className="cy-doc-pm-t">
+                      {assistant.label}
+                      <ExternalIcon />
+                      <span className="cy-doc-pm-sr">(opens in a new tab)</span>
+                    </span>
+                    <span className="cy-doc-pm-d">{assistant.description}</span>
+                  </span>
+                </a>
+              ))}
+            </div>
+          </>
+        )}
 
         {agentSetupHref && (
-          <Link role="menuitem" className="cy-doc-pm-row" href={agentSetupHref}>
-            <span className="cy-doc-pm-tile">
-              <GearIcon />
-            </span>
-            <span className="cy-doc-pm-tx">
-              <span className="cy-doc-pm-t">
-                Agent setup
-                <ExternalIcon />
+          <>
+            <hr className="cy-doc-pm-divider" />
+            <Link role="menuitem" className="cy-doc-pm-row" href={agentSetupHref}>
+              <span className="cy-doc-pm-tile">
+                <GearIcon />
               </span>
-              <span className="cy-doc-pm-d">Install SKILL.md files for your agent</span>
-            </span>
-          </Link>
+              <span className="cy-doc-pm-tx">
+                <span className="cy-doc-pm-t">
+                  Agent setup
+                  <ExternalIcon />
+                </span>
+                <span className="cy-doc-pm-d">Install SKILL.md files for your agent</span>
+              </span>
+            </Link>
+          </>
         )}
-      </div>
 
-      <ViewMarkdownDialog ref={viewDialogRef} markdownUrl={markdownUrl} />
+        <hr className="cy-doc-pm-divider" />
+        <div role="group" aria-labelledby={defaultGroupId} className="cy-doc-pm-group">
+          <div id={defaultGroupId} className="cy-doc-pm-group-h">
+            Set default action
+          </div>
+          <DefaultActionRow
+            checked={activeAction === "copy"}
+            label="Copy as Markdown"
+            onChoose={() => chooseAction("copy")}
+          >
+            <CopyLgIcon />
+          </DefaultActionRow>
+          <DefaultActionRow
+            checked={viewing}
+            label="View as Markdown"
+            onChoose={() => chooseAction("view")}
+          >
+            <EyeIcon />
+          </DefaultActionRow>
+          {assistants.map((assistant) => (
+            <DefaultActionRow
+              key={assistant.id}
+              checked={activeAction === assistant.id}
+              label={assistant.label}
+              onChoose={() => chooseAction(assistant.id)}
+            >
+              <AssistantMark assistant={assistant} size={20} />
+            </DefaultActionRow>
+          ))}
+        </div>
+      </div>
     </div>
+  );
+}
+
+/** One radio in "Set default action". It stays open on choosing so the tick is seen to move. */
+function DefaultActionRow({
+  checked,
+  label,
+  onChoose,
+  children,
+}: {
+  checked: boolean;
+  label: string;
+  onChoose: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      role="menuitemradio"
+      aria-checked={checked}
+      className="cy-doc-pm-row"
+      onClick={onChoose}
+    >
+      <span className="cy-doc-pm-tile">{children}</span>
+      <span className="cy-doc-pm-tx">
+        <span className="cy-doc-pm-t">{label}</span>
+      </span>
+      <span className="cy-doc-pm-tick">
+        <CheckIcon />
+      </span>
+    </button>
+  );
+}
+
+function AssistantMark({ assistant, size }: { assistant: Assistant; size: number }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      fill="currentColor"
+      viewBox={assistant.icon.viewBox}
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path d={assistant.icon.path} />
+    </svg>
   );
 }
 
@@ -323,11 +597,11 @@ function CopyLgIcon() {
   );
 }
 
-function EyeIcon() {
+function EyeIcon({ size = 20 }: { size?: number }) {
   return (
     <svg
-      width="20"
-      height="20"
+      width={size}
+      height={size}
       fill="none"
       stroke="currentColor"
       strokeWidth="1.7"

@@ -31,6 +31,26 @@ What the SDK sends to the save route. Unknown fields are ignored and never store
 
 <BackendFieldsTable of="payload" />
 
+### How a record is identified
+
+`recordId` is built from the visitor's random `consentId`, the moment of the decision and the choice itself, so the same decision always gets the same id and two different decisions never share one. If the SDK sends a record again after a failed attempt, your backend can drop the repeat when it already holds that `recordId`. `decidedAt` is when the visitor decided, in UTC, not when the record was sent. `action` is one of `accept_all`, `reject_all`, `accept_selected` or `save`, and `source` is `banner`, `preferences`, `optout` or `api`. `region` is present only when region detection is on, and `gpc` records whether the browser sent Global Privacy Control.
+
+```json title="Example record"
+{
+  "recordId": "c1f0a9d2.m3k9x1.1a2b3c",
+  "consentId": "c1f0a9d2",
+  "categories": { "necessary": true, "functional": false, "analytics": true, "performance": false, "advertisement": false },
+  "regulation": "GDPR",
+  "domain": "example.com",
+  "decidedAt": "2026-01-15T10:30:00.000Z",
+  "taxonomyHash": "a1b2c3d4",
+  "source": "banner",
+  "action": "accept_selected",
+  "sdkVersion": "0.15.0",
+  "gpc": false
+}
+```
+
 ## Errors
 
 Every error answer has the same shape, and never includes database details:

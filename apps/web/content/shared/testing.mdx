@@ -1,0 +1,234 @@
+---
+title: Testing
+description: Unit-test code that depends on consent with @cookieyes/test, a pretend visitor that runs the real consent engine, with no browser, no cookies and no network.
+frameworks: [nextjs, react, core]
+---
+
+If your app does something like "only load analytics once the visitor agreed", that branch is worth a test. `@cookieyes/test` gives you a pretend visitor whose consent behaves like a real one, in a plain Node test.
+
+It is not a mock. It runs the SDK's own consent engine, so a test that passes here means your code works, not that a canned answer happened to match. It works with any test runner: Vitest, Jest, `node:test` or Mocha.
+
+```bash
+npm install --save-dev @cookieyes/test
+```
+
+## Reset between tests
+
+The SDK keeps module-level state, so one test can leak into the next. `resetConsentTestState()` (and `resetReactConsentTestState()` for React) resets the runtime, the SDK's registries, the cookie and the document shim, in the right order. Run it in `afterEach`. Creating a harness also resets first, so a suite that forgets still starts clean.
+
+<Framework when="core">
+
+## Test logic on the core engine
+
+`createConsentTest()` builds a visitor on `@cookieyes/core`. Say this is the code under test:
+
+```ts title="src/analytics.ts"
+import { getOrCreateConsentRuntime } from "@cookieyes/core";
+
+export function setupAnalytics(): { started: boolean } {
+  const { consentStore } = getOrCreateConsentRuntime({ mode: "cookie-only" });
+  const state = { started: false };
+
+  consentStore.on("change", ({ categories }) => {
+    state.started = categories.analytics === true;
+  });
+
+  return state;
+}
+```
+
+And this is a test for the visitor side of it:
+
+```ts title="src/analytics.test.ts"
+import { createConsentTest, resetConsentTestState } from "@cookieyes/test";
+import { afterEach, expect, test } from "vitest";
+
+// The SDK keeps module-level state. Reset it so one test cannot leak into the next.
+afterEach(resetConsentTestState);
+
+test("a brand-new visitor has consented to nothing yet", () => {
+  const consent = createConsentTest();
+
+  expect(consent.snapshot().hasActed).toBe(false);
+  expect(consent.has("analytics")).toBe(false);
+  expect(consent.has("necessary")).toBe(true);
+});
+
+test("a returning visitor who accepted analytics has it", () => {
+  const consent = createConsentTest({ initialConsent: { analytics: true } });
+
+  expect(consent.has("analytics")).toBe(true);
+});
+
+test("analytics stops when the visitor changes their mind", () => {
+  const consent = createConsentTest({ initialConsent: { analytics: true } });
+
+  consent.deny("analytics");
+
+  expect(consent.has("analytics")).toBe(false);
+  expect(consent.events("change")).toHaveLength(1);
+});
+```
+
+</Framework>
+
+<Framework when="nextjs react">
+
+## Test logic and components
+
+`@cookieyes/react` runs its own engine, so React code needs the harness from `@cookieyes/test/react`. Use `createReactConsentTest()` for components, and for logic written on `@cookieyes/react`.
+
+```ts title="src/consent.test.ts"
+import { createReactConsentTest, resetReactConsentTestState } from "@cookieyes/test/react";
+import { afterEach, expect, test } from "vitest";
+
+// The SDK keeps module-level state. Reset it so one test cannot leak into the next.
+afterEach(resetReactConsentTestState);
+
+test("a brand-new visitor has consented to nothing yet", () => {
+  const consent = createReactConsentTest();
+
+  expect(consent.snapshot().hasActed).toBe(false);
+  expect(consent.has("analytics")).toBe(false);
+  expect(consent.has("necessary")).toBe(true);
+});
+
+test("a returning visitor who accepted analytics has it", () => {
+  const consent = createReactConsentTest({ initialConsent: { analytics: true } });
+
+  expect(consent.has("analytics")).toBe(true);
+});
+
+test("analytics stops when the visitor changes their mind", () => {
+  const consent = createReactConsentTest({ initialConsent: { analytics: true } });
+
+  consent.deny("analytics");
+
+  expect(consent.has("analytics")).toBe(false);
+  expect(consent.events("change")).toHaveLength(1);
+});
+```
+
+To test a component, render it in `jsdom` or `happy-dom` (React cannot render without a DOM) with the renderer you already use. The harness changes consent for you, so the component updates without an `act()` wrapper.
+
+```tsx title="src/analytics-notice.test.tsx"
+// @vitest-environment jsdom
+import { render, screen } from "@testing-library/react";
+import { useConsent } from "@cookieyes/react";
+import { createReactConsentTest, resetReactConsentTestState } from "@cookieyes/test/react";
+import { afterEach, expect, test } from "vitest";
+
+afterEach(resetReactConsentTestState);
+
+function AnalyticsNotice() {
+  const { committedCategories } = useConsent();
+  return <p>{committedCategories.analytics ? "Analytics on" : "Analytics off"}</p>;
+}
+
+test("the notice follows the visitor's choice", () => {
+  const consent = createReactConsentTest({ initialConsent: { analytics: true } });
+
+  render(<AnalyticsNotice />);
+  expect(screen.getByText("Analytics on")).toBeDefined();
+
+  consent.deny("analytics");
+  expect(screen.getByText("Analytics off")).toBeDefined();
+});
+```
+
+The React harness adds `runtime`, `showPreferences()`, `hidePreferences()`, `showOptOut()`, `hideOptOut()` and `dismissReloadNotice()`, and its snapshot carries `isPreferencesOpen`, `isOptOutOpen` and `reloadNotice`.
+
+<Callout type="warn" title="Use one harness per test file">
+`@cookieyes/test` drives `@cookieyes/core`'s engine and `@cookieyes/test/react` drives the React one. Mounting both in one file gives two engines that agree at the start and drift apart on the first change. React components, and logic on `@cookieyes/react`, use `/react`; logic on `@cookieyes/core` uses the main entry.
+</Callout>
+
+</Framework>
+
+## Start with a situation
+
+Both entry points take the same options.
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `initialConsent` | omitted | What the visitor already agreed to. Omit it for a brand-new visitor (`hasActed` is `false`); pass `{}` for a returning visitor who agreed to nothing. |
+| `regulation` | `"GDPR"` | `"GDPR"` starts everything off; `"CCPA"` starts everything on. |
+| `categories` | the built-in five | Your own categories. The ids the harness accepts narrow to yours. |
+| `mode` | `"cookie-only"` | `"self-hosted"` records the payloads that would be sent to your server. |
+| `consentId` | generated | Fix it for steady snapshot assertions. |
+| `backend` | none | Your own backend. It is wrapped, so calls are recorded and still made. |
+| `googleConsentMode` | `false` | Capture the Google Consent Mode signals, readable with `googleConsent()`. |
+
+## Read and change consent
+
+| Call | What it does |
+| --- | --- |
+| `has(id)` | Is the category granted and saved? This is what your code should gate on. |
+| `snapshot()` | The full state, with `committed` (saved) and `live` (the dialog's switches) split out. |
+| `grant(id)`, `deny(id)`, `set(id, value)` | Change one category and save. |
+| `acceptAll()`, `rejectAll()`, `acceptOnly(ids)` | The three banner buttons. |
+| `withdrawAll()` | Withdraw everything; required categories stay on. |
+| `toggle(id, value)` then `save()` | Flip a switch in the dialog, then press Save. |
+| `resetVisitor()` | Back to a brand-new visitor. |
+
+`toggle()` and `save()` are split on purpose: flipping a switch must not load a script before the visitor presses Save, and `has()` reads the saved value only.
+
+## Assert on what happened
+
+| Call | What it returns |
+| --- | --- |
+| `events(type?)` | Every `save` or `change` caused by a real decision, in order. `change` fires only when a category differs; `save` fires on every save. |
+| `backendCalls()` | The consent records that would have been sent. |
+| `snapshots()` | Every snapshot pushed to subscribers, including on toggles. |
+| `whenReady()` | Resolves once the ready callback has run. |
+| `googleConsent()` | Every Consent Mode broadcast, oldest first. It throws when `googleConsentMode` is off, so an empty list never reads as "nothing was sent". |
+
+A typo in a category id fails twice: TypeScript rejects it, and at run time the harness throws with the valid ids. That is stricter than a live banner on purpose, because a test should say so when it is passing for the wrong reason.
+
+## E2E testing with Playwright
+
+In a browser test the banner covers the page until someone answers it. To start as a returning visitor instead, set the consent cookie before the first navigation. Build its value with `@cookieyes/core`, which `@cookieyes/test` already needs as a peer dependency, so the format always matches the SDK you run:
+
+```ts title="e2e/consent.spec.ts"
+import { generateConsentId, resolveCategories, serializeCookie } from "@cookieyes/core";
+import { expect, test } from "@playwright/test";
+
+// Pass your own `categories` to resolveCategories() if your config defines them, or the
+// visitor is asked again because the categories they saw no longer match.
+function consentCookie(granted: Record<string, boolean>) {
+  const resolved = resolveCategories();
+  const categories: Record<string, boolean> = {};
+  for (const id of resolved.ids) {
+    categories[id] = resolved.requiredIds.has(id) || granted[id] === true;
+  }
+  const value = serializeCookie({
+    consentId: generateConsentId(),
+    hasActed: true,
+    categories,
+    regulation: "GDPR",
+    taxonomyHash: resolved.taxonomyHash,
+  });
+  // `url` is the address your tests open, the same as `baseURL` in playwright.config.ts.
+  return { name: "cookieyes-consent", value: encodeURIComponent(value), url: "http://localhost:3000" };
+}
+
+test("a returning visitor who accepted analytics sees no banner", async ({ context, page }) => {
+  await context.addCookies([consentCookie({ analytics: true })]);
+  await page.goto("/");
+
+  await expect(page.locator('[data-cy-part="banner"]')).toHaveCount(0);
+});
+```
+
+Leave the cookie out to test the banner itself: each Playwright test starts in a fresh browser context, so it opens as a brand-new visitor.
+
+## Conformance suites
+
+Two more entry points check things you build yourself:
+
+- `@cookieyes/test/conformance` checks that a banner drawn by a framework adapter behaves like every other CookieYes banner.
+- `@cookieyes/test/backend` checks that a server keeps the contract the self-hosted mode relies on. See [Build a compatible backend](/docs/self-host/compatible-backends).
+
+## Next steps
+
+- [Architecture overview](/docs/architecture): how the packages fit together
+- [Glossary](/docs/glossary): the terms used in the docs

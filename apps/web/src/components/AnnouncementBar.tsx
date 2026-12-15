@@ -136,7 +136,7 @@ export function AnnouncementBar({ announcement }: { announcement: Announcement }
         <div className="cy-ann-content">
           {version && <span className="cy-ann-pill">v{version}</span>}
           <span className="cy-ann-message">
-            {message}
+            {message}{" "}
             <Link className="cy-ann-link" href={href} onClick={() => rememberDismissed(id)}>
               <span className="cy-ann-link-text">{linkText}</span>
               <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">

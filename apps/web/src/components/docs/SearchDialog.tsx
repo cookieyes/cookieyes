@@ -25,13 +25,13 @@ interface Row extends SearchIndexEntry {
  * section are not in the search payload at all, so they come from `pageIndex`,
  * built server-side in lib/search-index.
  *
- * Search itself still goes through Fumadocs — useDocsSearch against the same
- * /api/search route — so only the presentation is ours.
+ * Search itself still goes through Fumadocs: useDocsSearch against the same
+ * /api/search route, so only the presentation is ours.
  */
 export function SearchDialog({ open, onOpenChange }: SearchDialogProps) {
   const router = useRouter();
   const pathname = usePathname();
-  // Results stay inside the root the reader is in — a JavaScript reader is not offered
+  // Results stay inside the root the reader is in: a JavaScript reader is not offered
   // React hooks, and the changelog searches only itself. Pages are tagged with their root
   // in app/api/search/route.ts. One tag, not a list: the fetch client sends a list as a
   // single comma-joined value, which no page carries.
@@ -57,7 +57,7 @@ export function SearchDialog({ open, onOpenChange }: SearchDialogProps) {
    *
    * A query can match a page's title, a heading and body text, which Fumadocs
    * returns as separate results sharing a url. The design shows a page once, so
-   * they collapse to the first hit — which keeps recall (a body-only match still
+   * they collapse to the first hit, which keeps recall (a body-only match still
    * surfaces its page) while matching the design's list.
    */
   const rows = useMemo<Row[]>(() => {
@@ -150,8 +150,8 @@ export function SearchDialog({ open, onOpenChange }: SearchDialogProps) {
   // Focus the query field when the modal opens. Done here rather than with
   // autoFocus so it fires on open rather than on mount, and never steals focus
   // during hydration.
-  // Closing hands focus back to whatever opened the dialog — the Search button, or the
-  // element that had focus when ⌘K was pressed — instead of dropping it on <body>.
+  // Closing hands focus back to whatever opened the dialog: the Search button, or the
+  // element that had focus when ⌘K was pressed: instead of dropping it on <body>.
   useEffect(() => {
     if (!open) return;
     const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
@@ -175,7 +175,7 @@ export function SearchDialog({ open, onOpenChange }: SearchDialogProps) {
 
   return (
     /* The backdrop. Click-to-dismiss is a pointer convenience layered on top of the
-       accessible paths — Escape and the esc button — not the only way out, and a
+       accessible paths, Escape and the esc button, not the only way out, and a
        backdrop is not itself a control that should take focus. */
     // biome-ignore lint/a11y/noStaticElementInteractions: modal backdrop, see above
     <div

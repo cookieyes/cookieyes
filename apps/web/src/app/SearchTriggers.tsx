@@ -11,7 +11,7 @@ const TRIGGER_SELECTOR = "[data-nav-search], [data-menu-search]";
  *
  * The nav and mobile-menu markup is ported verbatim from the design file, where the
  * triggers carry `onClick="{{ openSearch }}"` bindings that have no meaning outside
- * the design tool — so on our page they were inert `<div>`s. Those files are marked
+ * the design tool, so on our page they were inert `<div>`s. Those files are marked
  * "re-port rather than diverging", so rather than editing them this listens for
  * clicks on the same data attributes the design already stamps on the elements.
  *

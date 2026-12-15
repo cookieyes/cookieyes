@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 // they render as unstyled text with the logo on top of the wordmark.
 import "./landing.css";
 import { MobileMenu } from "./MobileMenu";
+import { MobileMenuGitHub } from "./MobileMenuGitHub";
 import { NotFoundFocus } from "./NotFoundFocus";
 import { SearchTriggers } from "./SearchTriggers";
 import { MAIN_CONTENT_ID } from "./SkipLink";
@@ -19,11 +20,24 @@ export const metadata: Metadata = {
 const HEADING_ID = "cy-404-heading";
 
 /**
- * The 404 page, ported from design/404/404.dc.html.
+ * The design's falloff, sampled every 20%, over the ellipse the canvas draws: full width,
+ * and 1.7 times flatter than it is wide.
+ *
+ * The canvas fades each dot *and* grows it towards the centre, from 1px to 2.1px. A tiled
+ * gradient can only draw one size, so the curve here folds the missing area back into the
+ * alpha (`fall × (1 + 1.1 × fall)²`, normalised), which lands the same weight of ink in
+ * the same places.
+ */
+const DOT_FALLOFF =
+  "radial-gradient(ellipse 50% 83% at 50% 45%, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.42) 20%, rgba(0, 0, 0, 0.13) 40%, rgba(0, 0, 0, 0.04) 60%, rgba(0, 0, 0, 0.008) 80%, rgba(0, 0, 0, 0) 96%)";
+
+/**
+ * The 404 page, ported from the 404 design.
  *
  * `MobileMenu` and `SearchTriggers` are the client components that give the ported nav its
- * behaviour — the burger and the search button. They are the only JavaScript this page
- * loads: nothing here reaches a third party, sets a cookie, or reads consent.
+ * behaviour: the burger and the search button. They are the page's own JavaScript; the
+ * header also ships the `NavDropdown` and `ThemeToggle`
+ * client components. Nothing here reaches a third party, sets a cookie, or reads consent.
  *
  * Next.js serves this file with a 404 status and prerenders it, so there is nothing to
  * render per request.
@@ -32,7 +46,7 @@ export default function NotFound() {
   return (
     <div className="cy-page cy-light cy-nolines">
       <SearchTriggers />
-      <MobileMenu />
+      <MobileMenu github={<MobileMenuGitHub />} />
       <SiteNav />
       <NotFoundFocus headingId={HEADING_ID} />
 
@@ -48,7 +62,7 @@ export default function NotFound() {
             flexDirection: "column",
             alignItems: "center",
             justifyContent: "center",
-            background: "light-dark(#F8F9FA, #15171a)",
+            background: "var(--cy-page-ground)",
           }}
         >
           <div
@@ -83,7 +97,7 @@ export default function NotFound() {
                 zIndex: "-1",
                 pointerEvents: "none",
                 backgroundImage:
-                  "radial-gradient(circle, rgba(19, 111, 232, 0.62) 1.5px, transparent 1.5px)",
+                  "radial-gradient(circle, rgba(var(--cy-accent-rgb), 0.62) 1.5px, transparent 1.5px)",
                 backgroundSize: "10px 10px",
                 WebkitMaskImage: DOT_FALLOFF,
                 maskImage: DOT_FALLOFF,
@@ -123,6 +137,23 @@ export default function NotFound() {
               <span aria-hidden="true">{"·"}</span>
               {" Page not found."}
             </h1>
+
+            <p
+              style={{
+                margin: "var(--cy-space-16) 0 0",
+                maxWidth: "46ch",
+                fontFamily: "Inter, sans-serif",
+                fontWeight: "400",
+                fontSize: "1.0625rem",
+                lineHeight: "28px",
+                color: "var(--cy-muted)",
+                textWrap: "pretty",
+              }}
+            >
+              {
+                "The link may be old, or the page may have moved. Nothing was tracked while you looked."
+              }
+            </p>
 
             <div
               style={{
@@ -193,15 +224,3 @@ export default function NotFound() {
     </div>
   );
 }
-
-/**
- * The design's falloff, sampled every 20%, over the ellipse the canvas draws: full width,
- * and 1.7 times flatter than it is wide.
- *
- * The canvas fades each dot *and* grows it towards the centre, from 1px to 2.1px. A tiled
- * gradient can only draw one size, so the curve here folds the missing area back into the
- * alpha — `fall × (1 + 1.1 × fall)²`, normalised — which lands the same weight of ink in
- * the same places.
- */
-const DOT_FALLOFF =
-  "radial-gradient(ellipse 50% 83% at 50% 45%, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.42) 20%, rgba(0, 0, 0, 0.13) 40%, rgba(0, 0, 0, 0.04) 60%, rgba(0, 0, 0, 0.008) 80%, rgba(0, 0, 0, 0) 96%)";

@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
  * Colours strings and comments; everything else stays plain.
  *
  * Those are the only two the design's editor distinguishes, and they are the two that
- * carry meaning here — the config is almost entirely string values. A real grammar would
+ * carry meaning here: the config is almost entirely string values. A real grammar would
  * be a lot more code for colours nobody is reading.
  */
 const TOKEN = /("(?:[^"\\]|\\.)*")|(\/\/[^\n]*)/g;

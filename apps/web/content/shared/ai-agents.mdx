@@ -1,7 +1,8 @@
 ---
-title: AI coding assistants
+title: AI Agents
 description: Install the CookieYes skills so Claude Code, Cursor, Codex, Copilot and other AI coding assistants set up consent with the current API.
 frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit, astro, core]
+status: new
 ---
 
 An AI coding assistant that writes consent code from memory can invent options or use ones that were removed. The CookieYes skills are short guides your assistant reads before it writes code: how to install the banner, gate third-party tools and test the result, written against the current packages.
@@ -86,7 +87,8 @@ Then ask your assistant in plain words, for example "add a cookie consent banner
 
 ## Without installing anything
 
-- Every docs page is also available as Markdown: use **Copy as Markdown** at the top of a page, or send `Accept: text/markdown` to the page URL.
+- Every docs page has a split button at the top. Use it to copy the page as Markdown, or to open the page in ChatGPT, Claude, T3 Chat, v0 or Cursor.
+- Add `.md` to any docs address to get the page as Markdown, for example `/docs/nextjs/getting-started/installation.md`. Sending `Accept: text/markdown` to the page URL does the same.
 - [llms.txt](https://developers.cookieyes.com/llms.txt) lists every page with a one-line description.
 - Assistants that support skill discovery find the same skills at [/.well-known/agent-skills/index.json](https://developers.cookieyes.com/.well-known/agent-skills/index.json).
 

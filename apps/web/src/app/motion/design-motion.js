@@ -1,5 +1,5 @@
 // Motion and canvas painting, ported from the design file's own component script
-// (design/cydev/CookieYes Landing.dc.html). Kept as one imperative module on purpose:
+// (the landing design). Kept as one imperative module on purpose:
 // it is the designer's code, and re-porting it after a design change should stay a
 // mechanical copy rather than a rewrite. Driven from LandingMotion.tsx.
 
@@ -362,16 +362,9 @@ class DesignMotion {
   }
 
   /**
-   * Is the surface this runs against a light one?
-   *
-   * The ported markup marks light surfaces with `cy-light` / `cy-band-light`, which is a
-   * light-mode device — in dark mode no surface is light, whatever those classes say. So
-   * dark wins over them, and every colour branch below asks this rather than the class.
-   */
-  /**
    * Fill for the compliant-region hexes.
    *
-   * The design uses a fixed blue-500 at 0.85 in dark rather than the accent at 0.55 —
+   * The design uses a fixed blue-500 at 0.85 in dark rather than the accent at 0.55:
    * the accent is too faint to read against the dark sphere.
    */
   _hexPolygonColor() {
@@ -380,6 +373,13 @@ class DesignMotion {
       : "rgba(" + (this._accentRgb || "19,111,232") + ",0.55)";
   }
 
+  /**
+   * Is the surface this runs against a light one?
+   *
+   * The ported markup marks light surfaces with `cy-light` / `cy-band-light`, which is a
+   * light-mode device: in dark mode no surface is light, whatever those classes say. So
+   * dark wins over them, and every colour branch below asks this rather than the class.
+   */
   _isLightSurface(el) {
     if (document.documentElement.classList.contains("dark")) return false;
     if (el) {
@@ -441,7 +441,7 @@ class DesignMotion {
     root.setProperty("--cy-accent-glow", ok(L, C, 0.8));
     // The globe's wash and outlines. These follow the colour scheme itself rather than
     // the band a section sits in, and the two dark values are the design's own
-    // (CookieYes Landing.dc.html): a near-black wash and a brighter outline, which is
+    // (the landing design): a near-black wash and a brighter outline, which is
     // what makes the coastlines read on the dark sphere.
     const dark = document.documentElement.classList.contains("dark");
     root.setProperty(
@@ -498,6 +498,11 @@ class DesignMotion {
         const w = parseFloat(el.getAttribute("data-fit")) || 300;
         const p = el.parentElement;
         if (!p) return;
+        // A fitted block that asks for it gives its wrapper the scaled height, so a block
+        // scaled down leaves no blank space below it. Cleared first so the wrapper is
+        // measured at the block's own height.
+        const sizesWrapper = el.hasAttribute("data-fit-wrapper");
+        if (sizesWrapper) p.style.height = "";
         const cs = getComputedStyle(p);
         const pw =
           p.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0);
@@ -509,6 +514,7 @@ class DesignMotion {
         s = Math.min(1.35, s);
         el.style.transform = Math.abs(s - 1) > 0.01 ? "scale(" + s.toFixed(3) + ")" : "";
         el.style.transformOrigin = "center center";
+        if (sizesWrapper) p.style.height = Math.ceil(h * s) + "px";
       });
     };
     this._fitBento();
@@ -674,7 +680,7 @@ class DesignMotion {
       if (this._navEl) {
         const navHost = this._navEl.closest("nav");
         if (navHost) {
-          // Nav keeps the hero section's palette permanently — pinned to the light band variant.
+          // Nav keeps the hero section's palette permanently: pinned to the light band variant.
           navHost.classList.remove("cy-band-dark");
           navHost.classList.add("cy-band-light");
         }
@@ -887,7 +893,7 @@ class DesignMotion {
    * Hovering a card drives its demo forward.
    *
    * The design binds this through onMouseEnter/onMouseLeave in its markup. Our sections are
-   * ported markup with no handlers, so the same behaviour is attached here instead — the
+   * ported markup with no handlers, so the same behaviour is attached here instead: the
    * advance functions, the per-card intervals and the replay rules are the design's own.
    */
   bindHovers() {
@@ -1035,7 +1041,7 @@ class DesignMotion {
     this._globeStarted = true;
     // Dependency-free globe: baked dots + borders (public/globe-data.json, ~27 KB) drawn on a 2D canvas.
     // Copied from the design's initGlobe; only the data URL and the dark-mode class are ours.
-    // Geometry, camera and colours mirror the previous three-globe build (archive/CookieYes Landing (three-globe).dc.html).
+    // Geometry, camera and colours mirror the previous three-globe build (archived).
     let data;
     try { data = await fetch("/globe-data.json").then((r) => r.json()); }
     catch (e) { this._globeStarted = false; return; }
@@ -1117,7 +1123,7 @@ class DesignMotion {
         c.rect(p.x - h, p.y - h, h * 2, h * 2);
       }
       c.fill();
-      // borders — shared arcs were drawn once per neighbouring country before, so they carry the doubled alpha
+      // borders: shared arcs were drawn once per neighbouring country before, so they carry the doubled alpha
       const a = dark ? 0.7 : 0.45, rgb = dark ? "191,207,233" : "11,46,102";
       c.lineWidth = Math.max(0.3, 0.8 * W / (window.innerWidth || 1440));
       c.lineJoin = "round";
@@ -1176,7 +1182,7 @@ class DesignMotion {
       }
     };
 
-    // circumference rim — 1px hairline ring sized to the sphere's screen silhouette
+    // circumference rim: 1px hairline ring sized to the sphere's screen silhouette
     const rim = document.createElement("div");
     rim.setAttribute("aria-hidden", "true");
     rim.setAttribute("data-globe-rim", "1");
@@ -1254,7 +1260,7 @@ class DesignMotion {
    * Re-colours everything that reads the colour scheme, after the scheme changes.
    *
    * The globe is a Three.js scene built once, so its material, atmosphere and layer
-   * colours are set at construction and do not follow a later theme change on their own —
+   * colours are set at construction and do not follow a later theme change on their own:
    * the design's own `applyTheme` re-applies exactly these. `applyAccent()` covers the
    * CSS custom properties the canvases derive from.
    */
@@ -1689,14 +1695,14 @@ class DesignMotion {
     ctx.arc(cx, cy, R, 0, Math.PI * 2);
     ctx.fillStyle = "rgba(148,150,158,0.03)";
     ctx.fill();
-    // circumference rim — crisp 1px hairline, slightly brighter than the wireframe
+    // circumference rim: crisp 1px hairline, slightly brighter than the wireframe
     ctx.beginPath();
     ctx.arc(cx, cy, R, 0, Math.PI * 2);
     ctx.lineWidth = 1;
     ctx.strokeStyle = "rgba(148,150,158,0.38)";
     ctx.stroke();
-    // (fallback canvas globe — not used when the THREE globe is active)
-    // graticule — latitude rings
+    // (fallback canvas globe, not used when the THREE globe is active)
+    // graticule: latitude rings
     ctx.lineWidth = 1;
     for (let lat = -60; lat <= 60; lat += 30) {
       ctx.beginPath();
@@ -1713,7 +1719,7 @@ class DesignMotion {
       ctx.strokeStyle = "rgba(148,150,158,0.16)";
       ctx.stroke();
     }
-    // graticule — longitude meridians
+    // graticule: longitude meridians
     for (let lon = -180; lon < 180; lon += 30) {
       ctx.beginPath();
       let started = false;
@@ -2098,9 +2104,11 @@ class DesignMotion {
 
   startGeoCycle() {
     const regions = [
-      { r: "eu", law: "gdpr", lat: 50, lon: 10 },
-      { r: "us", law: "ccpa", lat: 39, lon: -98 },
-      { r: "br", law: "lgpd", lat: -10, lon: -52 },
+      // Region codes in the shape regionFromHeaders returns; the regulations
+      // are the ones the SDK ships (an unmapped region falls back to GDPR).
+      { r: "DE", law: "gdpr", lat: 50, lon: 10 },
+      { r: "US-CA", law: "ccpa", lat: 37, lon: -120 },
+      { r: "BR", law: "gdpr", lat: -10, lon: -52 },
     ];
     let idx = 0;
     this._geoRot = -10;
@@ -2572,7 +2580,7 @@ class DesignMotion {
   }
 
   fgBase() {
-    return this.root.classList.contains("cy-light") ? "20,20,42" : "236,237,239";
+    return this._isLightSurface() ? "20,20,42" : "236,237,239";
   }
 
   buildGrid() {
@@ -2595,7 +2603,7 @@ class DesignMotion {
       "|" +
       Math.round(contRect.width) +
       "|" +
-      (this.root.classList.contains("cy-light") ? "L" : "D") +
+      (this._isLightSurface() ? "L" : "D") +
       bandEls
         .map(
           (b) =>
@@ -2708,7 +2716,7 @@ class DesignMotion {
     const leftIn = wr0.left + 24 - contRect.left - bl;
     const rightIn = wr0.right - 24 - contRect.left - bl - 1;
     // section boundaries: crosshairs removed
-    // verticals: the two content edges + a center axis — nothing arbitrary
+    // verticals: the two content edges + a center axis; nothing arbitrary
     mk("top:0;bottom:0;left:" + leftIn.toFixed(2) + "px;width:1px;background:" + vC, "v");
     mk("top:0;bottom:0;left:" + rightIn.toFixed(2) + "px;width:1px;background:" + vC, "v");
     mk(
@@ -2757,7 +2765,7 @@ class DesignMotion {
     const c = this._bgEl;
     if (!c || !c.width) return;
     const ctx = c.getContext("2d");
-    const light = this.root.classList.contains("cy-light");
+    const light = this._isLightSurface();
     const dpr = this._bgDpr || 1;
     const w = c.width / dpr,
       h = c.height / dpr;
@@ -2998,13 +3006,13 @@ class DesignMotion {
     const elapsed = t - (c._sweepStart || t);
     const prog = elapsed / dur; // plays once per hover; >1 means the ring has passed (resting)
     // vertical wavefront sweeping left to right, easing in (slow start -> fast finish)
-    const band = w * 0.85; // horizontal thickness of the lit band (long trail — particles persist behind the front)
+    const band = w * 0.85; // horizontal thickness of the lit band (long trail; particles persist behind the front)
     const fp = Math.min(prog, 1); // linear travel
     const frontX = fp * (w + band);
     // graceful tail: once the front finishes, ease the whole field out over ~0.7s instead of cutting
     const fade = prog <= 1.0 ? 1 : Math.max(0, 1 - (prog - 1.0) / 1.1);
     const done = fade <= 0.001;
-    // no glow ring — the sweep's color reads purely from the dense particle field
+    // no glow ring: the sweep's color reads purely from the dense particle field
     for (const p of c._ps) {
       const py = p.y + Math.sin(t * 0.7 + p.ph) * 1.8;
       const behind = frontX - p.x; // >0 once the front has passed this particle

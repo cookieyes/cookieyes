@@ -4,13 +4,14 @@ import "./global.css";
 import { GoogleConsentMode } from "@cookieyes/nextjs/server";
 import { AnnouncementGate, AnnouncementStrip } from "@/components/Announcement";
 import { SiteConsent } from "@/components/SiteConsent";
+import { DEFAULT_ACTION_SCRIPT } from "@/lib/default-action";
 import { getSearchIndex } from "@/lib/search-index";
 import { SITE_NAME, SITE_URL, TRACKING_ENABLED } from "@/lib/site";
 import { Providers } from "./Providers";
 import { SkipLink } from "./SkipLink";
 
 /**
- * Inter carries body and UI text, Poppins the display headings — the two families the
+ * Inter carries body and UI text, Poppins the display headings: the two families the
  * CookieYes design system is built on. Loaded here so they are self-hosted and the page
  * makes no third-party font request.
  */
@@ -27,7 +28,7 @@ const inter = Inter({
  */
 const geistMono = Geist_Mono({
   subsets: ["latin"],
-  weight: ["400", "500"],
+  weight: ["400", "500", "600"],
   variable: "--font-geist-mono",
   display: "swap",
 });
@@ -71,8 +72,9 @@ export const metadata: Metadata = {
  *
  * Providers supplies the search dialog, sidebar state, and theme context that the
  * docs layout needs, and feeds the search dialog its page index. It brings
- * next-themes, which writes a class onto <html> — hence suppressHydrationWarning. The landing page picks its own light/dark per band via
- * .cy-band-* classes, so the theme class does not affect it.
+ * next-themes, which writes a class onto <html>, hence suppressHydrationWarning. The
+ * landing, Playground and 404 pages read the same class for their dark palette, so one
+ * choice carries across the whole site.
  */
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
@@ -85,6 +87,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         {/* Before any Google tag: the deny-by-default the GA4 integration updates. */}
         <GoogleConsentMode />
         <AnnouncementGate />
+        {/* biome-ignore lint/security/noDangerouslySetInnerHtml: a fixed inline snippet, not user input. */}
+        <script dangerouslySetInnerHTML={{ __html: DEFAULT_ACTION_SCRIPT }} />
       </head>
       <body>
         <SkipLink />

@@ -26,7 +26,7 @@ type WordingField = { key: keyof PlaygroundText; label: string; multiline?: bool
  *
  * Under CCPA the SDK swaps `bannerDescription` for `ccpaDescription` and replaces the three
  * buttons with a single Do Not Sell link (see the SDK's CookieBanner preset). Offering the
- * GDPR fields there would put four controls on screen that change nothing — which is the
+ * GDPR fields there would put four controls on screen that change nothing, which is the
  * impression this whole page exists to avoid.
  */
 const WORDING_FIELDS: Record<"GDPR" | "CCPA", WordingField[]> = {
@@ -107,7 +107,7 @@ function Appearance({
   const [hexDraft, setHexDraft] = useState(config.primaryColor);
   const [lastColour, setLastColour] = useState(config.primaryColor);
 
-  // When the colour changes from outside this field — a swatch, or Reset to defaults — the
+  // When the colour changes from outside this field, a swatch, or Reset to defaults, the
   // draft has to follow, or the box keeps showing a colour that is no longer applied.
   if (config.primaryColor !== lastColour) {
     setLastColour(config.primaryColor);
@@ -248,7 +248,7 @@ function Categories({
   const addId = useId();
   const [draft, setDraft] = useState("");
 
-  // Selected ids first, then any the visitor added but has since unticked — a checkbox that
+  // Selected ids first, then any the visitor added but has since unticked: a checkbox that
   // removed its own row would leave no way to change your mind.
   const known = [...BUILT_IN_CATEGORY_IDS];
   for (const id of config.categories) if (!known.includes(id)) known.push(id);
@@ -329,7 +329,7 @@ function Categories({
           onChange={(event) => setDraft(event.target.value)}
           onKeyDown={(event) => {
             if (event.key !== "Enter") return;
-            // Otherwise Enter submits nothing and looks broken — there is no form here.
+            // Otherwise Enter submits nothing and looks broken: there is no form here.
             event.preventDefault();
             add();
           }}

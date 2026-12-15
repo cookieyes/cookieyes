@@ -13,11 +13,10 @@ export interface ConfigOptionsTableProps {
 /**
  * Renders the generated `CookieYesConfig` options for one AC 1.5 group as a
  * `PropsTable`. Reads `.generated/config-reference.json`, written by
- * `scripts/generate-config-reference.mjs` as part of `apps/web`'s build chain
- * — see design §2.2 and §2.3.
+ * `scripts/generate-config-reference.mjs` as part of `apps/web`'s build chain.
  *
  * Throws at module-eval time (during `next build`) if the requested group has
- * zero options — belt-and-suspenders on top of the generator's own
+ * zero options: belt-and-suspenders on top of the generator's own
  * fail-closed checks, catching a `group` typo in the MDX itself.
  */
 export function ConfigOptionsTable({ group }: ConfigOptionsTableProps) {

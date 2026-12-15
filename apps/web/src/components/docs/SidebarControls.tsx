@@ -1,7 +1,15 @@
 "use client";
 
 import { usePathname, useRouter } from "next/navigation";
-import { type ReactNode, useCallback, useEffect, useId, useRef, useState } from "react";
+import {
+  type KeyboardEvent as ReactKeyboardEvent,
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+} from "react";
 import {
   DEFAULT_FRAMEWORK,
   FRAMEWORK_LABEL,
@@ -9,6 +17,7 @@ import {
   type Framework,
   frameworkOf,
 } from "@/lib/framework-docs";
+import { VersionSelect } from "./VersionSelect";
 
 /**
  * Remembers the framework a reader last chose, so `/docs` links from the landing page and
@@ -21,7 +30,7 @@ export function rememberFramework(framework: Framework): void {
   try {
     localStorage.setItem(FRAMEWORK_STORAGE_KEY, framework);
   } catch {
-    // Private mode or blocked storage — the URL still carries the choice.
+    // Private mode or blocked storage: the URL still carries the choice.
   }
 }
 
@@ -36,8 +45,7 @@ interface PackageOption {
 }
 
 /**
- * The three frameworks a reader picks between, per the design's .pdrop
- * (docs.html:400-406). Each is a docs root: `/docs/nextjs`, `/docs/react`, `/docs/vue`,
+ * The frameworks a reader picks between. Each is a docs root: `/docs/nextjs`, `/docs/react`, `/docs/vue`,
  * `/docs/nuxt`, `/docs/svelte`, `/docs/sveltekit`, `/docs/astro`, `/docs/core`.
  *
  * `@cookieyes/cli` and `@cookieyes/translations` are deliberately absent: they are
@@ -100,35 +108,38 @@ interface SidebarControlsProps {
    * Which pages exist under each framework, as `section/page` paths, computed on the
    * server from the docs source. Lets the switcher take the reader to the same page under
    * the framework they chose when it exists there, and to that framework's start page when
-   * it does not — a JavaScript reader leaving a React hooks page, for instance.
+   * it does not, such as a JavaScript reader leaving a React hooks page.
    */
   available: Record<Framework, string[]>;
+  /** The published version of each framework's package, shown in the version select. */
+  versions: Record<Framework, string>;
 }
 
 /**
- * Framework switcher, mounted as the sidebar banner — the design's .psw control above the
- * nav tree. Choosing a framework navigates: the docs are published once per framework,
+ * Framework switcher, mounted as the sidebar banner above the nav tree. Choosing a framework navigates: the docs are published once per framework,
  * so the switch is a change of URL, and the sidebar, the examples and the header all
  * follow from it. Nothing on the page is swapped in place.
  *
  * Absent across the changelog, where the sidebar is a list of releases rather than the
- * docs tree and no page varies by framework — the design hides its whole `#sbDocs` block,
- * switcher included, for that section.
+ * docs tree and no page varies by framework. The whole controls block, switcher included,
+ * is hidden for that section.
  */
-export function SidebarControls({ available }: SidebarControlsProps) {
+export function SidebarControls({ available, versions }: SidebarControlsProps) {
   const pathname = usePathname();
   if (pathname.startsWith("/docs/changelog")) return null;
+  const framework = frameworkOf(pathname) ?? DEFAULT_FRAMEWORK;
 
   return (
     <div className="cy-doc-sb-controls">
       <PackageSwitcher available={available} />
+      <VersionSelect version={versions[framework]} />
       <div className="cy-doc-sb-rule" aria-hidden="true" />
     </div>
   );
 }
 
-/** The design's .psw dropdown, headed by the .psw-h label (docs.html:397). */
-function PackageSwitcher({ available }: SidebarControlsProps) {
+/** The framework dropdown, headed by a visible label. */
+function PackageSwitcher({ available }: Pick<SidebarControlsProps, "available">) {
   const pathname = usePathname();
   const router = useRouter();
   const current = frameworkOf(pathname) ?? DEFAULT_FRAMEWORK;
@@ -136,6 +147,8 @@ function PackageSwitcher({ available }: SidebarControlsProps) {
 
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
   const listId = useId();
   const labelId = useId();
   const nameId = useId();
@@ -154,7 +167,12 @@ function PackageSwitcher({ available }: SidebarControlsProps) {
 
       const rest = pathname.replace(/^\/docs\/[^/]+\/?/, "");
       const exists = rest === "" || available[framework].includes(rest);
-      router.push(exists ? `/docs/${framework}${rest ? `/${rest}` : ""}` : `/docs/${framework}`);
+      // A framework without this page opens its start page; an integration that framework
+      // lacks opens that framework's integrations hub, so the reader stays among integrations.
+      const fallback = rest.startsWith("integrations/")
+        ? `/docs/${framework}/integrations`
+        : `/docs/${framework}`;
+      router.push(exists ? `/docs/${framework}${rest ? `/${rest}` : ""}` : fallback);
     },
     [available, current, pathname, router],
   );
@@ -164,16 +182,40 @@ function PackageSwitcher({ available }: SidebarControlsProps) {
     const onPointerDown = (event: MouseEvent) => {
       if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
     };
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false);
-    };
     document.addEventListener("mousedown", onPointerDown);
-    document.addEventListener("keydown", onKeyDown);
-    return () => {
-      document.removeEventListener("mousedown", onPointerDown);
-      document.removeEventListener("keydown", onKeyDown);
-    };
+    return () => document.removeEventListener("mousedown", onPointerDown);
   }, [open]);
+
+  // Opening the list puts focus on the chosen framework, so the arrow keys start there.
+  useEffect(() => {
+    if (open) listRef.current?.querySelector<HTMLElement>('[aria-selected="true"]')?.focus();
+  }, [open]);
+
+  // Listbox keys: arrows, Home and End move between options; Escape closes the list, returns
+  // focus to the trigger and stops there, so the docs header does not also close the drawer.
+  const onKeyDown = (event: ReactKeyboardEvent<HTMLElement>) => {
+    if (!open) return;
+    if (event.key === "Escape") {
+      // React listens on the document, as the docs header does, so only the native event's
+      // immediate propagation stop keeps the header from also closing the drawer.
+      event.nativeEvent.stopImmediatePropagation();
+      setOpen(false);
+      triggerRef.current?.focus();
+      return;
+    }
+    const options = Array.from(
+      listRef.current?.querySelectorAll<HTMLElement>('[role="option"]') ?? [],
+    );
+    const index = options.indexOf(document.activeElement as HTMLElement);
+    let next: number | undefined;
+    if (event.key === "ArrowDown") next = index < 0 ? 0 : (index + 1) % options.length;
+    else if (event.key === "ArrowUp") next = index <= 0 ? options.length - 1 : index - 1;
+    else if (event.key === "Home") next = 0;
+    else if (event.key === "End") next = options.length - 1;
+    if (next === undefined) return;
+    event.preventDefault();
+    options[next]?.focus();
+  };
 
   return (
     <div className="cy-doc-psw-root" ref={rootRef}>
@@ -181,12 +223,14 @@ function PackageSwitcher({ available }: SidebarControlsProps) {
         Choose a Framework
       </span>
       <button
+        ref={triggerRef}
+        onKeyDown={onKeyDown}
         type="button"
         className="cy-doc-psw"
         aria-expanded={open}
         aria-haspopup="listbox"
         aria-controls={listId}
-        // The design's heading is a bare <span>, invisible to assistive tech. Pairing it
+        // The visible heading is a bare <span>, invisible to assistive tech. Pairing it
         // with the package name makes the trigger announce "Choose a Framework,
         // @cookieyes/nextjs" rather than the package name alone.
         aria-labelledby={`${labelId} ${nameId}`}
@@ -206,6 +250,8 @@ function PackageSwitcher({ available }: SidebarControlsProps) {
       <div
         className="cy-doc-pdrop"
         id={listId}
+        ref={listRef}
+        onKeyDown={onKeyDown}
         role="listbox"
         aria-label="Choose a Framework"
         data-open={open}
@@ -218,12 +264,13 @@ function PackageSwitcher({ available }: SidebarControlsProps) {
               type="button"
               key={pkg.id}
               role="option"
+              tabIndex={-1}
               aria-selected={pkg.id === selected.id}
               className="cy-doc-pdi"
               data-selected={pkg.id === selected.id}
               onClick={() => choose(pkg.id)}
             >
-              {/* The logo is decorative — `hint` already names the framework in text. */}
+              {/* The logo is decorative: `hint` already names the framework in text. */}
               <span className="cy-doc-pi" aria-hidden="true">
                 {pkg.logo}
               </span>
@@ -238,15 +285,13 @@ function PackageSwitcher({ available }: SidebarControlsProps) {
 }
 
 /* ── Framework logos ───────────────────────────────────────────────────────────
-   Transcribed from the design's .pdrop rows (docs.html:401-406).
-
    Two colour regimes, deliberately: the Next.js wordmark is monochrome, so it reads
    from the docs tokens and inverts with the theme. React's and JavaScript's marks are
-   third-party brand colours — fixed in both themes, because a brand mark that flips
+   third-party brand colours, fixed in both themes, because a brand mark that flips
    with the colour scheme stops being the brand mark. Same split the landing page's
    WorksWithYourStack already draws.                                                */
 
-/** Next.js — monochrome mark; inverts with the docs theme (design's --tx / --bg). */
+/** Next.js: monochrome mark; inverts with the docs theme (text and background tokens). */
 function NextjsLogo() {
   return (
     <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -261,7 +306,7 @@ function NextjsLogo() {
   );
 }
 
-/** React — brand cyan, fixed in both themes. */
+/** React: brand cyan, fixed in both themes. */
 function ReactLogo() {
   return (
     <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -325,7 +370,7 @@ function AstroLogo() {
   );
 }
 
-/** JavaScript — brand yellow, fixed in both themes. */
+/** JavaScript: brand yellow, fixed in both themes. */
 function JavaScriptLogo() {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true">

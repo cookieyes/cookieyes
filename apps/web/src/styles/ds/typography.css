@@ -1,4 +1,4 @@
-/* Typography scale — built from the Figma `--typography-*` and `--fontsize/lineheight` tokens.
+/* Typography scale: built from the Figma `--typography-*` and `--fontsize/lineheight` tokens.
    Display headings (H1–H6) use Poppins; text sizes use Inter. Float tokens are unitless,
    so lengths are wrapped in calc(var(--x) * 1px). */
 
@@ -45,7 +45,7 @@
   color: var(--color-text-title);
 }
 
-/* Body / UI text — Inter. Suffix = weight. */
+/* Body / UI text: Inter. Suffix = weight. */
 .cy-text-xl {
   font-family: var(--font-ui);
   font-weight: var(--fontweight-regular);

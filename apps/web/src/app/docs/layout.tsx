@@ -4,6 +4,27 @@ import { SidebarControls } from "@/components/docs/SidebarControls";
 import { FRAMEWORKS, type Framework } from "@/lib/framework-docs";
 import { baseOptions } from "@/lib/layout.shared";
 import { source } from "@/lib/source";
+import { withUnlistedPagesInTheirRoot } from "@/lib/unlisted-pages";
+import astro from "../../../../../sdk/astro/package.json";
+import core from "../../../../../sdk/core/package.json";
+import nextjs from "../../../../../sdk/nextjs/package.json";
+import nuxt from "../../../../../sdk/nuxt/package.json";
+import react from "../../../../../sdk/react/package.json";
+import svelte from "../../../../../sdk/svelte/package.json";
+import sveltekit from "../../../../../sdk/sveltekit/package.json";
+import vue from "../../../../../sdk/vue/package.json";
+
+/** The published version of the package each framework's docs describe. */
+const VERSIONS: Record<Framework, string> = {
+  nextjs: nextjs.version,
+  react: react.version,
+  vue: vue.version,
+  nuxt: nuxt.version,
+  svelte: svelte.version,
+  sveltekit: sveltekit.version,
+  astro: astro.version,
+  core: core.version,
+};
 
 /**
  * Which pages exist under each framework, as `section/page` paths. The switcher uses it
@@ -26,21 +47,26 @@ function availableByFramework(): Record<Framework, string[]> {
  * layout instead folds the logo and search into the top of the sidebar.
  *
  * `slots.header` swaps in our own header so the controls sit in the design's order
- * rather than Fumadocs' — see DocsHeader for why CSS alone could not do it.
+ * rather than Fumadocs'. DocsHeader explains why CSS alone could not do it.
  *
- * The theme toggle lives in the header (see DocsHeader), matching the design's real
- * `#themeBtn`; the sidebar carries no footer control.
+ * The theme toggle lives in the header (see DocsHeader), matching the design; the
+ * sidebar carries no footer control.
  */
 export default function Layout({ children }: LayoutProps<"/docs">) {
   const { nav, ...base } = baseOptions();
 
   const sidebarControls = (
-    <SidebarControls key="cy-sidebar-controls" available={availableByFramework()} />
+    <SidebarControls
+      key="cy-sidebar-controls"
+      available={availableByFramework()}
+      versions={VERSIONS}
+    />
   );
 
   return (
     <DocsLayout
-      tree={source.getPageTree()}
+      // Unlisted pages (Testing, Glossary, ...) keep their framework's sidebar.
+      tree={withUnlistedPagesInTheirRoot(source.getPageTree())}
       nav={{ ...nav, mode: "top" }}
       tabMode="sidebar"
       slots={{ header: DocsHeader }}
