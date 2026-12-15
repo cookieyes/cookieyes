@@ -1,4 +1,4 @@
-// Ported from design/cydev/CookieYes Landing.dc.html — section "03 Works with your stack".
+// Ported from the landing design's "03 Works with your stack" section.
 // Markup mirrors the design file; change the design and re-port rather than diverging here.
 export function WorksWithYourStack() {
   return (
@@ -67,6 +67,7 @@ export function WorksWithYourStack() {
             {"One consent layer for your stack"}
           </h2>{" "}
           <p
+            className="cy-section-intro"
             style={{
               margin: "var(--cy-space-8) 0 0",
               maxWidth: "720px",
@@ -96,6 +97,7 @@ export function WorksWithYourStack() {
           {" "}
           <div
             data-fit="1024"
+            data-fit-wrapper=""
             style={{
               position: "relative",
               width: "1024px",
@@ -106,6 +108,7 @@ export function WorksWithYourStack() {
           >
             {" "}
             <svg
+              aria-hidden="true"
               viewBox="0 0 1024 420"
               style={{ position: "absolute", inset: "0px", width: "100%", height: "100%" }}
             >
@@ -127,7 +130,7 @@ export function WorksWithYourStack() {
                 className="cc-flow"
                 style={{
                   fill: "none",
-                  stroke: "rgb(159, 168, 196)",
+                  stroke: "var(--cy-border)",
                   strokeWidth: "1.5",
                   strokeLinecap: "round",
                   strokeDasharray: "4, 6",
@@ -140,7 +143,7 @@ export function WorksWithYourStack() {
                 className="cc-flow"
                 style={{
                   fill: "none",
-                  stroke: "rgb(159, 168, 196)",
+                  stroke: "var(--cy-border)",
                   strokeWidth: "1.5",
                   strokeLinecap: "round",
                   strokeDasharray: "4, 6",
@@ -151,30 +154,30 @@ export function WorksWithYourStack() {
                 d="M 596 172 C 680 150, 690 58, 764 58"
                 style={{
                   fill: "none",
-                  stroke: "rgba(63, 185, 80, 0.8)",
+                  stroke: "rgba(var(--cy-live-rgb), 0.8)",
                   strokeWidth: "2",
                   strokeLinecap: "round",
-                  filter: "drop-shadow(rgba(63, 185, 80, 0.45) 0px 1px 2px)",
+                  filter: "drop-shadow(rgba(var(--cy-live-rgb), 0.45) 0px 1px 2px)",
                 }}
               />{" "}
               <path
                 d="M 596 181 C 680 168, 690 124, 764 124"
                 style={{
                   fill: "none",
-                  stroke: "rgba(63, 185, 80, 0.8)",
+                  stroke: "rgba(var(--cy-live-rgb), 0.8)",
                   strokeWidth: "2",
                   strokeLinecap: "round",
-                  filter: "drop-shadow(rgba(63, 185, 80, 0.45) 0px 1px 2px)",
+                  filter: "drop-shadow(rgba(var(--cy-live-rgb), 0.45) 0px 1px 2px)",
                 }}
               />{" "}
               <path
                 d="M 596 190 L 764 190"
                 style={{
                   fill: "none",
-                  stroke: "rgba(63, 185, 80, 0.8)",
+                  stroke: "rgba(var(--cy-live-rgb), 0.8)",
                   strokeWidth: "2",
                   strokeLinecap: "round",
-                  filter: "drop-shadow(rgba(63, 185, 80, 0.45) 0px 1px 2px)",
+                  filter: "drop-shadow(rgba(var(--cy-live-rgb), 0.45) 0px 1px 2px)",
                 }}
               />{" "}
               <path
@@ -183,7 +186,7 @@ export function WorksWithYourStack() {
                 className="cc-flow"
                 style={{
                   fill: "none",
-                  stroke: "rgb(159, 168, 196)",
+                  stroke: "var(--cy-border)",
                   strokeWidth: "1.4",
                   strokeLinecap: "round",
                   strokeDasharray: "4, 6",
@@ -196,7 +199,7 @@ export function WorksWithYourStack() {
                 className="cc-flow"
                 style={{
                   fill: "none",
-                  stroke: "rgb(159, 168, 196)",
+                  stroke: "var(--cy-border)",
                   strokeWidth: "1.4",
                   strokeLinecap: "round",
                   strokeDasharray: "4, 6",
@@ -209,7 +212,7 @@ export function WorksWithYourStack() {
                 r="3.5"
                 style={{
                   fill: 'url("#ccDotGreen")',
-                  filter: "drop-shadow(rgba(46, 158, 68, 0.5) 0px 1px 2px)",
+                  filter: "drop-shadow(rgba(var(--cy-live-rgb), 0.5) 0px 1px 2px)",
                 }}
               />
               <circle
@@ -218,7 +221,7 @@ export function WorksWithYourStack() {
                 r="3.5"
                 style={{
                   fill: 'url("#ccDotGreen")',
-                  filter: "drop-shadow(rgba(46, 158, 68, 0.5) 0px 1px 2px)",
+                  filter: "drop-shadow(rgba(var(--cy-live-rgb), 0.5) 0px 1px 2px)",
                 }}
               />
               <circle
@@ -227,7 +230,7 @@ export function WorksWithYourStack() {
                 r="3.5"
                 style={{
                   fill: 'url("#ccDotGreen")',
-                  filter: "drop-shadow(rgba(46, 158, 68, 0.5) 0px 1px 2px)",
+                  filter: "drop-shadow(rgba(var(--cy-live-rgb), 0.5) 0px 1px 2px)",
                 }}
               />{" "}
               <circle
@@ -258,7 +261,7 @@ export function WorksWithYourStack() {
                 fontSize: "12px",
                 letterSpacing: "1px",
                 textTransform: "uppercase",
-                color: "rgb(154, 158, 191)",
+                color: "var(--cy-faint)",
               }}
             >
               {"Your app"}
@@ -272,7 +275,7 @@ export function WorksWithYourStack() {
                 fontSize: "12px",
                 letterSpacing: "1px",
                 textTransform: "uppercase",
-                color: "rgb(154, 158, 191)",
+                color: "var(--cy-faint)",
               }}
             >
               {"Loads after consent"}
@@ -311,7 +314,7 @@ export function WorksWithYourStack() {
                     height: "30px",
                     display: "block",
                     backgroundColor: "rgb(97, 218, 251)",
-                    mask: 'url("https://cdn.jsdelivr.net/npm/simple-icons@v11/icons/react.svg") center center / contain no-repeat',
+                    mask: 'url("/figma-logos/react-mono.svg") center center / contain no-repeat',
                   }}
                 />
               </span>
@@ -330,7 +333,7 @@ export function WorksWithYourStack() {
                   style={{
                     fontFamily: '"Geist Mono", ui-monospace, Menlo, monospace',
                     fontSize: "12px",
-                    color: "rgb(154, 158, 191)",
+                    color: "var(--cy-faint)",
                   }}
                 >
                   {"@cookieyes/react"}
@@ -371,7 +374,7 @@ export function WorksWithYourStack() {
                     height: "26px",
                     display: "block",
                     backgroundColor: "rgb(20, 20, 42)",
-                    mask: 'url("https://cdn.jsdelivr.net/npm/simple-icons@v11/icons/nextdotjs.svg") center center / contain no-repeat',
+                    mask: 'url("/figma-logos/nextjs-mono.svg") center center / contain no-repeat',
                   }}
                 />
               </span>
@@ -390,7 +393,7 @@ export function WorksWithYourStack() {
                   style={{
                     fontFamily: '"Geist Mono", ui-monospace, Menlo, monospace',
                     fontSize: "12px",
-                    color: "rgb(154, 158, 191)",
+                    color: "var(--cy-faint)",
                   }}
                 >
                   {"@cookieyes/nextjs"}
@@ -482,7 +485,7 @@ export function WorksWithYourStack() {
                 fontSize: "12px",
                 letterSpacing: "1px",
                 textTransform: "uppercase",
-                color: "rgb(154, 158, 191)",
+                color: "var(--cy-faint)",
               }}
             >
               {"one consent gate"}
@@ -501,8 +504,8 @@ export function WorksWithYourStack() {
                 style={{
                   padding: "3px 10px",
                   borderRadius: "999px",
-                  border: "1px solid rgba(63, 185, 80, 0.45)",
-                  background: "rgba(63, 185, 80, 0.08)",
+                  border: "1px solid rgba(var(--cy-live-rgb), 0.45)",
+                  background: "rgba(var(--cy-live-rgb), 0.08)",
                   fontFamily: '"Geist Mono", ui-monospace, Menlo, monospace',
                   fontSize: "12px",
                   color: "var(--cy-ok)",
@@ -522,7 +525,7 @@ export function WorksWithYourStack() {
                 width: "224px",
                 height: "42px",
                 borderRadius: "999px",
-                border: "1px solid rgb(227, 229, 241)",
+                border: "1px solid var(--cy-border-soft)",
                 background: "linear-gradient(var(--cy-ill-card) 0%, var(--cy-surface-2) 100%)",
                 boxShadow:
                   "rgba(var(--cy-shadow-rgb), 0.06) 0px 3px 8px, var(--cy-ill-edge) 0px 1px 0px inset",
@@ -538,7 +541,7 @@ export function WorksWithYourStack() {
                   width: "6px",
                   height: "6px",
                   borderRadius: "50%",
-                  background: "rgb(63, 185, 80)",
+                  background: "var(--cy-live)",
                   animation: "6s ease-out 0s infinite normal none running ccRing",
                 }}
               />
@@ -549,7 +552,7 @@ export function WorksWithYourStack() {
                   height: "18px",
                   display: "block",
                   backgroundColor: "rgb(227, 116, 0)",
-                  mask: 'url("https://cdn.jsdelivr.net/npm/simple-icons@v11/icons/googleanalytics.svg") center center / contain no-repeat',
+                  mask: 'url("/figma-logos/google-analytics-mono.svg") center center / contain no-repeat',
                 }}
               />
               <span
@@ -568,7 +571,7 @@ export function WorksWithYourStack() {
                   marginLeft: "auto",
                   fontFamily: '"Geist Mono", ui-monospace, Menlo, monospace',
                   fontSize: "11px",
-                  color: "rgb(63, 185, 80)",
+                  color: "var(--cy-live)",
                 }}
               >
                 {"fires"}
@@ -583,7 +586,7 @@ export function WorksWithYourStack() {
                 width: "224px",
                 height: "42px",
                 borderRadius: "999px",
-                border: "1px solid rgb(227, 229, 241)",
+                border: "1px solid var(--cy-border-soft)",
                 background: "linear-gradient(var(--cy-ill-card) 0%, var(--cy-surface-2) 100%)",
                 boxShadow:
                   "rgba(var(--cy-shadow-rgb), 0.06) 0px 3px 8px, var(--cy-ill-edge) 0px 1px 0px inset",
@@ -599,7 +602,7 @@ export function WorksWithYourStack() {
                   width: "6px",
                   height: "6px",
                   borderRadius: "50%",
-                  background: "rgb(63, 185, 80)",
+                  background: "var(--cy-live)",
                   animation: "6s ease-out 0.5s infinite normal none running ccRing",
                 }}
               />
@@ -630,7 +633,7 @@ export function WorksWithYourStack() {
                   marginLeft: "auto",
                   fontFamily: '"Geist Mono", ui-monospace, Menlo, monospace',
                   fontSize: "11px",
-                  color: "rgb(63, 185, 80)",
+                  color: "var(--cy-live)",
                 }}
               >
                 {"fires"}
@@ -645,7 +648,7 @@ export function WorksWithYourStack() {
                 width: "224px",
                 height: "42px",
                 borderRadius: "999px",
-                border: "1px solid rgb(227, 229, 241)",
+                border: "1px solid var(--cy-border-soft)",
                 background: "linear-gradient(var(--cy-ill-card) 0%, var(--cy-surface-2) 100%)",
                 boxShadow:
                   "rgba(var(--cy-shadow-rgb), 0.06) 0px 3px 8px, var(--cy-ill-edge) 0px 1px 0px inset",
@@ -661,7 +664,7 @@ export function WorksWithYourStack() {
                   width: "6px",
                   height: "6px",
                   borderRadius: "50%",
-                  background: "rgb(63, 185, 80)",
+                  background: "var(--cy-live)",
                   animation: "6s ease-out 1s infinite normal none running ccRing",
                 }}
               />
@@ -688,7 +691,7 @@ export function WorksWithYourStack() {
                   marginLeft: "auto",
                   fontFamily: '"Geist Mono", ui-monospace, Menlo, monospace',
                   fontSize: "11px",
-                  color: "rgb(63, 185, 80)",
+                  color: "var(--cy-live)",
                 }}
               >
                 {"fires"}
@@ -703,7 +706,7 @@ export function WorksWithYourStack() {
                 width: "224px",
                 height: "42px",
                 borderRadius: "999px",
-                border: "1px dashed rgb(201, 205, 222)",
+                border: "1px dashed var(--cy-border)",
                 background: "var(--cy-surface-2)",
                 boxSizing: "border-box",
                 padding: "0px 14px",
@@ -748,7 +751,7 @@ export function WorksWithYourStack() {
                   marginLeft: "auto",
                   fontFamily: '"Geist Mono", ui-monospace, Menlo, monospace',
                   fontSize: "11px",
-                  color: "rgb(154, 158, 191)",
+                  color: "var(--cy-faint)",
                 }}
               >
                 {"held"}
@@ -763,7 +766,7 @@ export function WorksWithYourStack() {
                 width: "224px",
                 height: "42px",
                 borderRadius: "999px",
-                border: "1px dashed rgb(201, 205, 222)",
+                border: "1px dashed var(--cy-border)",
                 background: "var(--cy-surface-2)",
                 boxSizing: "border-box",
                 padding: "0px 14px",
@@ -809,7 +812,7 @@ export function WorksWithYourStack() {
                   marginLeft: "auto",
                   fontFamily: '"Geist Mono", ui-monospace, Menlo, monospace',
                   fontSize: "11px",
-                  color: "rgb(154, 158, 191)",
+                  color: "var(--cy-faint)",
                 }}
               >
                 {"held"}
@@ -823,7 +826,7 @@ export function WorksWithYourStack() {
                 fontFamily: "Inter, sans-serif",
                 fontSize: "13px",
                 lineHeight: "18px",
-                color: "rgb(154, 158, 191)",
+                color: "var(--cy-faint)",
               }}
             >
               {'"held" = script never loads until this visitor says yes'}

@@ -16,6 +16,13 @@ export const SITE_URL = (
   (vercelHost ? `https://${vercelHost}` : "https://developers.cookieyes.com")
 ).replace(/\/+$/, "");
 
+/**
+ * The production origin, fixed. Unlike SITE_URL it never follows the deployment: it is
+ * what a page's Markdown names as the page's address and what an AI assistant is sent to,
+ * since preview deployments sit behind sign-in and local hosts are unreachable.
+ */
+export const LIVE_SITE_URL = "https://developers.cookieyes.com";
+
 export const SITE_NAME = "CookieYes for Developers";
 
 /**
@@ -69,5 +76,21 @@ export const TRACKING_ENABLED =
   process.env.VERCEL_ENV !== "preview" &&
   process.env.DISABLE_TRACKING !== "1";
 
+/**
+ * Whether this build is the live site. SITE_URL cannot tell: it resolves to the production
+ * domain on a preview too. Off production the docs menu notes that an AI assistant link
+ * opens the live page, not the page being previewed.
+ */
+export const IS_LIVE_SITE =
+  process.env.NODE_ENV === "production" && process.env.VERCEL_ENV !== "preview";
+
 /** The page the playground loads in its iframe, which shows the SDK's own demo banner. */
 export const PLAYGROUND_PREVIEW_PATH = "/playground/preview";
+
+/** The skill an AI agent reads to install the banner, served by the agent-skills route. */
+export const INSTALL_SKILL_PATH = "/.well-known/agent-skills/install-consent-banner/SKILL.md";
+
+export const INSTALL_SKILL_URL = `${SITE_URL}${INSTALL_SKILL_PATH}`;
+
+/** The prompt the hero's "Install with your AI agent" pill copies. */
+export const AGENT_INSTALL_PROMPT = `Install CookieYes in my app: ${INSTALL_SKILL_URL}`;

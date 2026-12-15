@@ -1,5 +1,5 @@
 /* CookieYes uses Inter for UI/body and Poppins for display headings.
-   Both faces are loaded by next/font in src/app/layout.tsx — self-hosted, so
+   Both faces are loaded by next/font in src/app/layout.tsx: self-hosted, so
    there is no external font request. These vars are what the design system and
    page styles reference. */
 :root {

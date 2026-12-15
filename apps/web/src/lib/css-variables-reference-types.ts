@@ -2,7 +2,7 @@
  * Shared shapes for the generated CSS variables reference.
  *
  * `CssVariableSidecarEntry` and `HardcodedColorSidecarEntry` are authored by
- * hand in `content/docs/styling/css-variables.sidecar.ts` — they supply the
+ * hand in `content/docs/styling/css-variables.sidecar.ts`: they supply the
  * things a mechanical walk of `tokens.ts`/`cookieyes.css` cannot: plain-language
  * names, and (for the two JS-computed tokens only) the `derivedFrom` fact a JS
  * computation can't be discovered by parsing CSS. `TokenEntry`/`HardcodedEntry`
@@ -13,7 +13,7 @@
  *
  * Importing this file from both the sidecar and the generator means a
  * malformed sidecar entry is a red squiggle in the editor, not just a build
- * failure. See ai-context/designs/css-variables-reference.md §2.3 and §7.
+ * failure.
  */
 
 export type TokenType = "color" | "dimension" | "fontFamily";
@@ -23,14 +23,14 @@ export type CssVariableSidecarEntry = {
   configKey: string | null; // "primaryColor" | null for derived tokens
   type: TokenType;
   description: string;
-  /** Only for JS-computed (not CSS-alias) tokens — cannot be discovered by parsing CSS. */
+  /** Only for JS-computed (not CSS-alias) tokens: cannot be discovered by parsing CSS. */
   derivedFrom: string | null; // "--cy-primary" for --cy-on-primary, etc.
 };
 
 export type HardcodedColorSidecarEntry = {
-  selector: string; // ".cy-dialog-overlay" — must exist verbatim in cookieyes.css
+  selector: string; // ".cy-dialog-overlay"; must exist verbatim in cookieyes.css
   property: string; // "background"
-  value: string; // "rgba(0, 0, 0, 0.4)" — validated against the live block, not the line number
+  value: string; // "rgba(0, 0, 0, 0.4)"; validated against the live block, not the line number
   line: number; // informational only, for humans; never used to validate
   plainLanguageName: string; // "the dimmed backdrop behind the dialog"
   overrideSelector: string; // "[data-cy-part=\"overlay\"][data-cy-part]"

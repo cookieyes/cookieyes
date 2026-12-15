@@ -1,0 +1,75 @@
+---
+title: Architecture overview
+description: How the CookieYes packages fit together, what each one is for, and how a visitor's decision travels from the banner to your scripts.
+frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit, astro, core]
+---
+
+The SDK is a small stack. One package holds all the consent logic and every other package is wiring on top of it, so a banner behaves the same in every framework.
+
+## The stack
+
+<ArchDiagram>
+  <ArchRow>
+    <ArchBox>Your application</ArchBox>
+  </ArchRow>
+  <ArchRow><ArchArrow direction="down" label="renders" /></ArchRow>
+  <ArchRow>
+    <ArchBox tone="success">@cookieyes/nextjs</ArchBox>
+    <ArchBox tone="success">@cookieyes/nuxt</ArchBox>
+    <ArchBox tone="success">@cookieyes/sveltekit</ArchBox>
+    <ArchBox tone="success">@cookieyes/astro</ArchBox>
+  </ArchRow>
+  <ArchRow><ArchArrow direction="down" label="imports from" /></ArchRow>
+  <ArchRow>
+    <ArchBox tone="success">@cookieyes/react</ArchBox>
+    <ArchBox tone="success">@cookieyes/vue</ArchBox>
+    <ArchBox tone="success">@cookieyes/svelte</ArchBox>
+    <ArchBox tone="success">@cookieyes/vanilla</ArchBox>
+  </ArchRow>
+  <ArchRow><ArchArrow direction="down" label="imports from" /></ArchRow>
+  <ArchRow>
+    <ArchBox tone="accent">@cookieyes/ui</ArchBox>
+  </ArchRow>
+  <ArchRow><ArchArrow direction="down" label="imports from" /></ArchRow>
+  <ArchRow>
+    <ArchBox tone="idea">@cookieyes/core</ArchBox>
+  </ArchRow>
+  <ArchRow><ArchArrow direction="down" label="persists to" /></ArchRow>
+  <ArchRow>
+    <ArchBox>consent cookie · your server, in self-hosted mode</ArchBox>
+  </ArchRow>
+</ArchDiagram>
+
+`@cookieyes/nextjs` is built on `@cookieyes/react`, `@cookieyes/nuxt` on `@cookieyes/vue` and `@cookieyes/sveltekit` on `@cookieyes/svelte`. `@cookieyes/astro` is built on `@cookieyes/vanilla`. You install the highest package that matches your app, such as `@cookieyes/nextjs` for a Next.js app or `@cookieyes/react` for a React app without Next.js. Core keeps the choice in the visitor's consent cookie, and in self-hosted mode also sends it to your server.
+
+## What each package does
+
+| Package | Role |
+| --- | --- |
+| `@cookieyes/core` | The consent engine: categories, saving and reading the choice, regions, languages, Google Consent Mode and the stop handlers. It has no dependencies and no markup. |
+| `@cookieyes/ui` | The framework-free banner layer: styles, theme tokens, the markup and its accessibility behaviour. |
+| `@cookieyes/react`, `@cookieyes/vue`, `@cookieyes/svelte` | Adapters: components and hooks for one framework, over core and ui. |
+| `@cookieyes/vanilla` | The banner for a page with no framework, over core and ui. |
+| `@cookieyes/nextjs`, `@cookieyes/nuxt`, `@cookieyes/sveltekit`, `@cookieyes/astro` | Meta-framework packages: they add the server side, so the banner is right on the first paint. |
+| `@cookieyes/scripts` | Ready-made, consent-gated integrations such as Google Analytics and Meta Pixel. It builds on core and is used by the meta-framework packages. |
+| `@cookieyes/translations` | A curated catalogue of translations. |
+| `@cookieyes/backend` | The reference server for self-hosted mode. |
+| `@cookieyes/test` | A test double for consent. See [Testing](/docs/testing). |
+| `@cookieyes/devtools` | A debugging panel for React and Next.js, left out of production builds. |
+| `@cookieyes/cli` | A scaffolder that wires the SDK into an existing app. |
+
+## How a decision travels
+
+1. The visitor answers the banner, or a call of yours changes consent.
+2. Core saves the choice in the visitor's consent cookie. In `"self-hosted"` mode it also sends a consent record to your server.
+3. Core announces the change to everything that listens: the banner and dialogs, your hooks or functions, and `onConsentUpdate`.
+4. Gated scripts, frames and integrations check the saved choice. One whose category is allowed loads; one that was withdrawn is stopped, or asks for a reload through the reload notice.
+5. If the config sets Google Consent Mode signals, core sends them to Google.
+
+Because the saved choice, not the dialog's switches, is what is announced and gated on, a script never loads before the visitor presses Save. See [Glossary](/docs/glossary#committed-consent).
+
+## Where to go next
+
+- [Configuration](/docs/getting-started/configuration): every option core takes
+- [Self-hosted mode](/docs/getting-started/self-hosted): keep a record of each decision on your server
+- [Glossary](/docs/glossary): the terms used here

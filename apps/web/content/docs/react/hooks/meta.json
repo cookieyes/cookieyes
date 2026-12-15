@@ -1,6 +1,7 @@
 {
   "title": "Hooks",
   "pages": [
+    "index",
     "use-consent",
     "use-consent-actions",
     "use-on-consent-change",

@@ -1,8 +1,8 @@
 /* Styles for the docs-only MDX components in src/components/docs.
 
-   Every block below exists in the `docs.html` prototype; the class names follow
-   the `cy-doc-*` prefix rather than the prototype's two-letter names (.hk, .cmp,
-   .cl-entry) so they read at the call site. Mapping, prototype → here:
+   Every block below exists in the docs site design; the class names follow
+   the `cy-doc-*` prefix rather than the design's two-letter names (.hk, .cmp,
+   .cl-entry) so they read at the call site. Mapping, design → here:
 
      .hk / .hk-hd / .hk-nm / .hk-rt / .hk-bd  → .cy-doc-hook*
      .arch / .arch-row / .arch-box / .arch-arr → .cy-doc-arch*
@@ -54,11 +54,10 @@
   padding: 13px 15px;
 }
 
-/* .hk-bd p (docs.html:272) — Tier B's `#nd-page .prose p:not([class*="cy-doc-"])`
+/* .hk-bd p: Tier B's `#nd-page .prose p:not([class*="cy-doc-"])`
    rule would otherwise apply here (same (1,2,1) specificity; the <p> itself carries
    no cy-doc-* class even though its ancestor does), giving 14.5px/14px instead of
-   the design's 13.5px/8px. No live consumer today (§3/§8.2) — HookCard is
-   registered but unused in content/docs. */
+   the design's 13.5px/8px. */
 #nd-page .prose .cy-doc-hook-body p {
   font-size: 13.5px;
   margin-bottom: 8px;
@@ -98,11 +97,14 @@
   padding: 8px 16px;
   border-radius: var(--cy-doc-radius-sm);
   border: 1px solid var(--cy-doc-bd);
-  background: var(--cy-doc-bg3); /* was --cy-doc-bg — Drift 4, design doc §2.1/§8.8 */
+  background: var(--cy-doc-bg3); /* was --cy-doc-bg: Drift 4 */
   font-family: var(--font-mono);
   font-size: 12.5px;
   color: var(--cy-doc-tx);
-  white-space: nowrap;
+  /* One line while it fits; a box wider than the diagram (a long label on a phone)
+     wraps inside it instead of crossing the diagram's border. */
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 
 /* Drift 3: .ac moved from accent-blue to aqua; new --cy-doc-aq* tokens (theme.css). */
@@ -129,6 +131,11 @@
   color: var(--cy-doc-tx3);
   font-size: 18px;
   line-height: 1;
+}
+
+.cy-doc-arch-arrow-label {
+  font-size: 12px;
+  vertical-align: middle;
 }
 
 .cy-doc-arch-caption {
@@ -168,6 +175,8 @@
   font-family: var(--font-mono);
   font-size: 12.5px;
   color: var(--cy-doc-tx3);
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .cy-doc-cl-go {
@@ -184,8 +193,23 @@
   transition: opacity 0.14s ease;
 }
 
-.cy-doc-cl-card:hover .cy-doc-cl-go {
+/* The link is the card's only keyboard-reachable route to the release, so it shows
+   whenever the card holds focus, not only on hover, and always on devices without hover. */
+.cy-doc-cl-card:hover .cy-doc-cl-go,
+.cy-doc-cl-card:focus-within .cy-doc-cl-go {
   opacity: 1;
+}
+
+.cy-doc-cl-go:focus-visible {
+  outline: 2px solid var(--cy-doc-ac);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+@media (hover: none) {
+  .cy-doc-cl-go {
+    opacity: 1;
+  }
 }
 
 .cy-doc-cl-title {
@@ -198,17 +222,10 @@
   margin: 0 0 4px;
 }
 
-/* Card highlights — one condensed line per change kind. `.cy-doc-cl-grp` is the
-   prototype's `.cl-grp` label verbatim; the line beside it is this design's own,
-   since the prototype's card repeated the full bullet list instead of summarising. */
-
-.cy-doc-cl-hls {
-  margin: 14px 0 0;
-}
-
-.cy-doc-cl-hl + .cy-doc-cl-hl {
-  margin-top: 10px;
-}
+/* Card changes: the design's `.cl-grp` label once per change kind, then a bulleted list
+   of every change of that kind. The list is a plain <ul>, so it takes the docs' own list
+   styling (14.5px `--tx2` items, 20px indent, bullets); only its outer margin is reset
+   here, the label's 6px below it being the only space between the two. */
 
 .cy-doc-cl-grp {
   font-family: var(--font-mono);
@@ -217,29 +234,134 @@
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--cy-doc-tx3);
-  margin: 0 0 3px;
+  margin: 14px 0 6px;
 }
 
-.cy-doc-cl-hl-text {
+#nd-page .prose .cy-doc-cl-hl ul:not([class*="cy-doc-"]) {
   margin: 0;
-  font-size: 13.5px;
-  line-height: 20px;
-  color: var(--cy-doc-tx2);
+}
+
+#nd-page .prose .cy-doc-cl-hl li:not([class*="cy-doc-"]):last-child {
+  margin-bottom: 0;
 }
 
 /* ── Changelog: index page + month grouping ──────────────────────────────── */
 
-.cy-doc-cl-page h2 {
-  margin: 0 0 16px;
+/* Prefixed to outweigh theme.css's generic `#nd-page .prose h2:not(...)` rule (40px 0 14px),
+   which otherwise wins over a bare `.cy-doc-cl-page h2`. */
+#nd-page .prose .cy-doc-cl-page h2:not([class*="cy-doc-"]) {
+  margin-block: 0 16px;
 }
 
 .cy-doc-cl-page h2 + .cy-doc-cl-card {
   margin-top: 0;
 }
 
+/* "Show earlier releases": the design's `.pnav.cl-more`, the same top-ruled row and
+   unbordered label-over-title link as the previous/next footer (.cy-doc-pnav). */
+
+.cy-doc-cl-more {
+  display: flex;
+  margin-top: 20px;
+  padding-top: 24px;
+  border-top: 1px solid var(--cy-doc-bd);
+}
+
+.cy-doc-cl-more-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 12px 0;
+  border: none;
+  background: none;
+  color: var(--cy-doc-tx);
+  font: inherit;
+  font-size: 13.5px;
+  cursor: pointer;
+  text-align: left;
+}
+
+.cy-doc-cl-more-label {
+  font-size: 11px;
+  color: var(--cy-doc-tx3);
+  margin-bottom: 2px;
+}
+
+.cy-doc-cl-more-text {
+  font-weight: 500;
+  color: var(--cy-doc-tx);
+}
+
+/* The revealed list takes focus when the button goes; it is a landing point, not a control. */
+#cy-doc-cl-older:focus {
+  outline: none;
+}
+
+.cy-doc-cl-more-btn:hover .cy-doc-cl-more-text {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* On a phone the meta row is too narrow for date, kind pill and the "Read release notes"
+   label together, so the link keeps only its chevron there. The label stays in the
+   accessibility tree as the link's name. */
+@media (max-width: 480px) {
+  .cy-doc-cl-go-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+}
+
+/* Kind pill: the canvas draws release/stable as a pill beside the date. */
+.cy-doc-cl-kind {
+  padding: 1px 8px;
+  border: 1px solid var(--cy-doc-bd);
+  border-radius: 999px;
+  line-height: 18px;
+}
+
 /* ── Release notes (per-release detail page) ─────────────────────────────── */
 
-.cy-doc-rl-badges {
+/* The design's `.rl-back`, in place of the breadcrumb above a release's h1. */
+.cy-doc-rl-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  margin-bottom: 18px;
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--cy-doc-ac);
+  text-decoration: none;
+}
+
+.cy-doc-rl-back:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* A release page's head is the design's back link, h1 and badges, spaced only by their
+   own margins: Fumadocs' article puts a 16px gap between its children, and the title row
+   carries 16px of its own, which would leave the badges 30px under the h1, not 14px. */
+#nd-page:has(.cy-doc-rl-badges) {
+  row-gap: 0;
+}
+
+#nd-page:has(.cy-doc-rl-badges) .cy-doc-ptitle {
+  margin-bottom: 0;
+}
+
+/* `.prose > :first-child` zeroes the top margin of the body's first element; the
+   badges are that element and keep the design's 14px. */
+#nd-page .prose .cy-doc-rl-badges {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -290,7 +412,7 @@
 }
 
 /* No bespoke rule for .cy-doc-rl-sec p, deliberately (Revision 1). A release
-   section's children are now plain prose paragraphs (§2.11/§5.2), not a list, and
+   section's children are now plain prose paragraphs, not a list, and
    theme.css's existing #nd-page .prose p:not([class*="cy-doc-"]) rule already
    gives every other body paragraph on the site its rhythm (14px margin-bottom,
    --cy-doc-tx2). Matching that instead of inventing a section-specific paragraph
@@ -302,6 +424,9 @@
 .cy-doc-rl-inst {
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  line-height: normal;
   border: 1px solid var(--cy-doc-bd);
   border-radius: 8px;
   background: var(--cy-doc-surface);
@@ -316,6 +441,13 @@
   margin-bottom: 0;
 }
 
+.cy-doc-rl-inst-kind {
+  flex-shrink: 0;
+  font-family: var(--font-ui);
+  font-size: 12px;
+  color: var(--cy-doc-tx3);
+}
+
 /* ── Comparison table ────────────────────────────────────────────────────── */
 
 .cy-doc-cmp-scroll {
@@ -327,9 +459,9 @@
 /* Not a reuse of .cy-doc-cmp-scroll: that class carries its own `margin: 20px 0`,
    which would stack with .cy-doc-table's own `margin: 16px 0` (theme.css) once the
    wrapper's overflow:auto establishes a block-formatting context and stops the two
-   margins from collapsing into one another — 36px of gap instead of the design's
+   margins from collapsing into one another: 36px of gap instead of the design's
    16px. This sibling has no margin of its own, so the table's existing margin is
-   the only spacing, same as an unwrapped `.t` in docs.html. */
+   the only spacing, same as an unwrapped `.t` in the design. */
 .cy-doc-table-scroll {
   overflow-x: auto;
 }
@@ -410,9 +542,9 @@
 
 /* ── Overview hero ───────────────────────────────────────────────────────── */
 
-/* .ov-hero — the design dropped its card treatment entirely (was background/
-   border/radius/32px padding/32px margin). This is a REMOVAL, not a restyle —
-   see design doc §2.1, Drift 2. Every child rule below was already correct. */
+/* .ov-hero: the design dropped its card treatment entirely (was background/
+   border/radius/32px padding/32px margin). This is a REMOVAL, not a restyle.
+   Every child rule below was already correct. */
 .cy-doc-hero {
   margin-bottom: 4px;
 }
@@ -466,7 +598,7 @@
   margin: 1px;
 }
 
-/* Package initial chip — the sidebar switcher's colour coding, reused inline. */
+/* Package initial chip: the sidebar switcher's colour coding, reused inline. */
 .cy-doc-pkg-mark {
   width: 14px;
   height: 14px;
@@ -555,7 +687,7 @@
 }
 
 /* ── Deprecated field marker ─────────────────────────────────────────────── */
-/* docs.html has no `.dep` counterpart — TypeTable itself struck the field name
+/* the design has no `.dep` counterpart: TypeTable itself struck the field name
    through and dimmed it for a deprecated entry (fumadocs-ui/type-table.js). Keeping
    that signal on PropsTable's name `<code>` rather than dropping it once TypeTable
    is gone; config-reference-render.tsx's `deprecated` flag already carries the real
@@ -565,9 +697,9 @@
   opacity: 0.6;
 }
 
-/* ── Changelog sidebar (docs.html `#sbCl`) ───────────────────────────────────
+/* ── Changelog sidebar ───────────────────────────────────
 
-   The prototype gives the changelog its own sidebar treatment, not the standard
+   The design gives the changelog its own sidebar treatment, not the standard
    `.sb-a` pill: a month label, a 2px branch rule, and wrapping muted release
    links that only change colour on hover/active.
 
@@ -581,11 +713,11 @@
    on each release link: consecutive links stack into one continuous 2px line, and
    the following month separator supplies the hairline that ends the group.
 
-   Everything is scoped by `:has(a[href^="/docs/changelog/"])` — `integrations/meta.json`
+   Everything is scoped by `:has(a[href^="/docs/changelog/"])`: `integrations/meta.json`
    also uses a separator, so styling Fumadocs' separator element globally would
    restyle that sidebar too. */
 
-/* Month label — prototype `.sb-clm`. */
+/* Month label: design `.sb-clm`. */
 #nd-sidebar:has(a[href^="/docs/changelog/"]) [data-separator],
 #nd-sidebar:has(a[href^="/docs/changelog/"]) p:not(:has(a)) {
   display: block;
@@ -608,10 +740,10 @@
   margin-top: 10px;
 }
 
-/* Release links — prototype `.sb-cla`: wrapping, muted, no pill, branch rule. */
-/* The changelog index's own nav link. It has to stay in the page tree — `root: true`
+/* Release links: design `.sb-cla`: wrapping, muted, no pill, branch rule. */
+/* The changelog index's own nav link. It has to stay in the page tree: `root: true`
    binds the section through it, and without it the sidebar falls back to the whole docs
-   tree — but the design's release list shows releases only, so the link itself is not
+   tree, but the design's release list shows releases only, so the link itself is not
    drawn. The header's Changelog tab is how a reader gets back to the index. */
 #nd-sidebar a[href="/docs/changelog"] {
   display: none;
@@ -641,9 +773,9 @@
   font-weight: 500;
 }
 
-/* Release-page section headings — prototype `.rl-sec h3` (16px display face).
+/* Release-page section headings: design `.rl-sec h3` (16px display face).
    Real MDX `##` headings, so they appear in "On this page" and the page outline goes
-   h1 → h2 rather than skipping a level; drawn at the prototype's h3 size. The `:not()`
+   h1 → h2 rather than skipping a level; drawn at the design's h3 size. The `:not()`
    matches theme.css's generic h2 rule so this one wins on specificity. */
 #nd-page:has(.cy-doc-rl-badges) .prose h2:not([class*="cy-doc-"]) {
   font-family: var(--font-display);
@@ -655,172 +787,161 @@
   margin: 26px 0 8px;
 }
 
-/* ── Integrations sidebar icons (docs.html #sbInt .sbi) ──────────────────────
+/* ── Integration logos ──────────────────────────────
 
-   Seven vendor entries in the Integrations sidebar get an 18×18 brand icon before
-   their label, via a ::before pseudo-element — no frontmatter icon field, no
-   loader resolver (design doc §2.1: the schema-stripping cost source.ts already
-   declined once for status badges).
+   One mark per integration, drawn by <IntegrationLogo> (src/components/docs/IntegrationLogo.tsx)
+   as a `.cy-int-logo` span carrying `data-cy-logo="<slug>"`. The hub cards, the sidebar rail
+   and the mobile drawer all render the same element, so the three never disagree.
 
-   Scoped to #nd-sidebar, same as the "Changelog sidebar" block above, and NOT by
-   href alone: index.mdx's own Card grid links to these same hrefs from the
-   page content, so a bare a[href=...] selector would double-paint an icon into
-   every card too — the card grid is explicitly out of scope (design doc §2.3).
-   Desktop rail only, matching that precedent; #nd-sidebar-mobile is a separate
-   element and can be added later by duplicating the selector list.
-
-   Techniques are matched per asset to what index.mdx's own Card icons already use
-   for these same files (design doc §2.4):
+   Techniques are matched per asset:
      - flat mask + brand hex   : ga4, google-tag-manager, hotjar
-     - flat mask + currentColor: google-ads, segment (no brand hex for these)
+     - flat mask + currentColor: google-ads, segment
      - positioned background   : meta-pixel (not a flat silhouette)
-     - content: url(...)       : posthog, microsoft-clarity, matomo, microsoft-uet, linkedin-insight
-                                 (multi-colour marks)
-     - one image per theme     : ahrefs-analytics (the designer supplied a light and a
-                                 dark mark; see .cy-logo-ahrefs below), tiktok-pixel
-                                 (the designer's mark takes the ink colour of the theme)
-                                 and mixpanel (a light and a dark mark again), and
-                                 vercel-analytics (Vercel's own black and white symbols,
-                                 unchanged, as its brand rules ask)
+     - plain background image  : posthog, microsoft-clarity, matomo, microsoft-uet,
+                                 linkedin-insight (multi-colour marks)
+     - one image per theme     : ahrefs-analytics, tiktok-pixel, mixpanel, vercel-analytics
+     - inline SVG in the brand colour: google-consent-mode, youtube, google-maps; the
+                                 custom-integration mark takes the surrounding ink
 
-   Brand hexes are fixed in both themes, never a --cy-doc-* token — the same rule
-   SidebarControls.tsx documents for its framework logos: "a brand mark that flips
-   with the colour scheme stops being the brand mark".
+   Brand hexes are fixed in both themes, never a --cy-doc-* token: a brand mark that flips
+   with the colour scheme stops being the brand mark. */
 
-   The links are matched on the end of their address, because every integration page
-   is published under each framework root (/docs/nextjs/integrations/ga4 and so on).
-
-   No icon↔label gap is declared here: #nd-sidebar a[href] already sets gap: 11px
-   sitewide, which applies to these rows for the first time now that they have a
-   first flex child. That is 3px over the gap/tight (8px) role — flagged in design
-   doc §2.6 rather than patched, since the rule is shared by every sidebar row. */
-
-#nd-sidebar a[href$="/integrations/ahrefs-analytics"]::before,
-#nd-sidebar a[href$="/integrations/ga4"]::before,
-#nd-sidebar a[href$="/integrations/google-tag-manager"]::before,
-#nd-sidebar a[href$="/integrations/google-ads"]::before,
-#nd-sidebar a[href$="/integrations/hotjar"]::before,
-#nd-sidebar a[href$="/integrations/linkedin-insight"]::before,
-#nd-sidebar a[href$="/integrations/matomo"]::before,
-#nd-sidebar a[href$="/integrations/microsoft-uet"]::before,
-#nd-sidebar a[href$="/integrations/meta-pixel"]::before,
-#nd-sidebar a[href$="/integrations/microsoft-clarity"]::before,
-#nd-sidebar a[href$="/integrations/mixpanel"]::before,
-#nd-sidebar a[href$="/integrations/posthog"]::before,
-#nd-sidebar a[href$="/integrations/segment"]::before,
-#nd-sidebar a[href$="/integrations/tiktok-pixel"]::before,
-#nd-sidebar a[href$="/integrations/vercel-analytics"]::before {
-  content: "";
+.cy-int-logo {
   display: inline-block;
-  width: 18px;
-  height: 18px;
+  width: var(--cy-int-logo-size, 18px);
+  height: var(--cy-int-logo-size, 18px);
   flex-shrink: 0;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: contain;
 }
 
-#nd-sidebar a[href$="/integrations/ga4"]::before {
-  background-color: #e37400;
-  -webkit-mask: url(/figma-logos/ga4.svg) center / contain no-repeat;
-  mask: url(/figma-logos/ga4.svg) center / contain no-repeat;
+.cy-int-logo > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
-#nd-sidebar a[href$="/integrations/google-tag-manager"]::before {
-  background-color: #246fdb;
-  -webkit-mask: url(/figma-logos/google-tag-manager.svg) center / contain no-repeat;
-  mask: url(/figma-logos/google-tag-manager.svg) center / contain no-repeat;
+.cy-int-logo[data-cy-logo="ga4"],
+.cy-int-logo[data-cy-logo="google-tag-manager"],
+.cy-int-logo[data-cy-logo="hotjar"],
+.cy-int-logo[data-cy-logo="google-ads"],
+.cy-int-logo[data-cy-logo="segment"] {
+  background-color: var(--cy-int-logo-ink, currentColor);
+  background-image: none;
+  mask-position: center;
+  mask-repeat: no-repeat;
+  mask-size: contain;
+  -webkit-mask-position: center;
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-size: contain;
 }
 
-#nd-sidebar a[href$="/integrations/hotjar"]::before {
-  background-color: #ff3c00;
-  -webkit-mask: url(/figma-logos/hotjar.svg) center / contain no-repeat;
-  mask: url(/figma-logos/hotjar.svg) center / contain no-repeat;
+.cy-int-logo[data-cy-logo="ga4"] {
+  --cy-int-logo-ink: #e37400;
+  -webkit-mask-image: url(/figma-logos/ga4.svg);
+  mask-image: url(/figma-logos/ga4.svg);
 }
 
-#nd-sidebar a[href$="/integrations/microsoft-clarity"]::before {
-  content: url(/figma-logos/microsoft-clarity.svg);
+.cy-int-logo[data-cy-logo="google-tag-manager"] {
+  --cy-int-logo-ink: #246fdb;
+  -webkit-mask-image: url(/figma-logos/google-tag-manager.svg);
+  mask-image: url(/figma-logos/google-tag-manager.svg);
 }
 
-#nd-sidebar a[href$="/integrations/matomo"]::before {
-  content: url(/figma-logos/matomo.svg);
-}
-#nd-sidebar a[href$="/integrations/microsoft-uet"]::before {
-  content: url(/figma-logos/microsoft-uet.svg);
-}
-#nd-sidebar a[href$="/integrations/linkedin-insight"]::before {
-  content: url(/figma-logos/linkedin-insight.svg);
+.cy-int-logo[data-cy-logo="hotjar"] {
+  --cy-int-logo-ink: #ff3c00;
+  -webkit-mask-image: url(/figma-logos/hotjar.svg);
+  mask-image: url(/figma-logos/hotjar.svg);
 }
 
-/* No brand hex exists for these two: the mock's #sbInt doesn't list them at all.
-   Reuses currentColor exactly as index.mdx's Card icons already do for the same
-   vendors, so the icon tracks the link's own ink (--cy-doc-tx, or
-   --cy-doc-nav-fg when active) rather than a colour invented here. */
-#nd-sidebar a[href$="/integrations/google-ads"]::before {
-  background-color: currentColor;
-  -webkit-mask: url(/figma-logos/google-ads.svg) center / contain no-repeat;
-  mask: url(/figma-logos/google-ads.svg) center / contain no-repeat;
+/* No brand hex for these two: they take the muted canvas ink. */
+.cy-int-logo[data-cy-logo="google-ads"] {
+  --cy-int-logo-ink: var(--cy-doc-tx3);
+  -webkit-mask-image: url(/figma-logos/google-ads.svg);
+  mask-image: url(/figma-logos/google-ads.svg);
 }
 
-#nd-sidebar a[href$="/integrations/segment"]::before {
-  background-color: currentColor;
-  -webkit-mask: url(/figma-logos/segment.svg) center / contain no-repeat;
-  mask: url(/figma-logos/segment.svg) center / contain no-repeat;
+.cy-int-logo[data-cy-logo="segment"] {
+  --cy-int-logo-ink: var(--cy-doc-tx3);
+  -webkit-mask-image: url(/figma-logos/segment.svg);
+  mask-image: url(/figma-logos/segment.svg);
 }
 
-/* Ahrefs is the one mark with an image per theme, as the designer supplied it: a dark
-   tile for light pages, and a white mark on transparent for dark pages. The card
-   in index.mdx uses the same class, so both swap together. */
-.cy-logo-ahrefs,
-#nd-sidebar a[href$="/integrations/ahrefs-analytics"]::before {
-  background: url(/figma-logos/ahrefs-light.png) center / contain no-repeat;
+.cy-int-logo[data-cy-logo="microsoft-clarity"] {
+  background-image: url(/figma-logos/microsoft-clarity.svg);
 }
 
-.dark .cy-logo-ahrefs,
-.dark #nd-sidebar a[href$="/integrations/ahrefs-analytics"]::before {
-  background-image: url(/figma-logos/ahrefs-dark.png);
+.cy-int-logo[data-cy-logo="matomo"] {
+  background-image: url(/figma-logos/matomo.svg);
 }
 
-.cy-logo-tiktok,
-#nd-sidebar a[href$="/integrations/tiktok-pixel"]::before {
-  background: url(/figma-logos/tiktok-pixel-light.svg) center / contain no-repeat;
+.cy-int-logo[data-cy-logo="microsoft-uet"] {
+  background-image: url(/figma-logos/microsoft-uet.svg);
 }
 
-.dark .cy-logo-tiktok,
-.dark #nd-sidebar a[href$="/integrations/tiktok-pixel"]::before {
-  background-image: url(/figma-logos/tiktok-pixel-dark.svg);
+.cy-int-logo[data-cy-logo="linkedin-insight"] {
+  background-image: url(/figma-logos/linkedin-insight.svg);
 }
 
-.cy-logo-mixpanel,
-#nd-sidebar a[href$="/integrations/mixpanel"]::before {
-  background: url(/figma-logos/mixpanel-light.png) center / contain no-repeat;
+.cy-int-logo[data-cy-logo="posthog"] {
+  background-image: url(/figma-logos/posthog.svg);
 }
 
-.dark .cy-logo-mixpanel,
-.dark #nd-sidebar a[href$="/integrations/mixpanel"]::before {
-  background-image: url(/figma-logos/mixpanel-dark.png);
-}
-
-.cy-logo-vercel,
-#nd-sidebar a[href$="/integrations/vercel-analytics"]::before {
-  background: url(/figma-logos/vercel-analytics-light.svg) center / contain no-repeat;
-}
-
-.dark .cy-logo-vercel,
-.dark #nd-sidebar a[href$="/integrations/vercel-analytics"]::before {
-  background-image: url(/figma-logos/vercel-analytics-dark.svg);
-}
-
-/* meta-infinity.png is not a flat silhouette — a mask would show a blank shape.
-   Reuses index.mdx's existing Card-icon crop verbatim; the percentages are
-   relative to the box, so they hold at 18px just as at 20px. */
-#nd-sidebar a[href$="/integrations/meta-pixel"]::before {
+/* meta-infinity.png is not a flat silhouette: a mask would show a blank shape. */
+.cy-int-logo[data-cy-logo="meta-pixel"] {
   background-image: url(/figma-logos/meta-infinity.png);
   background-position: 50% 53%;
   background-size: 148%;
-  background-repeat: no-repeat;
 }
 
-/* Multi-colour mark — a mask would flatten it to one fill. content: url(...) makes
-   the pseudo-element a replaced element (the ::before equivalent of index.mdx's
-   plain <img src="/figma-logos/posthog.svg">), sized by the width/height above. */
-#nd-sidebar a[href$="/integrations/posthog"]::before {
-  content: url(/figma-logos/posthog.svg);
+/* Ahrefs, TikTok, Mixpanel and Vercel ship a light and a dark mark. */
+.cy-int-logo[data-cy-logo="ahrefs-analytics"] {
+  background-image: url(/figma-logos/ahrefs-light.png);
+}
+
+.dark .cy-int-logo[data-cy-logo="ahrefs-analytics"] {
+  background-image: url(/figma-logos/ahrefs-dark.png);
+}
+
+.cy-int-logo[data-cy-logo="tiktok-pixel"] {
+  background-image: url(/figma-logos/tiktok-pixel-light.svg);
+}
+
+.dark .cy-int-logo[data-cy-logo="tiktok-pixel"] {
+  background-image: url(/figma-logos/tiktok-pixel-dark.svg);
+}
+
+.cy-int-logo[data-cy-logo="mixpanel"] {
+  background-image: url(/figma-logos/mixpanel-light.png);
+}
+
+.dark .cy-int-logo[data-cy-logo="mixpanel"] {
+  background-image: url(/figma-logos/mixpanel-dark.png);
+}
+
+.cy-int-logo[data-cy-logo="vercel-analytics"] {
+  background-image: url(/figma-logos/vercel-analytics-light.svg);
+}
+
+.dark .cy-int-logo[data-cy-logo="vercel-analytics"] {
+  background-image: url(/figma-logos/vercel-analytics-dark.svg);
+}
+
+/* ── Integrations hub grid ───────────────────────────
+
+   The canvas hub: a two-column grid of cards (a logo and name on one row, the one-line
+   description beneath), one column on a phone. Cards reuse .cy-doc-card for the border,
+   hover and type; only the icon span and the grid are added here. */
+.cy-int-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 20px 0;
+}
+
+@media (max-width: 640px) {
+  .cy-int-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

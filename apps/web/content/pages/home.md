@@ -1,6 +1,6 @@
 # CookieYes for Developers
 
-> This is the Markdown form of https://developers.cookieyes.com/. The docs index for agents is at /llms.txt. Every page is also available as Markdown: send `Accept: text/markdown` to the page URL.
+> This is the Markdown form of https://developers.cookieyes.com/. The docs index for agents is at /llms.txt. Every page is also available as Markdown: send `Accept: text/markdown` to the page URL, or add `.md` to a docs page address.
 
 ## Cookie consent that ships in your bundle
 
@@ -13,7 +13,7 @@ Open-source cookie consent SDK for React and Next.js. Manage consent in code, co
 
 ## Performance
 
-The whole point of frontend-native: it barely touches the page. Time to banner and transferred bytes are measured by Cookiebannerbench (throttled mobile, cold cache, p75): https://www.cookiebannerbench.com/. `@cookieyes/react` is 13.9 KB gzipped with no third-party dependencies.
+The whole point of frontend-native: it barely touches the page. Time to banner and transferred bytes are measured by Cookiebannerbench (throttled mobile, cold cache, p75): https://www.cookiebannerbench.com/. The whole banner is 11.6 KB gzipped, with no third-party dependencies.
 
 ## Cookie consent features for React and Next.js
 
@@ -57,7 +57,7 @@ Yes. The SDK is open source under the Apache-2.0 licence, on GitHub. It runs ent
 
 ### How big is the bundle?
 
-The whole banner is about 14 KB gzipped, measured against an empty Next.js app. The headless core, and every script integration and translation, are separate imports, so you only ship what you use.
+The whole banner is 11.6 KB gzipped, and 14.1 KB with the preferences dialog and recall button, measured against an empty Next.js app. The headless core, and every script integration and translation, are separate imports, so you only ship what you use.
 
 ## Install in React or Next.js
 

@@ -1,7 +1,7 @@
 /**
  * Evaluates a config object literal without letting it near this origin.
  *
- * Reading edited code back needs a JS parser, and writing a tolerant one is a losing game —
+ * Reading edited code back needs a JS parser, and writing a tolerant one is a losing game:
  * a wording field holding `"We use cookies, and…"` already defeats anything regex-based,
  * and a hand-rolled reader still rejects things a developer may reasonably type. The engine
  * has a parser; the problem is only where to run it.
@@ -20,8 +20,8 @@ export type SandboxResult = { ok: true; value: unknown } | { ok: false; error: s
 
 type Reply = { id: number; ok: boolean; value?: unknown; error?: string };
 
-// Evaluates one object literal per message. Values that cannot survive `postMessage` — a
-// function, most obviously — are reported rather than thrown away silently.
+// Evaluates one object literal per message. Values that cannot survive `postMessage`, a
+// function, most obviously, are reported rather than thrown away silently.
 const FRAME_SOURCE = `<script>
 addEventListener("message", function (event) {
   var id = event.data && event.data.id;
@@ -34,7 +34,7 @@ addEventListener("message", function (event) {
   try {
     parent.postMessage(reply, "*");
   } catch (_) {
-    parent.postMessage({ id: id, ok: false, error: "Config must be plain data — no functions." }, "*");
+    parent.postMessage({ id: id, ok: false, error: "Config must be plain data; no functions." }, "*");
   }
 });
 </script>`;

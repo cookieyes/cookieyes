@@ -35,7 +35,7 @@ export function PreviewFrame({
   const stage = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(false);
 
-  // The panel's own width. 0 means "not measured yet" — the frame stays hidden for that
+  // The panel's own width. 0 means "not measured yet": the frame stays hidden for that
   // first frame rather than flashing at full size.
   const [stageWidth, setStageWidth] = useState(0);
 
@@ -73,7 +73,7 @@ export function PreviewFrame({
     return () => window.removeEventListener("message", onReply);
   }, []);
 
-  // Waiting for `ready` rather than for `load` — the frame's document exists before React
+  // Waiting for `ready` rather than for `load`: the frame's document exists before React
   // has mounted inside it, and a message sent in that gap has no listener yet.
   useEffect(() => {
     if (!ready) return;
@@ -84,7 +84,7 @@ export function PreviewFrame({
   }, [ready, config, siteScheme]);
 
   // Replaying reloads the frame rather than resetting state inside it. A script that has
-  // already run cannot be un-run, so only a fresh document is honestly a first visit — and
+  // already run cannot be un-run, so only a fresh document is honestly a first visit, and
   // the in-memory cookie jar goes with it. `ready` will fire again and the config follows.
   useEffect(() => {
     if (replayCount === 0) return;

@@ -1,5 +1,5 @@
 /**
- * The 404 for a missing file — an image, a stylesheet, a font.
+ * The 404 for a missing file: an image, a stylesheet, a font.
  *
  * `next.config.mjs` rewrites asset-shaped paths here, but only as a fallback: the rewrite
  * runs after every real file and route has had its chance, so nothing that exists reaches

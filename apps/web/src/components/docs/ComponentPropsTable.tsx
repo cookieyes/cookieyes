@@ -7,7 +7,7 @@ import { PropsTable } from "./PropsTable";
 const data = componentReference as ComponentReferenceData;
 
 export interface ComponentPropsTableProps {
-  /** One of the six components with real props — see ComponentName in component-reference-types.ts. */
+  /** One of the six components with real props: see ComponentName in component-reference-types.ts. */
   component: ComponentName;
   /** The framework the page is published under; the docs page supplies it. */
   framework?: Framework | null;
@@ -16,11 +16,10 @@ export interface ComponentPropsTableProps {
 /**
  * Renders the generated props of one component as a `PropsTable`. Reads
  * `.generated/component-reference.json`, written by
- * `scripts/generate-component-reference.mjs` as part of `apps/web`'s build
- * chain — see design §2.2 and §2.6.
+ * `scripts/generate-component-reference.mjs` as part of `apps/web`'s build chain.
  *
  * Throws at module-eval time (during `next build`) if the requested
- * component has zero rows — belt-and-suspenders on top of the generator's
+ * component has zero rows: belt-and-suspenders on top of the generator's
  * own fail-closed checks, catching a `component` typo in the MDX itself.
  */
 export function ComponentPropsTable({ component, framework }: ComponentPropsTableProps) {

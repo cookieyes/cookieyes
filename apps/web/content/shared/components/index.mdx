@@ -1,0 +1,454 @@
+---
+title: Components
+description: The ready-made components, what each one is for, and which to reach for first.
+frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit, astro]
+---
+
+## What the components are
+
+The components are the ready-made parts of the consent experience. Three of them are surfaces the visitor sees and answers: the banner, the preferences dialog and, under CCPA, the Do Not Sell dialog. The rest add to them: a button to change a choice later, wrappers that hold back third-party content until the visitor agrees, and a notice that asks for a reload.
+
+They show and hide themselves from the consent state, so you render each one and do not track whether it is open. If you followed [Installation](/docs/getting-started/installation), the banner and the preferences dialog are already on the page. Try any of them in the [Playground](/playground).
+
+## The surfaces
+
+| Component | What it does | Page |
+| --- | --- | --- |
+| `CookieBanner` | The banner shown on the first visit, with Accept All, Reject All and Customise, or Do Not Sell under CCPA | [CookieBanner](/docs/components/cookie-banner) |
+| `CookiePreferences` | The dialog where a visitor turns each cookie category on or off | [CookiePreferences](/docs/components/cookie-preferences) |
+| `CookieOptOut` | The Do Not Sell dialog for CCPA, with one checkbox | [CookieOptOut](/docs/components/cookie-opt-out) |
+| `RecallButton` | A floating button that reopens the preferences dialog after the visitor has chosen | [RecallButton](/docs/components/recall-button) |
+
+## Content that waits for consent
+
+| Component | What it does | Page |
+| --- | --- | --- |
+| `GatedScript` | Loads a third-party script only once its category is granted | [GatedScript](/docs/components/gated-script) |
+| `GatedFrame` | Shows an iframe only once its category is granted, with a placeholder until then | [GatedFrame](/docs/components/gated-frame) |
+| `ReloadNotice` | Asks the visitor to reload when a withdrawn tool cannot be stopped any other way | [ReloadNotice](/docs/components/reload-notice) |
+
+## Full usage example
+
+Every surface a GDPR site needs, set up once for the whole app.
+
+<Framework when="nextjs react">
+
+```tsx title="app/consent-manager.tsx"
+"use client";
+
+import { CookieBanner, CookiePreferences, RecallButton, initCookieYes } from "@cookieyes/react";
+import "@cookieyes/react/styles.css";
+
+initCookieYes({
+  mode: "cookie-only", // no backend needed
+  regulation: "GDPR", // "GDPR" | "CCPA"
+});
+
+export function CookieYesRoot() {
+  return (
+    <>
+      <CookieBanner />
+      <CookiePreferences />
+      <RecallButton />
+    </>
+  );
+}
+```
+
+Render `<CookieYesRoot />` once, before your page content. [Installation](/docs/getting-started/installation) shows where.
+
+</Framework>
+
+<Framework when="vue">
+
+```ts title="src/consent-manager.ts"
+import type { App } from "vue";
+import { CookieYes, type CookieYesConfig } from "@cookieyes/vue";
+import "@cookieyes/vue/styles.css";
+
+const config: CookieYesConfig = {
+  mode: "cookie-only", // no backend needed
+  regulation: "GDPR", // "GDPR" | "CCPA"
+};
+
+export function setupConsent(app: App): void {
+  app.use(CookieYes, config);
+}
+```
+
+```vue title="src/components/CookieYesRoot.vue"
+<script setup lang="ts">
+import { CookieBanner, CookiePreferences, RecallButton } from "@cookieyes/vue";
+</script>
+
+<template>
+  <CookieBanner />
+  <CookiePreferences />
+  <RecallButton />
+</template>
+```
+
+Call `setupConsent(app)` before the app mounts and render `<CookieYesRoot />` once, before your page content. [Installation](/docs/getting-started/installation) shows where.
+
+</Framework>
+
+<Framework when="nuxt">
+
+```ts title="nuxt.config.ts"
+export default defineNuxtConfig({
+  modules: ["@cookieyes/nuxt"],
+  cookieyes: {
+    mode: "cookie-only", // the default: no backend needed
+    regulation: "GDPR", // "GDPR" | "CCPA"
+  },
+});
+```
+
+```vue title="app/app.vue"
+<template>
+  <CookieYesRoot>
+    <CookieBanner />
+    <CookiePreferences />
+    <RecallButton />
+  </CookieYesRoot>
+  <NuxtPage />
+</template>
+```
+
+`<CookieYesRoot />` with no children renders the same components. List them yourself only to pass them props.
+
+</Framework>
+
+<Framework when="svelte">
+
+```ts title="src/lib/cookieyes.ts"
+import type { CookieYesConfig } from "@cookieyes/svelte";
+
+export const config: CookieYesConfig = {
+  mode: "cookie-only", // no backend needed
+  regulation: "GDPR", // "GDPR" | "CCPA"
+};
+```
+
+```svelte title="src/lib/CookieYesRoot.svelte"
+<script lang="ts">
+  import type { Snippet } from "svelte";
+  import {
+    CookieBanner,
+    CookiePreferences,
+    CookieYesProvider,
+    RecallButton,
+  } from "@cookieyes/svelte";
+  import { config } from "./cookieyes";
+
+  let { children }: { children?: Snippet } = $props();
+</script>
+
+<CookieYesProvider {config}>
+  <CookieBanner />
+  <CookiePreferences />
+  <RecallButton />
+  {@render children?.()}
+</CookieYesProvider>
+```
+
+Wrap your app in `<CookieYesRoot>` once and import `@cookieyes/svelte/styles.css` where it starts. [Installation](/docs/getting-started/installation) shows where.
+
+</Framework>
+
+<Framework when="sveltekit">
+
+```ts title="src/lib/cookieyes.ts"
+import type { CookieYesConfig } from "@cookieyes/sveltekit";
+
+export const config: CookieYesConfig = {
+  mode: "cookie-only", // no backend needed
+  regulation: "GDPR", // "GDPR" | "CCPA"
+};
+```
+
+```svelte title="src/routes/+layout.svelte"
+<script lang="ts">
+  import {
+    CookieBanner,
+    CookiePreferences,
+    CookieYesRoot,
+    RecallButton,
+  } from "@cookieyes/sveltekit";
+  import { config } from "../lib/cookieyes";
+
+  let { data, children } = $props();
+</script>
+
+<CookieYesRoot {config} state={data.consent}>
+  {#snippet ui()}
+    <CookieBanner />
+    <CookiePreferences />
+    <RecallButton />
+  {/snippet}
+  {@render children()}
+</CookieYesRoot>
+```
+
+Without a `ui` snippet, `<CookieYesRoot>` renders the same components. The handle, the stylesheet route and the layout `load` it relies on are on [Installation](/docs/getting-started/installation).
+
+</Framework>
+
+<Framework when="astro">
+
+```ts title="astro.config.ts"
+import cookieyes from "@cookieyes/astro";
+import { defineConfig } from "astro/config";
+
+export default defineConfig({
+  integrations: [
+    cookieyes({
+      mode: "cookie-only", // the default: no backend needed
+      regulation: "GDPR", // "GDPR" | "CCPA"
+    }),
+  ],
+});
+```
+
+```astro title="src/layouts/Layout.astro"
+---
+import {
+  CookieBanner,
+  CookiePreferences,
+  CookieYesRoot,
+  RecallButton,
+} from "@cookieyes/astro/components";
+---
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+  </head>
+  <body>
+    <CookieYesRoot>
+      <CookieBanner />
+      <CookiePreferences />
+      <RecallButton />
+    </CookieYesRoot>
+    <slot />
+  </body>
+</html>
+```
+
+`<CookieYesRoot />` with no children renders the same components. List them yourself only to pass them props.
+
+</Framework>
+
+## CCPA setup
+
+Under `regulation: "CCPA"` the banner shows **Do Not Sell**, which opens [`CookieOptOut`](/docs/components/cookie-opt-out).
+
+<Framework when="nextjs react">
+
+Render it next to the banner. Without it, Do Not Sell does nothing and nothing warns you.
+
+```tsx title="app/consent-manager.tsx"
+"use client";
+
+import {
+  CookieBanner,
+  CookieOptOut,
+  CookiePreferences,
+  RecallButton,
+  initCookieYes,
+} from "@cookieyes/react";
+import "@cookieyes/react/styles.css";
+
+initCookieYes({
+  mode: "cookie-only",
+  regulation: "CCPA",
+});
+
+export function CookieYesRoot() {
+  return (
+    <>
+      <CookieBanner />
+      <CookieOptOut />
+      <CookiePreferences />
+      <RecallButton />
+    </>
+  );
+}
+```
+
+</Framework>
+
+<Framework when="vue">
+
+Set the regulation in `src/consent-manager.ts` and render the dialog next to the banner. Without it, Do Not Sell does nothing and nothing warns you.
+
+```ts title="src/consent-manager.ts"
+import type { App } from "vue";
+import { CookieYes, type CookieYesConfig } from "@cookieyes/vue";
+import "@cookieyes/vue/styles.css";
+
+const config: CookieYesConfig = {
+  mode: "cookie-only",
+  regulation: "CCPA",
+};
+
+export function setupConsent(app: App): void {
+  app.use(CookieYes, config);
+}
+```
+
+```vue title="src/components/CookieYesRoot.vue"
+<script setup lang="ts">
+import { CookieBanner, CookieOptOut, CookiePreferences, RecallButton } from "@cookieyes/vue";
+</script>
+
+<template>
+  <CookieBanner />
+  <CookieOptOut />
+  <CookiePreferences />
+  <RecallButton />
+</template>
+```
+
+</Framework>
+
+<Framework when="nuxt">
+
+Set the regulation. `<CookieYesRoot />` then renders `CookieOptOut` for you; if you list the components in its slot yourself, add `<CookieOptOut />` there.
+
+```ts title="nuxt.config.ts"
+export default defineNuxtConfig({
+  modules: ["@cookieyes/nuxt"],
+  cookieyes: {
+    mode: "cookie-only",
+    regulation: "CCPA",
+  },
+});
+```
+
+</Framework>
+
+<Framework when="svelte">
+
+Set the regulation in `src/lib/cookieyes.ts` and render the dialog next to the banner. Without it, Do Not Sell does nothing and nothing warns you.
+
+```ts title="src/lib/cookieyes.ts"
+import type { CookieYesConfig } from "@cookieyes/svelte";
+
+export const config: CookieYesConfig = {
+  mode: "cookie-only",
+  regulation: "CCPA",
+};
+```
+
+```svelte title="src/lib/CookieYesRoot.svelte"
+<script lang="ts">
+  import type { Snippet } from "svelte";
+  import {
+    CookieBanner,
+    CookieOptOut,
+    CookiePreferences,
+    CookieYesProvider,
+    RecallButton,
+  } from "@cookieyes/svelte";
+  import { config } from "./cookieyes";
+
+  let { children }: { children?: Snippet } = $props();
+</script>
+
+<CookieYesProvider {config}>
+  <CookieBanner />
+  <CookieOptOut />
+  <CookiePreferences />
+  <RecallButton />
+  {@render children?.()}
+</CookieYesProvider>
+```
+
+</Framework>
+
+<Framework when="sveltekit">
+
+Set the regulation. `<CookieYesRoot>` then renders `CookieOptOut` for you; if you render the components in a `ui` snippet yourself, add `<CookieOptOut />` there.
+
+```ts title="src/lib/cookieyes.ts"
+import type { CookieYesConfig } from "@cookieyes/sveltekit";
+
+export const config: CookieYesConfig = {
+  mode: "cookie-only",
+  regulation: "CCPA",
+};
+```
+
+</Framework>
+
+<Framework when="astro">
+
+Set the regulation. `<CookieYesRoot />` then renders `CookieOptOut` for you; if you put the components in its slot yourself, add `<CookieOptOut />` there.
+
+```ts title="astro.config.ts"
+import cookieyes from "@cookieyes/astro";
+import { defineConfig } from "astro/config";
+
+export default defineConfig({
+  integrations: [
+    cookieyes({
+      mode: "cookie-only",
+      regulation: "CCPA",
+    }),
+  ],
+});
+```
+
+</Framework>
+
+If the visitor's browser sends a Global Privacy Control signal, they start opted out until they choose. To pick the law per visitor instead of for everyone, see [Choosing a privacy law](/docs/getting-started/configuration#choosing-a-privacy-law-the-regulation-option).
+
+## RecallButton position
+
+`RecallButton` sits in the bottom-left corner, 15px from each edge. It takes no position prop. To move it, for example above a chat widget, target its part name in a global stylesheet. Repeat the attribute once so the rule outranks the SDK's own, whichever loads first:
+
+```css
+[data-cy-part="recall"][data-cy-part] {
+  bottom: 88px;
+}
+```
+
+Its tooltip opens to the right of the button, so keep it near the left edge. More on [RecallButton](/docs/components/recall-button) and [Custom CSS](/docs/styling/custom-css).
+
+## Which one do I need
+
+<Framework when="nextjs react vue nuxt svelte sveltekit">
+
+- **Showing the consent choice:** `CookieBanner` and `CookiePreferences`. Add `CookieOptOut` if you serve visitors under CCPA.
+- **Letting visitors change their mind:** `RecallButton`, or your own link that opens the dialog from [`useConsentActions()`](/docs/hooks/use-consent-actions).
+- **Loading a tag only after consent:** `GatedScript`. If CookieYes has an [integration](/docs/integrations) for the tool, use that instead, because it also handles withdrawal.
+- **Embedding a video, map or other iframe:** `GatedFrame`, or an [embed](/docs/embeds) for iframes in HTML you do not render yourself.
+
+</Framework>
+
+<Framework when="astro">
+
+- **Showing the consent choice:** `CookieBanner` and `CookiePreferences`. Add `CookieOptOut` if you serve visitors under CCPA.
+- **Letting visitors change their mind:** `RecallButton`, or your own link that opens the dialog with [`openPreferences()`](/docs/components/cookie-preferences#open-it-from-your-own-button).
+- **Loading a tag only after consent:** `GatedScript`. If CookieYes has an [integration](/docs/integrations) for the tool, use that instead, because it also handles withdrawal.
+- **Embedding a video, map or other iframe:** `GatedFrame`, or an [embed](/docs/embeds) for iframes in HTML you do not render yourself.
+
+</Framework>
+
+The components cover colours, spacing, fonts, text and language through props, configuration and CSS. See [Styling overview](/docs/styling/overview).
+
+<Framework when="nextjs react vue nuxt svelte sveltekit">
+
+<Callout type="tip" title="Need different markup?">
+Build it from the [headless pieces](/docs/headless), which keep the same behaviour and the same `data-cy-part` names. To read or change consent from your own code, use the [hooks](/docs/hooks).
+</Callout>
+
+</Framework>
+
+<Framework when="astro">
+
+<Callout type="tip" title="Need more than CSS?">
+Restyle any element by its part name with [Custom CSS](/docs/styling/custom-css). To read or change consent from your own code, use the [client functions](/docs/client-functions).
+</Callout>
+
+</Framework>

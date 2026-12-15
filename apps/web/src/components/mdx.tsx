@@ -36,9 +36,9 @@ function withClass<P extends { className?: string | undefined }>(
 
 /**
  * Maps the raw author `type` string a <Callout> was written with to the design's
- * literal glyph character (docs.html:225's `.ca-ic`: ℹ/⚠/✓/✦ for info/warn/ok/tip).
+ * literal glyph character.
  * Keyed off both the raw alias AND Fumadocs' own resolved name for each pair
- * (info/warn/ok/tip vs warning/success/idea) — the same dual-alias shape the
+ * (info/warn/ok/tip vs warning/success/idea): the same dual-alias shape the
  * variant-tint rules in theme.css already use, since Fumadocs' resolveAlias()
  * collapses "tip" into "info" (and "warn" into "warning") before Callout ever
  * inspects `type` itself, but this function receives the ORIGINAL author string via
@@ -66,17 +66,17 @@ function calloutGlyph(type: string | undefined): string | undefined {
  * MDX components available to every docs page.
  *
  * Three groups, in override order:
- *   1. Fumadocs defaults — headings, links, code blocks, images.
+ *   1. Fumadocs defaults: headings, links, code blocks, images.
  *   2. Fumadocs building blocks the design leans on, each tagged with a
  *      `cy-doc-*` class so the design's styling has something stable to attach
- *      to — the design's callout variants (info/warn/ok/tip/err) map onto
+ *      to: the design's callout variants (info/warn/ok/tip/err) map onto
  *      Callout's info/warn/success/idea/error, its numbered walkthroughs onto
  *      Steps, its npm/pnpm/yarn/bun code switchers onto Tabs, its troubleshooting
  *      disclosures onto Accordions. Its API tables render through `PropsTable`
- *      (group 3, below) — a real `<table>`, not a Fumadocs component, since
+ *      (group 3, below): a real `<table>`, not a Fumadocs component, since
  *      `TypeTable` emits no table semantics to attach the design's grid to.
- *   3. CookieYes docs components — the blocks Fumadocs has no equivalent for,
- *      transcribed from the design prototype.
+ *   3. CookieYes docs components: the blocks Fumadocs has no equivalent for,
+ *      transcribed from the docs site design.
  *
  * Registering globally (rather than importing per page) keeps the MDX free of
  * import headers, which matters because the content is authored by non-frontend
@@ -93,28 +93,28 @@ export function getMDXComponents(components?: MDXComponents): MDXComponents {
       </div>
     ),
 
-    // Standalone (non-tabbed) code blocks — mirrors defaultMdxComponents' own `pre` mapping,
-    // adding only the class hook `.cy-doc-cb` gives §8.2's header/copy-button/scroll rules
+    // Standalone (non-tabbed) code blocks: mirrors defaultMdxComponents' own `pre` mapping,
+    // adding only the class hook `.cy-doc-cb` gives the header/copy-button/scroll rules
     // something stable to target instead of the bare `figure.shiki` structural selector.
     // Factored into DocsPre (CodeTabsCopy.tsx) because it needs to read
-    // InsideCodeTabsContext, a hook — this module has no "use client" directive.
+    // InsideCodeTabsContext, a hook: this module has no "use client" directive.
     pre: DocsPre,
 
-    // Troubleshoot's per-question box (.ts-q, docs.html:309) needs a stable class on
+    // Troubleshoot's per-question box (.ts-q) needs a stable class on
     // the per-item AccordionItem; Accordion() already forwards arbitrary extra props
-    // (including className) onto it — see design doc §2.8/§5.
+    // (including className) onto it.
     Accordion: withClass(Accordion, "cy-doc-ts-q"),
     Accordions: withClass(Accordions, "cy-doc-accordions"),
 
     // Callout: class hook as before, PLUS a data-cy-variant carrying the RAW type string the
     // author wrote (before Fumadocs' own resolveAlias() collapses "warn"->"warning" and
-    // "tip"->"info" internally, see design doc §2.3) — §8.3's variant-tint rules key off this,
+    // "tip"->"info" internally): the variant-tint rules key off this,
     // not off Fumadocs' internal (and, for "tip", wrong) resolved type. `icon` is a real,
     // verified Callout prop (fumadocs-ui/dist/components/callout.js): passing it replaces
     // Fumadocs' own lucide icon outright, in the same position, with the design's literal glyph
-    // character (docs.html:225's `.ca-ic`) — keyed off the same raw type string for the same
-    // "tip" reason. "error"/"err" gets no override: docs.html defines `.ca-err`'s colours but
-    // never pairs it with a live `.ca-ic` glyph anywhere in the prototype, so calloutGlyph()
+    // character: keyed off the same raw type string for the same
+    // "tip" reason. "error"/"err" gets no override: the design defines `.ca-err`'s colours but
+    // never pairs it with a live `.ca-ic` glyph anywhere in the design, so calloutGlyph()
     // returns undefined there and Callout falls through to its own default icon rather than one
     // invented for this fix.
     Callout: ({ type, className, ...rest }: ComponentProps<typeof Callout>) => {
@@ -133,12 +133,12 @@ export function getMDXComponents(components?: MDXComponents): MDXComponents {
     Card: withClass(Card, "cy-doc-card"),
     Cards: withClass(Cards, "cy-doc-cards"),
 
-    // Tabbed code blocks (remarkNpm's package-manager switcher, see design doc §2.7). These are
-    // NOT the generic <Tabs>/<Tab> below — a separate component pair, so this cannot collide with
+    // Tabbed code blocks (remarkNpm's package-manager switcher). These are
+    // NOT the generic <Tabs>/<Tab> below: a separate component pair, so this cannot collide with
     // a hand-authored <Tabs> block. CodeBlockTabsWithCopyContext (not the bare Fumadocs
-    // CodeBlockTabs) marks every pre nested inside as "in a tab group" — see DocsPre above.
+    // CodeBlockTabs) marks every pre nested inside as "in a tab group": see DocsPre above.
     CodeBlockTabs: withClass(CodeBlockTabsWithCopyContext, "cy-doc-cb cy-doc-cb-tabs"),
-    // The design's copy control sits IN the tab bar, pushed right (docs.html:539/551's `.cp`,
+    // The design's copy control sits IN the tab bar, pushed right (`.cp`,
     // `style="margin-left:auto"`), not in a separate header row or its own per-pane position.
     // The bar is a wrapper holding the tab list and the button side by side: a tablist may
     // only contain tabs, so the button cannot be one of its children.

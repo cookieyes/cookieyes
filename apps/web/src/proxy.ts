@@ -16,6 +16,15 @@ const PAGE_MARKDOWN: Record<string, string> = {
 };
 
 export function proxy(request: NextRequest) {
+  // `<page address>.md` is the same Markdown at a plain address, for tools that cannot set
+  // a header. A rewrite, never a redirect, so the address the reader typed stays put.
+  const { pathname } = request.nextUrl;
+  if (pathname === "/docs.md" || (pathname.startsWith("/docs/") && pathname.endsWith(".md"))) {
+    const url = request.nextUrl.clone();
+    url.pathname = `/api/md${pathname.slice("/docs".length, -".md".length)}`;
+    return NextResponse.rewrite(url);
+  }
+
   const accept = request.headers.get("accept") ?? "";
   if (!accept.includes("text/markdown")) return NextResponse.next();
 
@@ -27,4 +36,4 @@ export function proxy(request: NextRequest) {
 }
 
 // `/docs/:path*` includes the bare /docs, the framework chooser (served from /api/md).
-export const config = { matcher: ["/", "/playground", "/docs/:path*"] };
+export const config = { matcher: ["/", "/playground", "/docs.md", "/docs/:path*"] };

@@ -6,7 +6,7 @@ import { useId } from "react";
  * A row of mutually exclusive choices, built on real radio inputs.
  *
  * It looks like a group of buttons, but buttons would leave a screen reader without the
- * "1 of 3" reading and without arrow-key movement — both of which come free from radios
+ * "1 of 3" reading and without arrow-key movement: both of which come free from radios
  * sharing a name. The inputs are visually hidden; the labels carry the appearance.
  */
 export function SegmentedControl<T extends string>({

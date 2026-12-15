@@ -81,14 +81,13 @@ function activeSectionUrl(pathname: string, urls: string[]): string | undefined 
  *
  * Fumadocs' notebook header instead centres search and pushes the section nav to
  * the right, and the nav group is nested inside the right-hand cluster, so CSS
- * `order` cannot reach it. Replacing the slot is the supported way to change this —
+ * `order` cannot reach it. Replacing the slot is the supported way to change this:
  * `slots.header` is a first-class override and everything below is composed from
  * exported building blocks (navTitle, searchTrigger, sidebar.trigger), so search,
  * the mobile drawer and the command menu keep their behaviour.
  *
- * The theme toggle below is the design's real control: `docs.html:335` ships a
- * wired `#themeBtn` (`onclick="toggleTheme()"`), it is not dead code. It lives here
- * rather than the sidebar footer, matching the design's header placement.
+ * The theme toggle lives here rather than in the sidebar footer, matching the design's
+ * header placement.
  */
 export function DocsHeader() {
   const {
@@ -109,8 +108,27 @@ export function DocsHeader() {
       setOpen(false);
       document.querySelector<HTMLElement>('[aria-controls="nd-sidebar-mobile"]')?.focus();
     };
+    // Between 768px and 900px the drawer is the desktop rail (see theme.css), which has
+    // no backdrop element of its own, so a tap outside it closes it here.
+    const onPointerDown = (event: PointerEvent) => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      // The header's own controls (theme toggle, search, links) and the search dialog it
+      // opens are not "outside": using them must not slam the drawer shut.
+      if (
+        target.closest(
+          '#nd-sidebar, #nd-sidebar-mobile, #nd-subnav, [role="dialog"], [aria-controls="nd-sidebar-mobile"]',
+        )
+      )
+        return;
+      setOpen(false);
+    };
     document.addEventListener("keydown", onKeyDown);
-    return () => document.removeEventListener("keydown", onKeyDown);
+    document.addEventListener("pointerdown", onPointerDown);
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      document.removeEventListener("pointerdown", onPointerDown);
+    };
   }, [open, setOpen]);
 
   const sectionLinks = navItems
@@ -169,25 +187,27 @@ export function DocsHeader() {
             </LinkItem>
           ))}
 
-          {/* The design's real theme control (docs.html:335, `#themeBtn`) — permanent,
-              not temporary. Sized to match the adjacent GitHub icon's house style
-              rather than the design's literal 40px `.gh-a`, for the same reason the
-              search pill does (see the note above .cy-doc-hd-search in theme.css).
+          {/* Sized to match the adjacent GitHub icon's house style rather than a
+              literal 40px square, for the same reason the search pill does (see the
+              note above .cy-doc-hd-search in theme.css).
               A hand-rolled button rather than Fumadocs' own `ThemeSwitch`: that
               component renders both a sun and a moon glyph in one pill and marks
               the active one via a `bg-fd-accent` class, which does not match the
               design's single-glyph square and required brittle CSS to fake (see the
-              removed `.cy-doc-hd-theme svg` rules in theme.css). `applyTheme()`
-              (docs.html:2195) shows the mode you would switch TO, not the current
-              one — a moon in light mode, a sun in dark mode — so this mirrors that
-              polarity exactly rather than Fumadocs' current-state icon. */}
+              removed `.cy-doc-hd-theme svg` rules in theme.css). The design shows the
+              mode you would switch to, not the current one: a moon in light mode, a sun
+              in dark mode. This mirrors that polarity rather than Fumadocs'
+              current-state icon. */}
           <ThemeToggle className="cy-doc-hd-theme" />
 
           {/* Below md the search pill and sidebar collapse; these take over. */}
           <div className="cy-doc-hd-compact">
             {slots.searchTrigger ? <slots.searchTrigger.sm hideIfDisabled className="p-2" /> : null}
             {slots.sidebar ? (
-              <slots.sidebar.trigger className="cy-doc-hd-icon" aria-label="Open sidebar">
+              <slots.sidebar.trigger
+                className="cy-doc-hd-icon"
+                aria-label={open ? "Close sidebar" : "Open sidebar"}
+              >
                 <SidebarIcon />
               </slots.sidebar.trigger>
             ) : null}

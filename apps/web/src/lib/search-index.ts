@@ -5,9 +5,9 @@ import { source } from "@/lib/source";
 export interface SearchIndexEntry {
   url: string;
   title: string;
-  /** Frontmatter description — the second line of a result row. */
+  /** Frontmatter description: the second line of a result row. */
   description: string;
-  /** Sidebar section the page sits under — the right-hand label on a result row. */
+  /** Sidebar section the page sits under: the right-hand label on a result row. */
   category: string;
 }
 
@@ -59,7 +59,7 @@ function categoriesByUrl(tree: PageTree.Root): Map<string, string> {
  *
  * Built on the server at render time and passed down as plain data, so the client
  * dialog can show a description and section per result without a second request.
- * It is small — one short record per page — and the docs tree is static.
+ * It is small, one short record per page, and the docs tree is static.
  */
 export function getSearchIndex(): SearchIndexEntry[] {
   const categories = categoriesByUrl(source.getPageTree());

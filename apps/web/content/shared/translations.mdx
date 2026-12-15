@@ -1,5 +1,5 @@
 ---
-title: Translations
+title: Translations (i18n)
 description: Show the banner and dialogs in your visitors' language, or change any text.
 frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit, astro, core]
 ---
@@ -346,6 +346,12 @@ The same works for any language: add the key under `messages.fr`, for example, a
 | [Embed placeholder](/docs/embeds#the-placeholder) | `embedPlaceholder.message` (with `{provider}` and `{category}`), `embedPlaceholder.allow` (with `{category}`), `embedPlaceholder.privacyPolicy` (with `{provider}`) |
 | Reload notice | `reloadNotice.message`, `reloadNotice.reloadButton`, `reloadNotice.dismissButton` |
 | Screen-reader labels | `recallButtonLabel`, `bannerCloseLabel`, `preferencesCloseLabel`, `optOutCloseLabel`, `preferencesDialogLabel`, `optOutDialogLabel`, `poweredBy`, `opensInNewTab` |
+
+## Add a language we do not ship
+
+A language tag in `messages` does not have to be one of the four shipped catalogs. Add any tag with your own text, for example `pt`, and give only the keys you translate: missing keys fall back to English. Use the same key names as in the table above. A visitor whose browser language is `pt`, or a `locale` of `pt`, gets it, and `pt-BR` falls back to `pt`.
+
+To load your own catalog on demand instead of bundling it, return it from `loadLanguage`, described below. Reading direction comes from the tag: Arabic, Hebrew, Persian, Urdu, Pashto, Sindhi, Yiddish and Dhivehi report `"rtl"` from `useLanguage()` or `consentStore.getLanguageInfo()`, and every other tag reports `"ltr"`.
 
 ## Let visitors switch language
 

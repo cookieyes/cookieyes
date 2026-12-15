@@ -10,5 +10,7 @@
     "security",
     "api-reference",
     "compatible-backends"
-  ]
+  ],
+  "defaultOpen": true,
+  "collapsible": true
 }

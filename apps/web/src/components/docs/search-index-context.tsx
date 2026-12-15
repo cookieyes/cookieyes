@@ -8,8 +8,8 @@ const SearchIndexContext = createContext<SearchIndexEntry[]>([]);
 /**
  * Carries the server-built page index to the search dialog.
  *
- * RootProvider's `search.options` would also reach the dialog — it spreads them as
- * props — but that field is typed against Fumadocs' own dialog, so extra props only
+ * RootProvider's `search.options` would also reach the dialog: it spreads them as
+ * props, but that field is typed against Fumadocs' own dialog, so extra props only
  * pass with a cast. Context keeps it typed end to end.
  */
 export function SearchIndexProvider({

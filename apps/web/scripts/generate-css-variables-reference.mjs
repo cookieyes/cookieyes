@@ -1,13 +1,13 @@
 #!/usr/bin/env node
-// Extracts the structural facts of the 12 `ThemeVars` tokens — their names (TS
+// Extracts the structural facts of the 12 `ThemeVars` tokens: their names (TS
 // compiler API against `sdk/ui/src/styles/tokens.ts`), their light/dark
 // defaults, every selector that consumes them, and the alias relationships
-// between them (both parsed from `sdk/ui/src/styles/cookieyes.css`) — joins
+// between them (both parsed from `sdk/ui/src/styles/cookieyes.css`): joins
 // them against the hand-maintained sidecar (`css-variables.sidecar.ts`), and
 // writes ONE in-memory dataset to TWO files in the same run:
 //   - `.generated/css-variables-reference.json` for the MDX render components
 //   - `public/design-tokens/cookieyes.tokens.json`, the public W3C design-tokens file
-// One dataset, two writers, so the two outputs cannot drift from each other —
+// One dataset, two writers, so the two outputs cannot drift from each other:
 // see ai-context/designs/css-variables-reference.md §2.3, §2.4.
 //
 // Fails closed (process.exit(1), naming the offending token/entry) on:
@@ -17,28 +17,28 @@
 //   4. a sidecar entry with no matching extracted token (stale entry)
 //   5. a `hardcodedColorSidecarEntries` entry whose {selector, property, value}
 //      no longer matches a real declaration in cookieyes.css (stale entry)
-//   6. entry-count floor — plausibility guard, not an exact count (see note below)
+//   6. entry-count floor: plausibility guard, not an exact count (see note below)
 //
 // NOTE on the dead-token guard (design §2.3 fail-closed check 5): the design
 // document also specifies a check that fails the build if any token has zero
-// consumers outside `:root` — the literal regression guard for the
+// consumers outside `:root`: the literal regression guard for the
 // `--cy-primary-hover` bug this ticket's SDK half fixes. That guard is
 // deliberately NOT implemented here. `apps/web` and the SDK's
 // `.cy-btn-primary:hover` fix (sdk/ui/src/styles/cookieyes.css) are being
 // implemented concurrently by two different agents; until the SDK's fix
 // lands, `--cy-primary-hover` genuinely has zero consumers, and enforcing the
 // guard here would make this script fail on a checkout that hasn't yet picked
-// up the SDK's change — a false failure, not a real regression. The
+// up the SDK's change: a false failure, not a real regression. The
 // regression guard for that bug belongs in the SDK's own test suite
 // (`styles-parity.test.ts`, owned by the SDK change), which can assert against
 // `cookieyes.css` directly without this cross-package build ordering problem.
 // This generator instead reports each token's consumer count *faithfully*,
-// including zero — the reference page will show it, which is itself useful
+// including zero: the reference page will show it, which is itself useful
 // signal, just not a build-breaking one from this script.
 //
 // NOTE on the entry-count floor: this is a PLAUSIBILITY floor ("did the
 // generator run and find something," not "does the count match one exact
-// number"). The real per-run count legitimately moves with every CSS edit —
+// number"). The real per-run count legitimately moves with every CSS edit:
 // today it's 61 consumer entries; once the SDK's `.cy-btn-primary:hover` fix
 // lands it becomes 63; a future token or rule adds more. Hardcoding 61 or 63
 // would break this script on every future legitimate change to cookieyes.css.
@@ -68,7 +68,7 @@ const sidecarPath = join(webRoot, "content", "shared", "styling", "css-variables
 
 const EXPECTED_TOKEN_COUNT = 12;
 const EXPECTED_HARDCODED_COUNT = 14;
-/** Plausibility floors — see the module doc comment above. */
+/** Plausibility floors: see the module doc comment above. */
 const MIN_CONSUMER_ENTRIES = 45;
 const MIN_HARDCODED_ENTRIES = 10;
 
@@ -91,7 +91,7 @@ function findTypeAlias(sourceFile, name) {
 
 /**
  * Token names, in declaration order, from `ThemeVars`. This is the single
- * source of truth for "which 12 tokens exist" — see fail-closed checks 1–2.
+ * source of truth for "which 12 tokens exist": see fail-closed checks 1–2.
  */
 function extractTokenNames() {
   const program = ts.createProgram([tokensFile], {
@@ -115,13 +115,13 @@ function extractTokenNames() {
 
 /**
  * Walks every top-level block of `cookieyes.css`, recursing one level into
- * `@media` blocks (the only nesting this stylesheet uses — see design §2.3
+ * `@media` blocks (the only nesting this stylesheet uses: see design §2.3
  * step 2), and returns:
- *   - `rootDeclarations` — every `--cy-*` declaration found inside `:root`
+ *   - `rootDeclarations`: every `--cy-*` declaration found inside `:root`
  *     (top-level or the dark-scheme `@media`), tagged `scheme: "light" | "dark"`
- *   - `consumers` — `{ token, selector, property, media }` for every
+ *   - `consumers`: `{ token, selector, property, media }` for every
  *     non-`:root` declaration whose value contains `var(--cy-token)`
- *   - `allDeclarations` — every non-`:root` `{ selector, property, value }`,
+ *   - `allDeclarations`: every non-`:root` `{ selector, property, value }`,
  *     used to validate the hardcoded-colour sidecar (fail-closed check 5)
  */
 function walkStylesheet(css) {
@@ -131,7 +131,7 @@ function walkStylesheet(css) {
 
   function visit(block, media) {
     const { selector, body } = block;
-    if (selector.startsWith("@keyframes")) return; // opaque to this walk — no --cy-* usage exists here
+    if (selector.startsWith("@keyframes")) return; // opaque to this walk; no --cy-* usage exists here
     if (selector.startsWith("@media")) {
       // One level of nesting only, per design §2.3 step 2.
       for (const nested of topLevelBlocks(body)) visit(nested, selector);
@@ -168,7 +168,7 @@ function walkStylesheet(css) {
 /**
  * Splits `rootDeclarations` into per-token defaults and alias relationships.
  * A `:root` declaration whose value contains `var(--cy-x)` is an alias of
- * `--cy-x` on the token being declared, not a plain default — see design
+ * `--cy-x` on the token being declared, not a plain default: see design
  * §2.2(a). It is still recorded as the token's raw default text (the alias
  * expression, e.g. `var(--cy-primary)`, is itself valid CSS to display/copy).
  */
@@ -183,7 +183,7 @@ function buildDefaultsAndAliases(rootDeclarations) {
 
     const referenced = [...value.matchAll(VAR_REF_RE)].map((m) => m[1]);
     if (referenced.length === 0) continue;
-    // Every alias in this stylesheet references exactly one other token —
+    // Every alias in this stylesheet references exactly one other token:
     // if that ever changes, the first reference is recorded and the rest are
     // silently ignored, which fail-closed check 6 (entry-count floor) is the
     // last-resort net for, since alias plurality isn't independently checked.
@@ -210,7 +210,7 @@ function buildDefaultsBlock(tokenEntries, scheme) {
   return `:root {\n${lines.join("\n")}\n}`;
 }
 
-/** W3C Design Tokens Community Group draft format — see design §2.4. */
+/** W3C Design Tokens Community Group draft format: see design §2.4. */
 function buildW3cTokensDocument(tokenEntries) {
   const cy = {};
   for (const token of tokenEntries) {
@@ -233,7 +233,7 @@ function buildW3cTokensDocument(tokenEntries) {
       continue;
     }
 
-    // $type: "color" — the four honest special cases from design §2.4.
+    // $type: "color"; the four honest special cases from design §2.4.
     if (token.aliasOf && !token.aliasOf.isExpression) {
       // --cy-focus: a genuine, untransformed alias.
       cy[key] = {
@@ -242,7 +242,7 @@ function buildW3cTokensDocument(tokenEntries) {
         $description: token.description,
       };
     } else if (token.aliasOf?.isExpression) {
-      // --cy-primary-hover: an alias WITH a transform — reference + documented deviation.
+      // --cy-primary-hover: an alias WITH a transform; reference + documented deviation.
       cy[key] = {
         $type: "color",
         $value: `{cy.${token.aliasOf.toToken.replace(/^--cy-/, "")}}`,
@@ -277,7 +277,7 @@ async function main() {
   // Fail-closed check 1: zero tokens extracted.
   if (tokenNames.length === 0) {
     fail(
-      `compiler-API extraction of "ThemeVars" yielded zero tokens — refusing to publish an empty reference.`,
+      `compiler-API extraction of "ThemeVars" yielded zero tokens: refusing to publish an empty reference.`,
     );
   }
 
@@ -322,7 +322,7 @@ async function main() {
   }
 
   // Fail-closed check 5: every hardcoded-colour sidecar entry must match a
-  // real, live declaration — {selector, property, value} exactly, never by
+  // real, live declaration: {selector, property, value} exactly, never by
   // line number (line numbers drift on every unrelated edit).
   const staleHardcoded = [];
   for (const entry of hardcodedSidecarEntries) {
@@ -349,7 +349,7 @@ async function main() {
     const light = defaultLight.get(name);
     if (light === undefined) {
       fail(
-        `token "${name}" has no default value in :root — cookieyes.css is missing its declaration.`,
+        `token "${name}" has no default value in :root: cookieyes.css is missing its declaration.`,
       );
     }
     return {
@@ -374,17 +374,17 @@ async function main() {
     hardcodedSidecarEntries.length < MIN_HARDCODED_ENTRIES
   ) {
     fail(
-      `entry-count floor not met — tokens: ${tokenEntries.length} (min ${EXPECTED_TOKEN_COUNT}), ` +
+      `entry-count floor not met: tokens: ${tokenEntries.length} (min ${EXPECTED_TOKEN_COUNT}), ` +
         `consumer entries: ${totalConsumerEntries} (min ${MIN_CONSUMER_ENTRIES}), hardcoded entries: ` +
         `${hardcodedSidecarEntries.length} (min ${MIN_HARDCODED_ENTRIES}). This is a plausibility floor, ` +
-        `not an exact-count check — it means generation "succeeded" but found almost nothing, which is ` +
+        `not an exact-count check: it means generation "succeeded" but found almost nothing, which is ` +
         `itself the bug.`,
     );
   }
   if (hardcodedSidecarEntries.length !== EXPECTED_HARDCODED_COUNT) {
     console.warn(
       `[generate-css-variables-reference] note: ${hardcodedSidecarEntries.length} hardcoded-colour ` +
-        `entries, expected ${EXPECTED_HARDCODED_COUNT} per design §2.2(b) — not a failure (the floor ` +
+        `entries, expected ${EXPECTED_HARDCODED_COUNT} per design §2.2(b), not a failure (the floor ` +
         `check above is what's load-bearing), but worth a second look if unintentional.`,
     );
   }

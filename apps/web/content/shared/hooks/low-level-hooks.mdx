@@ -1,5 +1,5 @@
 ---
-title: Runtime and server helpers
+title: Low-level hooks
 description: Direct access to the runtime from plain code, and reading a returning visitor's consent on the server.
 frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit]
 ---
@@ -51,7 +51,7 @@ export function logCurrentConsent() {
 }
 ```
 
-The runtime gives you `getSnapshot()`, `subscribe(listener)`, `manager` (every action) and `getIntegrations()` for a debug panel.
+The runtime gives you `getSnapshot()`, `subscribe(listener)`, `on(type, listener, options?)`, `manager` (every action) and `getIntegrations()` for a debug panel.
 
 **Both throw** if no runtime is registered yet, with `[cookieyes] No runtime is registered`. Every other hook returns a safe default instead. So call them only from code that runs in the browser after `initCookieYes()`, never during server rendering.
 
@@ -72,7 +72,7 @@ export function logCurrentConsent() {
 }
 ```
 
-The runtime gives you `getSnapshot()`, `subscribe(listener)`, `manager` (every action) and `getIntegrations()` for a debug panel.
+The runtime gives you `getSnapshot()`, `subscribe(listener)`, `on(type, listener, options?)`, `manager` (every action) and `getIntegrations()` for a debug panel.
 
 **Both throw** if the plugin has not run yet. Every other composable throws the same way, so call them only after `app.use(CookieYes, config)`, from `setup()` or from code that runs later, such as an event handler.
 
@@ -91,7 +91,7 @@ export function logCurrentConsent() {
 }
 ```
 
-The runtime gives you `getSnapshot()`, `subscribe(listener)`, `manager` (every action) and `getIntegrations()` for a debug panel.
+The runtime gives you `getSnapshot()`, `subscribe(listener)`, `on(type, listener, options?)`, `manager` (every action) and `getIntegrations()` for a debug panel.
 
 **Call it from browser code.** On the server one runtime serves every request and holds no visitor's choice, so call `getCookieYes()` from an event handler, `onMounted` or other code that runs in the browser. To read consent while rendering, use [`useConsent()`](/docs/hooks/use-consent).
 
@@ -110,7 +110,7 @@ export function logCurrentConsent() {
 }
 ```
 
-The runtime gives you `getSnapshot()`, `subscribe(listener)`, `manager` (every action) and `getIntegrations()` for a debug panel.
+The runtime gives you `getSnapshot()`, `subscribe(listener)`, `on(type, listener, options?)`, `manager` (every action) and `getIntegrations()` for a debug panel.
 
 **`getCookieYes()` throws** with `[cookieyes] getCookieYes() found no runtime` until a `<CookieYesProvider>` has run, and `useConsentRuntime()` throws like every other hook without a provider above it. On the server one runtime serves every request and holds no visitor's choice, so call `getCookieYes()` from an event handler, `onMount` or other code that runs in the browser.
 
@@ -131,13 +131,15 @@ export function logCurrentConsent() {
 }
 ```
 
-The runtime gives you `getSnapshot()`, `subscribe(listener)`, `manager` (every action) and `getIntegrations()` for a debug panel.
+The runtime gives you `getSnapshot()`, `subscribe(listener)`, `on(type, listener, options?)`, `manager` (every action) and `getIntegrations()` for a debug panel.
 
 **Call it from browser code.** `getCookieYes()` throws with `[cookieyes] getCookieYes() found no runtime` until `<CookieYesRoot>` has run, and `useConsentRuntime()` throws like every other hook outside `<CookieYesRoot>`. On the server one runtime serves every request and holds no visitor's choice, so call `getCookieYes()` from an event handler, `onMount` or other code that runs in the browser. To read consent while rendering, use [`useConsent()`](/docs/hooks/use-consent).
 
 </Framework>
 
 ## Read a returning visitor's consent on the server
+
+Server code never reads consent from the runtime: it is shared by every request and holds no visitor's choice. The only server-side source of a visitor's decision is the consent cookie on the request, and it is the only thing that needs to reach the provider. Everything else on this page is browser code.
 
 <Framework when="nextjs react vue svelte">
 

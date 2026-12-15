@@ -1,0 +1,174 @@
+import type { CSSProperties, ReactNode } from "react";
+import {
+  CUSTOM_INTEGRATION,
+  CUSTOM_INTEGRATION_HREF,
+  INTEGRATION_GROUPS,
+  INTEGRATIONS_HUB_HREF,
+  integrationCount,
+  integrationHref,
+  integrationsInGroup,
+} from "@/lib/integrations-catalog";
+import { NavDropdown } from "./NavDropdown";
+
+/**
+ * The vendor marks in public/figma-logos, used as masks so each one draws as a single-colour
+ * glyph: muted at rest and the vendor's brand colour on hover, as the menu's design has it.
+ */
+const GLYPH_MASK: Record<string, string> = {
+  ga4: "ga4.svg",
+  "google-tag-manager": "google-tag-manager.svg",
+  "google-ads": "google-ads.svg",
+  "ahrefs-analytics": "ahrefs.svg",
+  matomo: "matomo.svg",
+  "vercel-analytics": "vercel-analytics-light.svg",
+  posthog: "posthog.svg",
+  mixpanel: "mixpanel-light.png",
+  segment: "segment.svg",
+  hotjar: "hotjar.svg",
+  "microsoft-clarity": "microsoft-clarity.svg",
+  "meta-pixel": "meta.svg",
+  "tiktok-pixel": "tiktok-pixel-light.svg",
+  "microsoft-uet": "microsoft-uet.svg",
+};
+
+/**
+ * Drawn here because the logo folder has no single-colour mark for them: LinkedIn's file sits
+ * on a white square, which a mask turns into a plain block.
+ */
+const GLYPH_PATH: Record<string, ReactNode> = {
+  "google-consent-mode": (
+    <path
+      d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3Zm-1.2 13.6-3.6-3.6 1.4-1.4 2.2 2.2 4.8-4.8 1.4 1.4-6.2 6.2Z"
+      fill="currentColor"
+    />
+  ),
+  "linkedin-insight": (
+    <path
+      fillRule="evenodd"
+      d="M4 2h16a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Zm3 5.5a1.6 1.6 0 1 0 0-3.2 1.6 1.6 0 0 0 0 3.2ZM5.6 9.5v9h2.9v-9H5.6Zm4.7 0v9h2.9v-4.6c0-1.2.4-2.3 1.9-2.3s1.6 1.3 1.6 2.4v4.5h2.9v-5.1c0-2.6-.6-4.2-3.5-4.2-1.4 0-2.4.7-2.9 1.5V9.5h-2.8Z"
+      fill="currentColor"
+    />
+  ),
+  youtube: (
+    <path
+      fillRule="evenodd"
+      d="M5 4.5h14A3.5 3.5 0 0 1 22.5 8v8a3.5 3.5 0 0 1-3.5 3.5H5A3.5 3.5 0 0 1 1.5 16V8A3.5 3.5 0 0 1 5 4.5Zm5 4.2v6.6l5.6-3.3L10 8.7Z"
+      fill="currentColor"
+    />
+  ),
+  "google-maps": (
+    <path
+      fillRule="evenodd"
+      d="M12 1.5a7.5 7.5 0 0 0-7.5 7.5c0 5.6 7.5 13.5 7.5 13.5s7.5-7.9 7.5-13.5A7.5 7.5 0 0 0 12 1.5Zm0 10.2a2.7 2.7 0 1 0 0-5.4 2.7 2.7 0 0 0 0 5.4Z"
+      fill="currentColor"
+    />
+  ),
+};
+
+function Glyph({ slug }: { slug: string }) {
+  const mask = GLYPH_MASK[slug];
+  if (mask) {
+    return (
+      <span
+        className="cy-nav-icon cy-nav-icon-mask"
+        aria-hidden="true"
+        style={{ "--glyph": `url("/figma-logos/${mask}")` } as CSSProperties}
+      />
+    );
+  }
+  return (
+    <span className="cy-nav-icon" aria-hidden="true">
+      <svg width="16" height="16" viewBox="0 0 24 24">
+        {GLYPH_PATH[slug]}
+      </svg>
+    </span>
+  );
+}
+
+function Arrow() {
+  return (
+    <svg
+      width="14"
+      height="14"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M5 12h14" />
+      <path d="m13 6 6 6-6 6" />
+    </svg>
+  );
+}
+
+/** The groups two to a column, so three columns sit beside the aside. */
+const COLUMNS = [0, 2, 4].map((start) => INTEGRATION_GROUPS.slice(start, start + 2));
+
+/** The header's Integrations menu, filled from the catalog so it lists exactly what ships. */
+export function IntegrationsMenu() {
+  return (
+    <NavDropdown
+      label="Integrations"
+      className="cy-nav-dd-wide"
+      panelClassName="cy-nav-panel cy-nav-panel-int"
+    >
+      <div className="cy-nav-aside">
+        <span className="cy-nav-eyebrow">Integrations</span>
+        <span className="cy-nav-title">{integrationCount()} integrations, gated in code.</span>
+        <span className="cy-nav-blurb">
+          Each one is mapped to a consent category.
+        </span>
+        <code className="cy-nav-snippet" data-terminal="1">
+          <span className="cy-nav-snippet-tag">{"<GatedScript"}</span>
+          {"\n  "}
+          <span className="cy-nav-snippet-attr">id</span>={'"'}
+          <span className="cy-nav-snippet-str">tool</span>
+          {'"\n  '}
+          <span className="cy-nav-snippet-attr">src</span>={'"'}
+          <span className="cy-nav-snippet-str">/tool.js</span>
+          {'"\n  '}
+          <span className="cy-nav-snippet-attr">category</span>={'"'}
+          <span className="cy-nav-snippet-str">analytics</span>
+          {'"\n'}
+          <span className="cy-nav-snippet-tag">{"/>"}</span>
+        </code>
+        <div className="cy-nav-aside-links">
+          <a href={INTEGRATIONS_HUB_HREF} className="cy-nav-foot">
+            All integrations
+            <Arrow />
+          </a>
+          <a href={CUSTOM_INTEGRATION_HREF} className="cy-nav-foot">
+            {CUSTOM_INTEGRATION.name}
+            <Arrow />
+          </a>
+        </div>
+      </div>
+      {COLUMNS.map((groups) => (
+        <div key={groups.join()} className="cy-nav-int-col">
+          {groups.map((group) => (
+            <div key={group} className="cy-nav-int-group">
+              <span className="cy-nav-eyebrow">{group}</span>
+              {integrationsInGroup(group).map((entry) => (
+                <a
+                  key={entry.slug}
+                  href={integrationHref(entry)}
+                  className="cy-nav-item cy-nav-item-compact"
+                  style={{ "--brand": entry.brand } as CSSProperties}
+                >
+                  <Glyph slug={entry.slug} />
+                  <span className="cy-nav-item-name">{entry.name}</span>
+                </a>
+              ))}
+            </div>
+          ))}
+        </div>
+      ))}
+    </NavDropdown>
+  );
+}
+
+/** The same vendor mark, for the mobile menu's items and its category logo stacks. */
+export const IntegrationGlyph = Glyph;

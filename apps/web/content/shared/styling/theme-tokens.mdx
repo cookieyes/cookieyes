@@ -166,7 +166,7 @@ Every variable with its light and dark default is on the [CSS variables referenc
 
 **Config or CSS, not both.** As soon as you set one `theme` key, every `--cy-*` variable is written onto the components, and a CSS override of a variable no longer applies. Either set your colours through `theme`, or set none there and use CSS variables for all of them. See [Custom CSS](/docs/styling/custom-css) for the CSS route.
 
-**Dark mode.** Five colours have a dark default, used only when you have not set them. The brand colour is the same in both schemes. See [Colour scheme](/docs/styling/color-scheme).
+**Dark mode.** Five colours have a dark default, used only when you have not set them. The brand colour is the same in both schemes. See [Color scheme](/docs/styling/color-scheme).
 
 **`fontFamily` accepts a CSS variable**, such as `"var(--font-inter), sans-serif"`, as long as the variable is defined on `:root` or `html`; the components sit directly under `<body>`, so a variable set deeper in your tree does not reach them.
 
@@ -241,6 +241,6 @@ The CSS variable you passed is not defined on `:root` or `html`.
 
 ## Next steps
 
-- [Colour scheme](/docs/styling/color-scheme): light, dark, or follow the device
+- [Color scheme](/docs/styling/color-scheme): light, dark, or follow the device
 - [Custom CSS](/docs/styling/custom-css): everything the keys do not cover
 - [CSS variables reference](/docs/styling/css-variables): every variable and its defaults
