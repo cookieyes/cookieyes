@@ -22,21 +22,23 @@ const GLYPH_MASK: Record<string, string> = {
   matomo: "matomo.svg",
   "plausible-analytics": "plausible-analytics.svg",
   "vercel-analytics": "vercel-analytics-light.svg",
-  posthog: "posthog.svg",
+  posthog: "posthog-light.svg",
   mixpanel: "mixpanel-light.png",
   segment: "segment.svg",
   hotjar: "hotjar.svg",
-  "microsoft-clarity": "microsoft-clarity.svg",
+  "microsoft-clarity": "clarity-color.png",
   sentry: "sentry-light.svg",
   "vercel-speed-insights": "vercel-analytics-light.svg",
   "meta-pixel": "meta.svg",
   "tiktok-pixel": "tiktok-pixel-light.svg",
   "microsoft-uet": "microsoft-uet.svg",
+  "google-maps": "google-maps.svg",
 };
 
 /**
  * Drawn here because the logo folder has no single-colour mark for them: LinkedIn's file sits
- * on a white square and Reddit's on a white circle, which a mask turns into a plain block.
+ * on a white square, Reddit's on a white circle and YouTube's play button is white, which a
+ * mask turns into a plain block.
  * Amplitude has no file, so it gets the same plain chart as its card (see IntegrationLogo).
  */
 const GLYPH_PATH: Record<string, ReactNode> = {
@@ -68,13 +70,6 @@ const GLYPH_PATH: Record<string, ReactNode> = {
     <path
       fillRule="evenodd"
       d="M5 4.5h14A3.5 3.5 0 0 1 22.5 8v8a3.5 3.5 0 0 1-3.5 3.5H5A3.5 3.5 0 0 1 1.5 16V8A3.5 3.5 0 0 1 5 4.5Zm5 4.2v6.6l5.6-3.3L10 8.7Z"
-      fill="currentColor"
-    />
-  ),
-  "google-maps": (
-    <path
-      fillRule="evenodd"
-      d="M12 1.5a7.5 7.5 0 0 0-7.5 7.5c0 5.6 7.5 13.5 7.5 13.5s7.5-7.9 7.5-13.5A7.5 7.5 0 0 0 12 1.5Zm0 10.2a2.7 2.7 0 1 0 0-5.4 2.7 2.7 0 0 0 0 5.4Z"
       fill="currentColor"
     />
   ),
