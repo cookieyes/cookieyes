@@ -386,13 +386,14 @@ export function stripMdxComments(md: string): string {
 
 /**
  * Renders a GFM table. Cells are flattened to one line and have their pipes escaped, since
- * option types such as `"a" | "b"` would otherwise add columns.
+ * option types such as `"a" | "b"` would otherwise add columns. Backslashes are escaped in the
+ * same pass, so a backslash already in a cell cannot undo the escape of the pipe after it.
  */
 export function markdownTable(headers: string[], rows: string[][]): string {
   const cell = (text: string) =>
     text
       .replace(/\r?\n+/g, " ")
-      .replace(/\|/g, "\\|")
+      .replace(/[\\|]/g, "\\$&")
       .trim();
   const line = (cells: string[]) => `| ${cells.map(cell).join(" | ")} |`;
   return [line(headers), line(headers.map(() => "---")), ...rows.map(line)].join("\n");
