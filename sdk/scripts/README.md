@@ -764,9 +764,10 @@ integrations: [
 ```
 
 - **Gated at send time:** error reports, breadcrumbs, logs, metrics, tracing and its request
-  headers, and the visit report wait for `sentry()`'s category. Session Replay is taken out of
-  your options and started after consent with your sample rates. A visitor who consented on an
-  earlier page is read from the consent cookie, so the page-load error and trace are kept.
+  headers, and sessions (Release Health) wait for `sentry()`'s category. Session Replay is
+  taken out of your options and started after consent with your sample rates. A visitor who
+  consented on an earlier page is read from the consent cookie, so the page-load error and
+  trace are kept.
 - **`onReject` is required:** `"stop"` sends nothing without consent; `"minimal"` sends error
   reports without the user, IP address, cookies, headers, query string and breadcrumbs. Sentry
   fixes these settings when it starts, so they stay minimal for the rest of a page where the
