@@ -803,7 +803,8 @@
      - one image per theme     : ahrefs-analytics, tiktok-pixel, mixpanel, vercel-analytics,
                                  vercel-speed-insights, sentry
      - inline SVG in the brand colour: google-consent-mode, youtube, google-maps; the
-                                 custom-integration mark takes the surrounding ink
+                                 custom-integration and amplitude marks take the
+                                 surrounding ink
 
    Brand hexes are fixed in both themes, never a --cy-doc-* token: a brand mark that flips
    with the colour scheme stops being the brand mark. */

@@ -3,7 +3,8 @@ import type { ReactNode } from "react";
 /**
  * Marks the logo folder has no usable file for, drawn here in the current colour: Google
  * Consent Mode and the two embeds take their brand colour from the catalog, and the custom
- * integration takes the ink around it.
+ * integration and Amplitude take the ink around it. Amplitude's brand rules ask to be
+ * contacted before its logo goes on a website, so it shows a plain chart instead.
  */
 const DRAWN: Record<string, ReactNode> = {
   "google-consent-mode": (
@@ -24,6 +25,16 @@ const DRAWN: Record<string, ReactNode> = {
       fillRule="evenodd"
       d="M12 1.5a7.5 7.5 0 0 0-7.5 7.5c0 5.6 7.5 13.5 7.5 13.5s7.5-7.9 7.5-13.5A7.5 7.5 0 0 0 12 1.5Zm0 10.2a2.7 2.7 0 1 0 0-5.4 2.7 2.7 0 0 0 0 5.4Z"
       fill="currentColor"
+    />
+  ),
+  amplitude: (
+    <path
+      d="M3 3v18h18M7 15l4-4 3 3 6-6"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
     />
   ),
   "custom-integration": (
