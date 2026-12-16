@@ -144,7 +144,14 @@ describe("integrations catalog", () => {
     assert.ok(pagesInOrder.includes("custom-integration"));
   });
 
-  it("counts the vendors the scripts package loads, not the embeds", () => {
+  it("counts every entry the menu lists, embeds included", () => {
+    assert.match(
+      catalogSource,
+      /export function integrationCount\(\): number \{\n {2}return INTEGRATIONS\.length;\n\}/,
+    );
+  });
+
+  it("gives script integrations their exports and embeds none", () => {
     const loaded = list.filter((entry) => entry.kind === "integration");
     assert.ok(loaded.length > 0);
     assert.ok(

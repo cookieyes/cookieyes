@@ -732,7 +732,7 @@
 
 /* ── Sidebar ─────────────────────────────────────────────────────────────── */
 
-/* Transcribed from the design's .sb / .psw / .pdrop / .vsel / .sb-rule / .sb-sec /
+/* Transcribed from the design's .sb / .psw / .pdrop / .sb-rule / .sb-sec /
    .sb-a / .sb-par / .sb-br rules. Class map, design → here:
      .psw    → .cy-doc-psw    .pdrop  → .cy-doc-pdrop  .pdi → .cy-doc-pdi
      .sb-rule → .cy-doc-sb-rule
@@ -760,7 +760,7 @@
   border-radius: 2px;
 }
 
-/* Zero the padding Fumadocs adds around the banner (psw/vsel/rule): .cy-doc-sb-controls
+/* Zero the padding Fumadocs adds around the banner (psw/rule): .cy-doc-sb-controls
    below now owns the design's full .sb{padding:24px 12px 40px} top/side share itself, so any
    padding left on this wrapper would double up. */
 #nd-sidebar > div:has(> .cy-doc-sb-controls) {
@@ -3176,38 +3176,10 @@
   }
 }
 
-/* ── Version select and status badges ────────────────────────────────────── */
-
-/* .vsel: a label and a bare select on one row, between the framework switcher and the rule. */
-.cy-doc-vsel {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin: 0 0 16px;
-}
-
-.cy-doc-vsel-label {
-  font-family: var(--font-ui);
-  font-size: 13px;
-  color: var(--cy-doc-tx3);
-}
-
-.cy-doc-vsel-select {
-  padding: 3px 0;
-  border: none;
-  background: transparent;
-  color: var(--cy-doc-tx);
-  font-family: var(--font-ui);
-  font-size: 13.5px;
-  font-weight: 500;
-  text-align: right;
-  cursor: pointer;
-}
+/* ── Status badges ───────────────────────────────────────────────────────── */
 
 /* Keyboard focus ring for the docs' own controls, the same ring as .cy-doc-cl-go,
    in both themes through the accent token. */
-.cy-doc-vsel-select:focus-visible,
 .cy-doc-psw:focus-visible,
 .cy-doc-pdi:focus-visible,
 .cy-doc-card:focus-visible,
