@@ -60,6 +60,7 @@ already use.
 | `sentryOptions(options, settings)` / `sentry()` / `sentryReplay()` | Sentry (errors, tracing, Session Replay): you keep your `Sentry.init`, we gate what it sends on consent. |
 | `plausibleAnalytics(config)` / `plausibleEvent` | Plausible Analytics (cookie-free), consent-gated, from its script or its npm package, stopped on withdrawal without a reload. |
 | `xPixel(config)` / `xTrack` | X (Twitter) Pixel (conversion tracking), consent-gated; on withdrawal its calls stop and its cookies are deleted. |
+| `crisp(config)` / `crispOpen` and helpers | Crisp chat, consent-gated, or loaded on the first open; hidden and cleaned up on withdrawal. |
 | `customScript(config)` | Gate any third-party `<script>` that has no dedicated preset. |
 | `createQueue()` / `flushQueue()` | The queue/stub pattern most tracking scripts use, so early calls aren't lost. |
 
@@ -807,6 +808,40 @@ xPixel({
 - **Restricted Data Use:** on for a US opt-out visitor (CCPA). It also stops the pixel
   reading form fields.
 
+### `crisp(config)` / `crispOpen` and helpers
+
+Crisp chat widget (`$crisp`), consent-gated.
+
+```ts
+crisp({
+  websiteId: "1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d", // required: CRISP_WEBSITE_ID from Crisp's chatbox code
+  loadMode: "after-consent",  // optional: "on-open" loads Crisp on the first crispOpen() call
+  locale: "fr",               // optional: chatbox language (default: the browser's)
+  cookieDomain: "example.com", // optional: domain of Crisp's session cookie
+  cookieExpire: 15552000,     // optional: its lifetime in seconds (default: six months)
+  sessionMerge: false,        // optional: merge conversations across devices on login
+  safeMode: false,            // optional: keep Crisp's errors out of the console
+  lockMaximized: false,       // optional: Crisp's chatbox size settings, with lockFullView and disableFullView
+  reloadOnRevoke: false,      // optional: reload on withdrawal (default false)
+  scriptUrl: "https://client.crisp.chat/l.js", // optional: load Crisp from another address
+  category: "functional",     // optional: the category that gates it (default "functional")
+});
+```
+
+- **`onRevoke: "silence"`:** nothing loads or is stored until consent. Crisp cannot be
+  unloaded, so on withdrawal we close and hide the chat, swap `window.$crisp` for an empty
+  queue and delete Crisp's cookies and storage, again when the page is hidden or left; a
+  withdrawal while Crisp is still starting is applied again from Crisp's ready callback.
+  Crisp's connection stays open and reports page changes until the next page load;
+  `reloadOnRevoke: true` reloads at once. A re-grant shows the same chat again, without a
+  second copy.
+- **Your own button:** `crispOpen()` opens the chat and returns `false` without consent, so
+  the button can open the preferences dialog instead. `crispShow()`, `crispHide()` and
+  `crispClose()` do nothing without consent.
+- **Logged-in visitors:** `crispIdentify({ email, nickname, tokenId })` keeps the details in
+  memory until Crisp is ready; call `crispReset()` on every logout. `crispEvent(name, data)`
+  adds a timeline event only with consent.
+
 ### `customScript(config)`
 
 Gate any one-off third-party script behind consent.
@@ -929,6 +964,7 @@ Whether you must guard a vendor call depends on what the preset does on revoke:
 | **Mixpanel** | `window.mixpanel` | Use `mixpanelTrack()` and the other helpers, or guard a direct call: `window.mixpanel?.track(…)`. In `"stop"` mode `mixpanel` does not exist until consent. After a withdrawal Mixpanel's own opt-out drops direct calls, but `identify()` and `register()` keep their values in memory until a re-grant; the helpers drop those too. |
 | **Plausible** | `window.plausible` | Use `plausibleEvent()`. `window.plausible` does not exist until consent, so a direct call throws before it. After a withdrawal Plausible drops direct calls too, logging `Ignoring Event: transformRequest`. |
 | **Amplitude** | `window.amplitude` | Use `amplitudeTrack()` and the other helpers. With the CDN, `amplitude` does not exist until consent; with `npm`, Amplitude holds calls made to your import before consent and sends them once it starts, so do not call it directly. After a withdrawal Amplitude drops direct `track()` calls, but `setUserId()`, `reset()` and similar calls write its cookie again; the helpers drop those. |
+| **Crisp** | `window.$crisp` | Use `crispOpen()` and the other helpers. `$crisp` does not exist until consent (in `"on-open"` mode, until the first `crispOpen()`). After a withdrawal it is an empty queue that drops every push. |
 | **X (Twitter) Pixel** | `window.twq` | Use `xTrack()`, or guard a direct call: `window.twq?.(…)`. `twq` does not exist until consent. After a withdrawal it is a function that drops every call, so a direct call sends nothing. |
 
 ### Testing your integration

@@ -596,3 +596,54 @@ request may follow except `auto_page_leave` and `gtm_` events, and no `_tw` cook
 the reload. A request on a direct call, or a cookie after the reload, means the script changed and
 the withdrawal needs a new look; the page-leave and dataLayer events stopping would mean the
 integration can say so.
+
+## Crisp (`sdk/scripts/src/crisp.ts`)
+
+`$crisp` takes `set`, `get`, `is`, `do`, `on`, `off`, `config` and `safe` commands, and none of them
+unloads the widget. The behaviour below comes from the loader and live runs against a test
+workspace.
+
+**What we rely on.** The loader `l.js` reads `CRISP_WEBSITE_ID`, `CRISP_TOKEN_ID`,
+`CRISP_RUNTIME_CONFIG`, `CRISP_COOKIE_DOMAIN`, `CRISP_COOKIE_EXPIRE` and `CRISP_READY_TRIGGER` when it
+runs, then adds the client module, which fetches the website's settings from `client.crisp.chat`
+and opens a socket.io WebSocket to `client.relay.crisp.chat`. The loader skips browsers whose user
+agent says `HeadlessChrome`. The loader's own load event comes about two seconds before Crisp writes
+its session cookie, and the documented ready callback about one second after that; when the client
+starts it replaces `window.$crisp` with its own object, so swapping `$crisp` before then changes
+nothing. That is why the integration applies a withdrawal again from `CRISP_READY_TRIGGER`. After
+Crisp is ready, `do chat:close` and `do chat:hide` hide it, an empty queue in place of `$crisp`
+stops every call, and the cookie and storage keys stay deleted (route change, tab hide, 25 seconds).
+A withdrawal while the chat window is still opening is different: Crisp writes
+`crisp-client/socket/<website id>` after the clean-up (seen in a test app in December 2026), so the
+integration deletes Crisp's cookies and storage again when the page is hidden or left.
+Removing the widget's root or the script changes nothing: Crisp puts back an empty hidden root. The
+WebSocket stays open until the page unloads, and every route change still sends `session:device`
+with the page address and title. `do session:reset` closes the socket and starts a new session with
+a new cookie, so it is not a stop. Loading `l.js` again on the same page does nothing; putting the
+real `$crisp` back and calling `do chat:show` brings the same chat back. Right after load Crisp
+writes `crisp-client/session/<website id>` (URL-encoded) on the widest parent domain for 182 days,
+Secure and SameSite=Lax, and `crisp-client/session/<website id>` and `...:e` in localStorage; once
+the chat is opened, `crisp-client/socket/<website id>` for 2 days. With Total Privacy Mode on, the
+script and both settings requests still load, but no session, cookie, storage or WebSocket starts
+until the chat is opened. The widget reads no Global Privacy Control or Do Not Track signal for the
+session.
+
+**The visitor's details.** The client sends whatever is queued in `$crisp` when it starts, so
+details queued before a withdrawal would still reach Crisp. The integration therefore passes
+`crispIdentify()` details and `crispEvent()` events only from the ready callback, and only with
+consent. Checked against the test workspace with the built integration: withdrawing 50 ms or 300 ms
+after accepting sent no email, phone or event, while without a withdrawal all of them arrived right
+after the ready callback. `CRISP_TOKEN_ID` is read by the loader as soon as it runs, tens of
+milliseconds after the grant, so a withdrawal in the first seconds cannot stop the token; the
+integration still deletes it at once.
+
+**Last checked:** December 2026, crisp-client v4.20.3 (client revision `a988d20`) in headless
+Chrome against a free test workspace, with every host except `*.crisp.chat` blocked from resolving,
+with Total Privacy Mode off and on. Not checked: Firefox and Safari, and what Crisp's servers keep.
+
+**How to re-check.** On a page with a test workspace's website id and only `*.crisp.chat` allowed,
+load Crisp, wait for it to be ready, run the integration's withdrawal, change the route and hide
+the tab. No `crisp-client` cookie or storage key may come back, and the chat must stay hidden; only
+`session:device` frames may still go over the open WebSocket. Then withdraw 50 ms after granting,
+before Crisp is ready: once it is ready, nothing may be left. If Crisp gains a documented way to
+close its connection, the withdrawal can use it and stop recommending `reloadOnRevoke`.
