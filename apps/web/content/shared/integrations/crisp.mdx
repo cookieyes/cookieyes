@@ -1,0 +1,385 @@
+---
+title: Crisp
+description: Load the Crisp chat widget only after functional consent, open it from your own button, and stop it when consent is withdrawn.
+frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit, astro, core]
+---
+
+`crisp()` loads the Crisp chat widget only after the visitor grants the functional category. When consent is withdrawn, the chat is hidden, calls no longer reach Crisp and its cookies are deleted, with no reload.
+
+## Set it up
+
+<Framework when="nextjs react core">
+
+Install the integrations package and add `crisp()` to the `initCookieYes()` call you already have. `websiteId` is the `CRISP_WEBSITE_ID` value in the chatbox code from Crisp's settings:
+
+</Framework>
+<Framework when="vue">
+
+Install the integrations package and add `crisp()` to the config you pass to `app.use(CookieYes, config)`. `websiteId` is the `CRISP_WEBSITE_ID` value in the chatbox code from Crisp's settings:
+
+</Framework>
+<Framework when="astro">
+
+Install the integrations package and add `crisp()` to `integrations` in `src/cookieyes.client.ts`. `websiteId` is the `CRISP_WEBSITE_ID` value in the chatbox code from Crisp's settings:
+
+</Framework>
+<Framework when="nuxt">
+
+Install the integrations package and add `crisp()` to `cookieyes.integrations` in `app/app.config.ts`. `websiteId` is the `CRISP_WEBSITE_ID` value in the chatbox code from Crisp's settings:
+
+</Framework>
+<Framework when="svelte">
+
+Install the integrations package and add `crisp()` to the config you pass to `<CookieYesProvider>`. `websiteId` is the `CRISP_WEBSITE_ID` value in the chatbox code from Crisp's settings:
+
+</Framework>
+<Framework when="sveltekit">
+
+Install the integrations package and add `crisp()` to the config in `src/lib/cookieyes.ts`. `websiteId` is the `CRISP_WEBSITE_ID` value in the chatbox code from Crisp's settings:
+
+</Framework>
+
+```npm
+npm install @cookieyes/scripts
+```
+
+<Framework when="nextjs react">
+
+```tsx title="app/consent-manager.tsx"
+"use client";
+
+import { initCookieYes } from "@cookieyes/react";
+import { crisp } from "@cookieyes/scripts";
+
+initCookieYes({
+  mode: "cookie-only",
+  regulation: "GDPR",
+  integrations: [crisp({ websiteId: "1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d", reloadOnRevoke: true })],
+});
+```
+
+</Framework>
+<Framework when="vue">
+
+```ts title="src/consent-manager.ts"
+import type { App } from "vue";
+import { CookieYes, type CookieYesConfig } from "@cookieyes/vue";
+import { crisp } from "@cookieyes/scripts";
+import "@cookieyes/vue/styles.css";
+
+const config: CookieYesConfig = {
+  mode: "cookie-only",
+  regulation: "GDPR",
+  integrations: [crisp({ websiteId: "1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d", reloadOnRevoke: true })],
+};
+
+export function setupConsent(app: App): void {
+  app.use(CookieYes, config);
+}
+```
+
+This is the `consent-manager.ts` from [Installation](/docs/getting-started/installation) with the integration added.
+
+</Framework>
+<Framework when="astro">
+
+```ts title="src/cookieyes.client.ts"
+import type { CookieYesConfig } from "@cookieyes/astro";
+import { crisp } from "@cookieyes/scripts";
+
+export default {
+  integrations: [crisp({ websiteId: "1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d", reloadOnRevoke: true })],
+} satisfies Partial<CookieYesConfig>;
+```
+
+`integrations` holds functions, so it goes in `src/cookieyes.client.ts`, not in the Astro config, which reaches the browser as JSON and drops functions. The integration merges the two, so `regulation` and the rest of your configuration stay in `astro.config.ts` from [Installation](/docs/getting-started/installation).
+
+</Framework>
+<Framework when="nuxt">
+
+```ts title="app/app.config.ts"
+import { crisp } from "@cookieyes/scripts";
+
+export default defineAppConfig({
+  cookieyes: {
+    integrations: [crisp({ websiteId: "1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d", reloadOnRevoke: true })],
+  },
+});
+```
+
+`integrations` holds functions, so it goes in `app.config.ts`, not `nuxt.config.ts`. The module merges it with the `cookieyes` key in `nuxt.config.ts` from [Installation](/docs/getting-started/installation), where `regulation` and the rest of your configuration stay.
+
+</Framework>
+<Framework when="svelte">
+
+```ts title="src/lib/cookieyes.ts"
+import type { CookieYesConfig } from "@cookieyes/svelte";
+import { crisp } from "@cookieyes/scripts";
+
+export const config: CookieYesConfig = {
+  mode: "cookie-only",
+  regulation: "GDPR",
+  integrations: [crisp({ websiteId: "1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d", reloadOnRevoke: true })],
+};
+```
+
+This is the `src/lib/cookieyes.ts` from [Installation](/docs/getting-started/installation) with the integration added.
+
+</Framework>
+<Framework when="sveltekit">
+
+```ts title="src/lib/cookieyes.ts"
+import type { CookieYesConfig } from "@cookieyes/sveltekit";
+import { crisp } from "@cookieyes/scripts";
+
+export const config: CookieYesConfig = {
+  mode: "cookie-only",
+  regulation: "GDPR",
+  integrations: [crisp({ websiteId: "1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d", reloadOnRevoke: true })],
+};
+```
+
+This is the `src/lib/cookieyes.ts` from [Installation](/docs/getting-started/installation) with the integration added.
+
+</Framework>
+<Framework when="core">
+
+```ts title="src/consent.ts"
+import { initCookieYes } from "@cookieyes/core";
+import { crisp } from "@cookieyes/scripts";
+
+initCookieYes({
+  mode: "cookie-only",
+  regulation: "GDPR",
+  integrations: [crisp({ websiteId: "1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d", reloadOnRevoke: true })],
+});
+```
+
+</Framework>
+
+<Callout type="warn" title="Recommended: set reloadOnRevoke: true">
+Without it, Crisp's connection stays open after a withdrawal and reports each page the visitor moves to, until the next page load.
+</Callout>
+
+### A "Chat with us" button
+
+A visitor who refused functional cookies sees no chat. Give them a button: `crispOpen()` opens the chat when they have allowed it, and returns `false` otherwise, so the button can open the preferences dialog, where they can allow it.
+
+<Framework when="nextjs react">
+
+```tsx title="app/chat-button.tsx"
+"use client";
+
+import { useConsentActions } from "@cookieyes/react";
+import { crispOpen } from "@cookieyes/scripts";
+
+export function ChatButton() {
+  const { showPreferences } = useConsentActions();
+  return (
+    <button type="button" onClick={() => crispOpen() || showPreferences()}>
+      Chat with us
+    </button>
+  );
+}
+```
+
+</Framework>
+<Framework when="vue">
+
+```vue title="src/components/ChatButton.vue"
+<script setup lang="ts">
+import { useConsentActions } from "@cookieyes/vue";
+import { crispOpen } from "@cookieyes/scripts";
+
+const { showPreferences } = useConsentActions();
+</script>
+
+<template>
+  <button type="button" @click="crispOpen() || showPreferences()">Chat with us</button>
+</template>
+```
+
+</Framework>
+<Framework when="nuxt">
+
+```vue title="app/components/ChatButton.vue"
+<script setup lang="ts">
+import { crispOpen } from "@cookieyes/scripts";
+
+const { showPreferences } = useConsentActions();
+</script>
+
+<template>
+  <button type="button" @click="crispOpen() || showPreferences()">Chat with us</button>
+</template>
+```
+
+</Framework>
+<Framework when="svelte">
+
+```svelte title="src/lib/ChatButton.svelte"
+<script lang="ts">
+  import { useConsentActions } from "@cookieyes/svelte";
+  import { crispOpen } from "@cookieyes/scripts";
+
+  const { showPreferences } = useConsentActions();
+</script>
+
+<button type="button" onclick={() => crispOpen() || showPreferences()}>Chat with us</button>
+```
+
+</Framework>
+<Framework when="sveltekit">
+
+```svelte title="src/lib/ChatButton.svelte"
+<script lang="ts">
+  import { useConsentActions } from "@cookieyes/sveltekit";
+  import { crispOpen } from "@cookieyes/scripts";
+
+  const { showPreferences } = useConsentActions();
+</script>
+
+<button type="button" onclick={() => crispOpen() || showPreferences()}>Chat with us</button>
+```
+
+</Framework>
+<Framework when="astro">
+
+```astro title="src/components/ChatButton.astro"
+<button type="button" id="chat-with-us">Chat with us</button>
+
+<script>
+  import { openPreferences } from "@cookieyes/astro/client";
+  import { crispOpen } from "@cookieyes/scripts";
+
+  document.getElementById("chat-with-us")?.addEventListener("click", () => {
+    if (!crispOpen()) openPreferences();
+  });
+</script>
+```
+
+</Framework>
+<Framework when="core">
+
+With the [banner with no framework](/docs/getting-started/vanilla), `openPreferences()` opens its preferences dialog:
+
+```ts title="src/chat-button.ts"
+import { crispOpen } from "@cookieyes/scripts";
+import { openPreferences } from "@cookieyes/vanilla";
+
+document.querySelector("#chat-with-us")?.addEventListener("click", () => {
+  if (!crispOpen()) openPreferences();
+});
+```
+
+</Framework>
+
+The preferences dialog allows the whole functional category, not only Crisp. `crispClose()`, `crispShow()` and `crispHide()` close the chat window and show or hide the chat button; they do nothing without consent.
+
+### Load Crisp only when the chat is opened
+
+With `loadMode: "on-open"`, Crisp waits, even after consent, until the first `crispOpen()` call, so a visitor who never opens the chat sends nothing to Crisp. A returning visitor with a Crisp session gets the chat straight away, so no reply is missed. Crisp's own Total Privacy Mode is weaker: Crisp still loads on every page.
+
+```ts
+import { crisp } from "@cookieyes/scripts";
+
+crisp({ websiteId: "1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d", loadMode: "on-open" });
+```
+
+### Logged-in visitors
+
+```ts
+import { crispIdentify, crispReset } from "@cookieyes/scripts";
+
+// After login. tokenId keeps one conversation across devices.
+crispIdentify({ email: "jane@example.com", nickname: "Jane", tokenId: "f3b9c2e1a7d84c6b" });
+
+// On every logout, so the next person on this device does not see the conversation.
+crispReset();
+```
+
+These are personal data: before consent they stay in memory, and Crisp gets them once it is ready. `tokenId` must be a secret, random value stored with the user, never an email address, a hash of one or a plain user ID. `crispIdentify()` also takes `phone`, custom `data` and `segments`. `crispEvent("Upgraded", { plan: "pro" })` adds an event to the visitor's timeline; without consent it is dropped.
+
+To have Crisp verify the email, sign it on your server with the secret from Crisp's identity verification settings, and pass the result as `emailSignature`:
+
+```ts title="server/crisp-signature.ts"
+import { createHmac } from "node:crypto";
+
+export function crispEmailSignature(email: string, secret: string): string {
+  return createHmac("sha256", secret).update(email).digest("hex");
+}
+```
+
+The secret stays on your server.
+
+## Options
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `websiteId` | required | The `CRISP_WEBSITE_ID` value from Crisp's chatbox code |
+| `loadMode` | `"after-consent"` | `"on-open"` loads Crisp on the first `crispOpen()` call |
+| `locale` | the browser's language | The chatbox language, for example `"fr"` |
+| `cookieDomain` | the widest parent domain | The domain of Crisp's session cookie |
+| `cookieExpire` | six months | The lifetime of Crisp's session cookie, in seconds |
+| `sessionMerge` | `false` | Merge a visitor's conversations across devices when they log in |
+| `safeMode` | `false` | Keep Crisp's errors out of the console |
+| `lockMaximized`, `lockFullView`, `disableFullView` | `false` | Crisp's chatbox size settings |
+| `reloadOnRevoke` | `false` | Reload the page when consent is withdrawn |
+| `scriptUrl` | Crisp's `l.js` | Load Crisp from another address |
+| `category` | `"functional"` | The category the visitor must grant |
+
+
+## Good to know
+
+- **Cookies.** `crisp-client/session/<website ID>` on your domain for six months, and `crisp-client/socket/<website ID>` for two days once the chat is opened, with `crisp-client/` keys in localStorage. All are deleted on withdrawal, and again when the page is hidden or left.
+- **After a withdrawal.** Crisp cannot be unloaded. The chat is hidden and its cookies are gone, but its connection stays open until the next page load and reports each page the visitor moves to. `reloadOnRevoke: true` closes it at once.
+- **The conversation stays in Crisp.** Withdrawing removes the session from this browser, not the messages Crisp holds; delete conversations in Crisp.
+- **Agents can see what visitors type.** With Crisp's MagicType and MagicBrowse, agents see a message before it is sent and can view the visitor's page. Mention this in your functional category's description.
+- **Content Security Policy.** Allow `client.crisp.chat` in `script-src`, `style-src` and `connect-src`, `wss://client.relay.crisp.chat` in `connect-src`, and `client.crisp.chat` and `image.crisp.chat` in `img-src`. File uploads and other Crisp features may need more of Crisp's hosts.
+- **Which category.** Crisp calls its cookies strictly necessary. Whether chat needs consent is your legal decision; the integration gates it under `functional`, and `category` changes it.
+
+## Check it works
+
+Open your site in a private window, filter the Network tab to `crisp` and watch the cookies.
+
+1. Before a decision: no request, no `crisp-client` cookie, and your button opens the preferences dialog.
+2. Accept: `l.js` loads, a WebSocket to `client.relay.crisp.chat` opens, and the chat button appears.
+3. Withdraw consent in the preferences dialog: the chat is hidden and the `crisp-client` cookies are gone.
+4. Accept again: the same chat comes back, with no second `l.js`.
+
+<Framework when="nextjs react">
+
+The [devtools panel](/docs/devtools) shows the integration as `active`, or `silenced` while consent is withdrawn.
+
+</Framework>
+
+## Common mistakes
+
+**Crisp loads before the visitor accepts.**
+Crisp's own chatbox code, a Crisp plugin, a tag manager tag or the `crisp-sdk-web` package is still on the page. Remove it. In development, the integration warns once when it finds Crisp's code on the page.
+
+**The next person on a shared device sees the conversation.**
+`crispReset()` is not called on logout.
+
+**`$crisp.push` does nothing after a withdrawal.**
+That is intended: calls outside consent are dropped. Use the helpers; `crispOpen()` returns `false` when it cannot open the chat.
+
+## Next steps
+
+- [Overview](/docs/integrations): the other integrations
+
+<Framework when="nextjs react vue nuxt svelte sveltekit">
+
+- [useConsentActions](/docs/hooks/use-consent-actions): the actions behind your own buttons
+
+</Framework>
+<Framework when="astro">
+
+- [Client functions](/docs/client-functions): `openPreferences()` and the other functions for your own buttons
+
+</Framework>
+<Framework when="core">
+
+- [Banner with no framework](/docs/getting-started/vanilla): `openPreferences()` and the rest of the banner API
+
+</Framework>
