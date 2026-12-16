@@ -5,26 +5,6 @@ import { FRAMEWORKS, type Framework } from "@/lib/framework-docs";
 import { baseOptions } from "@/lib/layout.shared";
 import { source } from "@/lib/source";
 import { withUnlistedPagesInTheirRoot } from "@/lib/unlisted-pages";
-import astro from "../../../../../sdk/astro/package.json";
-import core from "../../../../../sdk/core/package.json";
-import nextjs from "../../../../../sdk/nextjs/package.json";
-import nuxt from "../../../../../sdk/nuxt/package.json";
-import react from "../../../../../sdk/react/package.json";
-import svelte from "../../../../../sdk/svelte/package.json";
-import sveltekit from "../../../../../sdk/sveltekit/package.json";
-import vue from "../../../../../sdk/vue/package.json";
-
-/** The published version of the package each framework's docs describe. */
-const VERSIONS: Record<Framework, string> = {
-  nextjs: nextjs.version,
-  react: react.version,
-  vue: vue.version,
-  nuxt: nuxt.version,
-  svelte: svelte.version,
-  sveltekit: sveltekit.version,
-  astro: astro.version,
-  core: core.version,
-};
 
 /**
  * Which pages exist under each framework, as `section/page` paths. The switcher uses it
@@ -56,11 +36,7 @@ export default function Layout({ children }: LayoutProps<"/docs">) {
   const { nav, ...base } = baseOptions();
 
   const sidebarControls = (
-    <SidebarControls
-      key="cy-sidebar-controls"
-      available={availableByFramework()}
-      versions={VERSIONS}
-    />
+    <SidebarControls key="cy-sidebar-controls" available={availableByFramework()} />
   );
 
   return (
