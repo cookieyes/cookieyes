@@ -553,3 +553,46 @@ headers or breadcrumbs, with `infer_ip: "never"`, in `"minimal"` mode; no `sentr
 the fetch. Accept: a session, the error, spans or a transaction, and replay uploads. Withdraw, then
 change the route, change the user with `setUser`, click, throw and hide the tab: no ingest request
 (`"stop"`) and `sentryReplaySession` gone. Accept again: everything resumes with a new replay id.
+
+## X (Twitter) Pixel (`sdk/scripts/src/x-pixel.ts`)
+
+`twq` accepts five commands, `init`, `track`, `config`, `event` and `set`: the script has no consent
+or stop command. The behaviour below comes from `uwt.js` and a closed browser lab.
+
+**What we rely on.** `uwt.js` adds `exe` to whatever `window.twq` is, then sends the calls in
+`window.twq.queue`; with no queue it throws there and starts nothing. Every call the site or our
+helper makes goes through `window.twq`, so swapping it for an empty function stops them: after the
+swap, direct calls, helper calls and route changes sent nothing. Removing the script tag changes
+nothing. But the script keeps its own listeners: on tab hide and page hide it sends an
+`auto_page_leave` event, every `dataLayer.push({ event })` becomes a `gtm_<event>` event, and both
+carry the SHA-256 of any email, phone number or first name typed into form fields, even after the
+swap. Each send also writes its cookies again, including during the unload of a reload, so a reload
+alone leaves them behind. After a `?twclid=` landing the script also rewrites `_twclid` once after 5
+seconds and every 10 seconds for 2 minutes whenever it is missing. The integration therefore deletes
+the cookies again on `visibilitychange` and `pagehide` while consent is withdrawn; its listeners are
+on `window`, so they run after the script's. The script has undocumented `twq("set", "<feature>",
+"false", id)` switches and a `twq.dontSetCookie` flag that stop most of this; the integration does
+not use them. The cookies `_twpid`, `_twsid` and `_twclid` (after a `?twclid=` landing) are written
+for 390 days on the widest parent domain, Secure and SameSite=Strict; nothing goes to local or
+session storage. Every event goes twice, as an image request to `t.co/1/i/adsct` and to
+`analytics.twitter.com/1/i/adsct`; page-leave events go by `sendBeacon` to
+`analytics.twitter.com/i/adsctp`. Email and phone passed to `event` leave the browser only as SHA-256
+hashes of the value as given, so the helper lowercases an email first. `restricted_data_use:
+"restrict_optimization"` in `config` is sent with every event and stops the form reading;
+`hide_page_location` set before `config` empties the page address. The script reads no Global
+Privacy Control signal and only copies Do Not Track into its device string. It does not count
+route changes by itself; `twq("event", id)` sends one with the new address.
+
+**Last checked:** December 2026, in `uwt.js` version 2.4.14 (last modified 8 December 2026) in a
+closed browser lab in headless Chrome with made-up pixel ids, every request answered locally and
+every host name blocked from resolving, so nothing reached X. Not checked against X's servers: what
+they do with Restricted Data Use and the hashed values.
+
+**How to re-check.** On a page with a placeholder pixel id and X's requests answered locally, block
+host resolution as well: Playwright does not intercept requests sent while a page unloads. Give
+consent, type an email into a form field, run the integration's withdrawal, then call
+`window.twq("event", "tw-x-y")`, change the route, push to `dataLayer`, hide the tab and reload. No
+request may follow except `auto_page_leave` and `gtm_` events, and no `_tw` cookie may be left after
+the reload. A request on a direct call, or a cookie after the reload, means the script changed and
+the withdrawal needs a new look; the page-leave and dataLayer events stopping would mean the
+integration can say so.

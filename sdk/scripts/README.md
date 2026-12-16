@@ -59,6 +59,7 @@ already use.
 | `amplitudeAnalytics(config)` | Amplitude Analytics (product analytics), consent-gated, opted out and cleaned up on withdrawal without a reload. |
 | `sentryOptions(options, settings)` / `sentry()` / `sentryReplay()` | Sentry (errors, tracing, Session Replay): you keep your `Sentry.init`, we gate what it sends on consent. |
 | `plausibleAnalytics(config)` / `plausibleEvent` | Plausible Analytics (cookie-free), consent-gated, from its script or its npm package, stopped on withdrawal without a reload. |
+| `xPixel(config)` / `xTrack` | X (Twitter) Pixel (conversion tracking), consent-gated; on withdrawal its calls stop and its cookies are deleted. |
 | `customScript(config)` | Gate any third-party `<script>` that has no dedicated preset. |
 | `createQueue()` / `flushQueue()` | The queue/stub pattern most tracking scripts use, so early calls aren't lost. |
 
@@ -778,6 +779,34 @@ integrations: [
 - **Sentry 10.67 and later, and 11**, with any Sentry framework SDK. Code for each framework:
   [Sentry](https://developers.cookieyes.com/docs/nextjs/integrations/sentry).
 
+### `xPixel(config)` / `xTrack`
+
+X (Twitter) Pixel (`twq`), consent-gated.
+
+```ts
+xPixel({
+  pixelId: "o1abc",           // required: the value in twq("config", "…") from Events Manager, or an array
+  limitedDataUse: true,       // optional: force Restricted Data Use on or off (default: on for CCPA visitors)
+  hidePageLocation: false,    // optional: send no page address (default false)
+  reloadOnRevoke: false,      // optional: reload on withdrawal (default false)
+  scriptUrl: "https://static.ads-twitter.com/uwt.js", // optional: where to load the pixel from
+  category: "advertisement",  // optional: the category that gates it (default "advertisement")
+});
+```
+
+- **`onRevoke: "silence"`:** nothing loads or is stored until consent. X has no consent
+  switch and its script cannot be unloaded, so on withdrawal we swap `window.twq` for an
+  empty function and delete its cookies, then delete them again whenever the page is hidden
+  or left, because the script writes them again. Until the next page load the script can
+  still send its own page-leave and dataLayer events, with hashes of contact details typed
+  into forms unless Restricted Data Use is on; `reloadOnRevoke: true` reloads at once. A re-grant puts the real `twq` back, without a second copy.
+- **Send events** with `xTrack("tw-o1abc-od4xm", { value, currency, conversion_id })`, using
+  the event id from Events Manager. It does nothing without consent and lowercases
+  `email_address` before X hashes it. X counts no route changes: send a page view event with
+  `xTrack` on each.
+- **Restricted Data Use:** on for a US opt-out visitor (CCPA). It also stops the pixel
+  reading form fields.
+
 ### `customScript(config)`
 
 Gate any one-off third-party script behind consent.
@@ -900,6 +929,7 @@ Whether you must guard a vendor call depends on what the preset does on revoke:
 | **Mixpanel** | `window.mixpanel` | Use `mixpanelTrack()` and the other helpers, or guard a direct call: `window.mixpanel?.track(…)`. In `"stop"` mode `mixpanel` does not exist until consent. After a withdrawal Mixpanel's own opt-out drops direct calls, but `identify()` and `register()` keep their values in memory until a re-grant; the helpers drop those too. |
 | **Plausible** | `window.plausible` | Use `plausibleEvent()`. `window.plausible` does not exist until consent, so a direct call throws before it. After a withdrawal Plausible drops direct calls too, logging `Ignoring Event: transformRequest`. |
 | **Amplitude** | `window.amplitude` | Use `amplitudeTrack()` and the other helpers. With the CDN, `amplitude` does not exist until consent; with `npm`, Amplitude holds calls made to your import before consent and sends them once it starts, so do not call it directly. After a withdrawal Amplitude drops direct `track()` calls, but `setUserId()`, `reset()` and similar calls write its cookie again; the helpers drop those. |
+| **X (Twitter) Pixel** | `window.twq` | Use `xTrack()`, or guard a direct call: `window.twq?.(…)`. `twq` does not exist until consent. After a withdrawal it is a function that drops every call, so a direct call sends nothing. |
 
 ### Testing your integration
 
