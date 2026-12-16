@@ -39,7 +39,8 @@ const GLYPH_MASK: Record<string, string> = {
  * Drawn here because the logo folder has no single-colour mark for them: LinkedIn's file sits
  * on a white square, Reddit's on a white circle and YouTube's play button is white, which a
  * mask turns into a plain block.
- * Amplitude has no file, so it gets the same plain chart as its card (see IntegrationLogo).
+ * Amplitude and the X Pixel have no file, so they get the same plain mark as their cards (see
+ * IntegrationLogo).
  */
 const GLYPH_PATH: Record<string, ReactNode> = {
   "google-consent-mode": (
@@ -64,6 +65,14 @@ const GLYPH_PATH: Record<string, ReactNode> = {
       strokeWidth="2"
       strokeLinecap="round"
       strokeLinejoin="round"
+    />
+  ),
+  "x-pixel": (
+    <path
+      d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm0 6a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
     />
   ),
   youtube: (

@@ -4,7 +4,8 @@ import type { ReactNode } from "react";
  * Marks the logo folder has no usable file for, drawn here in the current colour: Google
  * Consent Mode takes its brand colour, and the custom integration and Amplitude take the ink
  * around it. Amplitude's brand rules ask to be
- * contacted before its logo goes on a website, so it shows a plain chart instead.
+ * contacted before its logo goes on a website, so it shows a plain chart instead. X's brand
+ * rules could not be checked, so the X Pixel shows a plain target until they are.
  */
 const DRAWN: Record<string, ReactNode> = {
   "google-consent-mode": (
@@ -21,6 +22,14 @@ const DRAWN: Record<string, ReactNode> = {
       strokeWidth="2"
       strokeLinecap="round"
       strokeLinejoin="round"
+    />
+  ),
+  "x-pixel": (
+    <path
+      d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm0 6a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
     />
   ),
   "custom-integration": (

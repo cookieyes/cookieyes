@@ -803,8 +803,8 @@
                                  google-maps
      - one image per theme     : ahrefs-analytics, tiktok-pixel, mixpanel, vercel-analytics,
                                  vercel-speed-insights, sentry, posthog
-     - inline SVG in the brand colour: google-consent-mode; the custom-integration and
-                                 amplitude marks take the surrounding ink
+     - inline SVG in the brand colour: google-consent-mode; the custom-integration,
+                                 amplitude and x-pixel marks take the surrounding ink
 
    Brand hexes are fixed in both themes, never a --cy-doc-* token: a brand mark that flips
    with the colour scheme stops being the brand mark. */

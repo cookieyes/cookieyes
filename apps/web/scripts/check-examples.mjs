@@ -98,6 +98,7 @@ const ENABLED_FILES = [
   "integrations/microsoft-uet.mdx",
   "integrations/tiktok-pixel.mdx",
   "integrations/reddit-pixel.mdx",
+  "integrations/x-pixel.mdx",
   "integrations/plausible-analytics.mdx",
   "integrations/linkedin-insight.mdx",
   "integrations/vercel-analytics.mdx",
