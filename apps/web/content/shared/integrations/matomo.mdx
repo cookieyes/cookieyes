@@ -174,12 +174,11 @@ import { useEffect, useRef } from "react";
 
 export function MatomoPageViews() {
   const pathname = usePathname();
-  const first = useRef(true);
+  // Starts at the first page, which the integration counts.
+  const last = useRef(pathname);
   useEffect(() => {
-    if (first.current) {
-      first.current = false; // the integration counts the first page
-      return;
-    }
+    if (last.current === pathname) return;
+    last.current = pathname;
     matomoPageView();
   }, [pathname]);
   return null;
@@ -200,12 +199,11 @@ import { useLocation } from "react-router-dom";
 
 export function MatomoPageViews() {
   const { pathname } = useLocation();
-  const first = useRef(true);
+  // Starts at the first page, which the integration counts.
+  const last = useRef(pathname);
   useEffect(() => {
-    if (first.current) {
-      first.current = false; // the integration counts the first page
-      return;
-    }
+    if (last.current === pathname) return;
+    last.current = pathname;
     matomoPageView();
   }, [pathname]);
   return null;
@@ -222,16 +220,12 @@ With Vue Router:
 ```vue title="src/components/MatomoPageViews.vue" check="false"
 <script setup lang="ts">
 import { matomoPageView } from "@cookieyes/scripts";
-import { watch } from "vue";
-import { useRoute } from "vue-router";
+import { START_LOCATION, useRouter } from "vue-router";
 
-const route = useRoute();
-
-// A watcher does not run for the first page: the integration counts it.
-watch(
-  () => route.path,
-  () => matomoPageView(),
-);
+// Skips the first navigation: the integration counts the first page.
+useRouter().afterEach((to, from, failure) => {
+  if (!failure && from !== START_LOCATION && to.path !== from.path) matomoPageView();
+});
 </script>
 
 <template></template>

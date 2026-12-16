@@ -184,6 +184,7 @@ export const VENDORS: readonly Vendor[] = [
     category: A,
     hosts: ["amplitude.com"],
     cookies: ["AMP_", "amp_"],
+    preset: 'amplitudeAnalytics({ apiKey: "…" })',
   },
   {
     id: "heap",
@@ -207,7 +208,13 @@ export const VENDORS: readonly Vendor[] = [
     cookies: ["_pk_"],
     preset: 'matomoAnalytics({ matomoUrl: "https://…", siteId: 1 })',
   },
-  { id: "plausible", name: "Plausible", category: A, hosts: ["plausible.io"], cookieless: true },
+  {
+    id: "plausible",
+    name: "Plausible",
+    category: A,
+    hosts: ["plausible.io"],
+    preset: 'plausibleAnalytics({ scriptId: "pa-…" })',
+  },
   { id: "fathom", name: "Fathom", category: A, hosts: ["usefathom.com"], cookieless: true },
   {
     id: "vercel-analytics",
@@ -353,8 +360,9 @@ export const VENDORS: readonly Vendor[] = [
     id: "reddit",
     name: "Reddit Pixel",
     category: AD,
-    hosts: ["redditstatic.com", "alb.reddit.com"],
-    cookies: ["_rdt_uuid"],
+    hosts: ["redditstatic.com", "alb.reddit.com", "pixel-config.reddit.com"],
+    cookies: ["_rdt_uuid", "_rdt_cid", "_rdt_em", "_rdt_pn", "_rdt_cfg"],
+    preset: 'redditPixel({ pixelId: "…" })',
   },
   { id: "quora", name: "Quora Pixel", category: AD, hosts: ["q.quora.com"] },
   {

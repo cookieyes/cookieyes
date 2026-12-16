@@ -62,16 +62,21 @@ export const INTEGRATIONS: readonly Integration[] = [
   { slug: "google-consent-mode", name: "Google Consent Mode v2", blurb: "Tell Google tags what the visitor allowed, with one default snippet.", group: "Google", kind: "integration", brand: "#34A853", exports: ["bootstrapGoogleConsentMode", "googleConsentModeSnippet"], frameworks: ALL },
   { slug: "ahrefs-analytics", name: "Ahrefs Web Analytics", blurb: "Load Ahrefs only after analytics consent.", group: "Site analytics", kind: "integration", brand: "#FF7A00", exports: ["ahrefsAnalytics"], frameworks: ALL },
   { slug: "matomo", name: "Matomo", blurb: "Load Matomo only after analytics consent, or count visits cookie-free until then.", group: "Site analytics", kind: "integration", brand: "#3152A0", exports: ["matomoAnalytics", "matomoEvent", "matomoPageView"], frameworks: ALL },
+  { slug: "plausible-analytics", name: "Plausible Analytics", blurb: "Load Plausible only after analytics consent, and stop it sending after a withdrawal.", group: "Site analytics", kind: "integration", brand: "#5850EC", exports: ["plausibleAnalytics", "plausibleEvent"], frameworks: ALL },
   { slug: "vercel-analytics", name: "Vercel Web Analytics", blurb: "Start Vercel's own package only after analytics consent, and drop everything after a withdrawal.", group: "Site analytics", kind: "integration", brand: "var(--cy-fg)", exports: ["vercelAnalytics", "vercelBeforeSend"], frameworks: ALL },
   { slug: "posthog", name: "PostHog", blurb: "Turn PostHog capture on and off with consent.", group: "Product analytics & data", kind: "integration", brand: "#F54E00", exports: ["posthog", "posthogSync"], frameworks: ALL },
   { slug: "mixpanel", name: "Mixpanel", blurb: "Load Mixpanel only after analytics consent, or keep it silent until then.", group: "Product analytics & data", kind: "integration", brand: "#7856FF", exports: ["mixpanel", "mixpanelIdentify", "mixpanelPeopleSet", "mixpanelRegister", "mixpanelReset", "mixpanelSync", "mixpanelTrack"], frameworks: ALL },
   { slug: "segment", name: "Segment", blurb: "Load Segment only after analytics consent.", group: "Product analytics & data", kind: "integration", brand: "#52BD94", exports: ["segment"], frameworks: ALL },
+  { slug: "amplitude", name: "Amplitude", blurb: "Start Amplitude only after analytics consent, and delete its cookies and storage after a withdrawal.", group: "Product analytics & data", kind: "integration", brand: "var(--cy-fg)", exports: ["amplitudeAnalytics", "amplitudeIdentify", "amplitudeReset", "amplitudeSetUserId", "amplitudeTrack"], frameworks: ALL },
   { slug: "hotjar", name: "Hotjar", blurb: "Load Hotjar only after analytics consent.", group: "Session replay & monitoring", kind: "integration", brand: "#FF3C00", exports: ["hotjar", "hotjarEvent", "hotjarIdentify", "hotjarStateChange"], frameworks: REACT_ONLY },
   { slug: "microsoft-clarity", name: "Microsoft Clarity", blurb: "Load Clarity only after analytics consent.", group: "Session replay & monitoring", kind: "integration", brand: "#0078D4", exports: ["clarity"], frameworks: ALL },
+  { slug: "sentry", name: "Sentry", blurb: "Match Sentry's error reports, tracing and Session Replay to the visitor's consent.", group: "Session replay & monitoring", kind: "integration", brand: "var(--cy-fg)", exports: ["sentry", "sentryOptions", "sentryReplay"], frameworks: ALL },
+  { slug: "vercel-speed-insights", name: "Vercel Speed Insights", blurb: "Start Speed Insights only after performance consent, and stop it sending after a withdrawal.", group: "Session replay & monitoring", kind: "integration", brand: "var(--cy-fg)", exports: ["speedInsightsBeforeSend", "vercelSpeedInsights"], frameworks: ALL },
   { slug: "meta-pixel", name: "Meta Pixel", blurb: "Load the pixel only after advertising consent.", group: "Advertising pixels", kind: "integration", brand: "#0866FF", exports: ["metaPixel"], frameworks: ALL },
   { slug: "linkedin-insight", name: "LinkedIn Insight Tag", blurb: "Load the Insight Tag only after advertising consent, with conversions dropped after a withdrawal.", group: "Advertising pixels", kind: "integration", brand: "#0A66C2", exports: ["linkedinInsight", "linkedinSetUserData", "linkedinTrack"], frameworks: ALL },
   { slug: "tiktok-pixel", name: "TikTok Pixel", blurb: "Load the pixel only after advertising consent, with TikTok's consent signal.", group: "Advertising pixels", kind: "integration", brand: "#FE2C55", exports: ["tiktokIdentify", "tiktokPage", "tiktokPixel", "tiktokTrack"], frameworks: ALL },
   { slug: "microsoft-uet", name: "Microsoft Advertising", blurb: "Load the UET tag only after advertising consent, with Microsoft's consent signal.", group: "Advertising pixels", kind: "integration", brand: "#00A4EF", exports: ["microsoftUet", "uetEvent", "uetPageLoad"], frameworks: ALL },
+  { slug: "reddit-pixel", name: "Reddit Pixel", blurb: "Load the pixel only after advertising consent, and stop it after a withdrawal.", group: "Advertising pixels", kind: "integration", brand: "#FF4500", exports: ["redditPixel", "redditTrack"], frameworks: ALL },
   { slug: "youtube", name: "YouTube", blurb: "Embed a video that contacts YouTube only after the visitor allows it.", group: "Chat & embeds", kind: "embed", brand: "#FF0000", exports: [], frameworks: NO_ASTRO_OR_CORE },
   { slug: "google-maps", name: "Google Maps", blurb: "Embed a map that contacts Google only after the visitor allows it.", group: "Chat & embeds", kind: "embed", brand: "#34A853", exports: [], frameworks: NO_ASTRO_OR_CORE },
 ];
@@ -87,9 +92,12 @@ export const CUSTOM_INTEGRATION = {
 /** Value exports of `@cookieyes/scripts` that are plumbing, not an integration. */
 export const SCRIPTS_INTERNALS: readonly string[] = ["createQueue", "flushQueue", "safeCall"];
 
-/** The vendors the SDK loads behind consent, as the blurb counts them; embeds are not vendors. */
+/**
+ * How many entries the header menu lists, embeds included, so the number above the list always
+ * matches the list. Counting script integrations alone once left it short by the embeds.
+ */
 export function integrationCount(): number {
-  return INTEGRATIONS.filter((entry) => entry.kind === "integration").length;
+  return INTEGRATIONS.length;
 }
 
 /** The entry behind an integrations page slug, or undefined for the hub and the custom page. */
