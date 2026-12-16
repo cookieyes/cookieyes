@@ -420,7 +420,14 @@ export const VENDORS: readonly Vendor[] = [
   },
   { id: "zendesk", name: "Zendesk", category: F, hosts: ["zdassets.com", "zendesk.com"] },
   { id: "drift", name: "Drift", category: F, hosts: ["driftt.com", "drift.com"] },
-  { id: "crisp", name: "Crisp", category: F, hosts: ["crisp.chat"], cookies: ["crisp-client*"] },
+  {
+    id: "crisp",
+    name: "Crisp",
+    category: F,
+    hosts: ["crisp.chat"],
+    cookies: ["crisp-client*"],
+    preset: 'crisp({ websiteId: "…", reloadOnRevoke: true })',
+  },
   {
     id: "tawk",
     name: "Tawk.to",
