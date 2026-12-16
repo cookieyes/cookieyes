@@ -548,7 +548,8 @@
     "src/sentry.ts",
     "src/tiktok-pixel.ts",
     "src/vercel-analytics.ts",
-    "src/vercel-speed-insights.ts"
+    "src/vercel-speed-insights.ts",
+    "src/x-pixel.ts"
   ],
   "@cookieyes/svelte": [
     "LICENSE",

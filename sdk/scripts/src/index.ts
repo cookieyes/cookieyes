@@ -117,3 +117,10 @@ export {
   type VercelSpeedInsightsConfig,
   vercelSpeedInsights,
 } from "./vercel-speed-insights.js";
+export {
+  type XContent,
+  type XEventParams,
+  type XPixelConfig,
+  xPixel,
+  xTrack,
+} from "./x-pixel.js";
