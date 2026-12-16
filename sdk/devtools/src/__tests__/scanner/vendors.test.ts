@@ -60,6 +60,7 @@ describe("VENDORS", () => {
   const CATEGORIES = ["necessary", "functional", "analytics", "performance", "advertisement"];
   const PRESETS = [
     "ahrefsAnalytics",
+    "amplitudeAnalytics",
     "hotjar",
     "matomoAnalytics",
     "microsoftUet",
@@ -73,6 +74,8 @@ describe("VENDORS", () => {
     "tiktokPixel",
     "linkedinInsight",
     "mixpanel",
+    "redditPixel",
+    "plausibleAnalytics",
   ];
 
   it("has unique ids and a built-in category for every vendor", () => {

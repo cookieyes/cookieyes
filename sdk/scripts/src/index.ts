@@ -1,4 +1,12 @@
 export { type AhrefsAnalyticsConfig, ahrefsAnalytics } from "./ahrefs.js";
+export {
+  type AmplitudeConfig,
+  amplitudeAnalytics,
+  amplitudeIdentify,
+  amplitudeReset,
+  amplitudeSetUserId,
+  amplitudeTrack,
+} from "./amplitude.js";
 export { type ClarityConfig, clarity } from "./clarity.js";
 export { type CustomScriptConfig, customScript } from "./custom-script.js";
 export {
@@ -56,6 +64,13 @@ export {
   mixpanelTrack,
 } from "./mixpanel.js";
 export {
+  type PlausibleAnalyticsConfig,
+  type PlausibleEventOptions,
+  type PlausibleRequestPayload,
+  plausibleAnalytics,
+  plausibleEvent,
+} from "./plausible.js";
+export {
   type PostHogConfig,
   type PostHogRegion,
   type PostHogSyncConfig,
@@ -63,8 +78,24 @@ export {
   posthogSync,
 } from "./posthog.js";
 export { createQueue, flushQueue, type QueueStub } from "./queue.js";
+export {
+  type RedditEventParams,
+  type RedditPixelConfig,
+  type RedditProduct,
+  type RedditStandardEvent,
+  redditPixel,
+  redditTrack,
+} from "./reddit-pixel.js";
 export { safeCall } from "./safe-call.js";
 export { type SegmentConfig, segment } from "./segment.js";
+export {
+  type SentryConfig,
+  type SentryReplayConfig,
+  type SentrySettings,
+  sentry,
+  sentryOptions,
+  sentryReplay,
+} from "./sentry.js";
 export {
   type TikTokEventParams,
   type TikTokPixelConfig,
@@ -81,3 +112,8 @@ export {
   vercelAnalytics,
   vercelBeforeSend,
 } from "./vercel-analytics.js";
+export {
+  speedInsightsBeforeSend,
+  type VercelSpeedInsightsConfig,
+  vercelSpeedInsights,
+} from "./vercel-speed-insights.js";
