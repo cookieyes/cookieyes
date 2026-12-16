@@ -87,7 +87,18 @@ Then ask your assistant in plain words, for example "add a cookie consent banner
 
 ## Without installing anything
 
-- Every docs page has a split button at the top. Use it to copy the page as Markdown, or to open the page in ChatGPT, Claude, v0 or Cursor.
+<Framework when="nextjs react">
+
+Every docs page has a split button at the top. Use it to copy the page as Markdown, or to open the page in ChatGPT, Claude, v0 or Cursor.
+
+</Framework>
+
+<Framework when="vue nuxt svelte sveltekit astro core">
+
+Every docs page has a split button at the top. Use it to copy the page as Markdown, or to open the page in ChatGPT, Claude or Cursor.
+
+</Framework>
+
 - Add `.md` to any docs address to get the page as Markdown, for example `/docs/nextjs/getting-started/installation.md`. Sending `Accept: text/markdown` to the page URL does the same.
 - [llms.txt](https://developers.cookieyes.com/llms.txt) lists every page with a one-line description.
 - Assistants that support skill discovery find the same skills at [/.well-known/agent-skills/index.json](https://developers.cookieyes.com/.well-known/agent-skills/index.json).
