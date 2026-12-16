@@ -29,7 +29,6 @@ const TEST_FILES = [
   "src/lib/__tests__/markdown-compose.test.mjs",
   "src/lib/__tests__/ai-assistants.test.mjs",
   "src/lib/__tests__/agent-discovery-text.test.mjs",
-  "src/lib/__tests__/default-action.test.mjs",
   "src/lib/__tests__/docs-analytics.test.mjs",
 ];
 

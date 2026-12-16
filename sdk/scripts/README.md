@@ -54,6 +54,11 @@ already use.
 | `tiktokPixel(config)` | TikTok Pixel (conversion tracking), consent-gated, with TikTok's consent calls. |
 | `mixpanel(config)` / `mixpanelSync(config)` | Mixpanel (product analytics), consent-gated, with Mixpanel's own opt-in and opt-out. |
 | `vercelAnalytics(config)` / `vercelBeforeSend` | Vercel Web Analytics (cookie-free): you keep `@vercel/analytics`, we drop its events without consent. |
+| `vercelSpeedInsights(config)` / `speedInsightsBeforeSend` | Vercel Speed Insights (cookie-free): you keep `@vercel/speed-insights`, we drop its reports without consent. |
+| `redditPixel(config)` | Reddit Pixel (conversion tracking), consent-gated, stopped on withdrawal without a reload. |
+| `amplitudeAnalytics(config)` | Amplitude Analytics (product analytics), consent-gated, opted out and cleaned up on withdrawal without a reload. |
+| `sentryOptions(options, settings)` / `sentry()` / `sentryReplay()` | Sentry (errors, tracing, Session Replay): you keep your `Sentry.init`, we gate what it sends on consent. |
+| `plausibleAnalytics(config)` / `plausibleEvent` | Plausible Analytics (cookie-free), consent-gated, from its script or its npm package, stopped on withdrawal without a reload. |
 | `customScript(config)` | Gate any third-party `<script>` that has no dedicated preset. |
 | `createQueue()` / `flushQueue()` | The queue/stub pattern most tracking scripts use, so early calls aren't lost. |
 
@@ -450,6 +455,101 @@ linkedinInsight({
 - **Send conversions** with `linkedinTrack(9876543, { eventId: "order-1001" })`, and an email
   for enhanced matching with `linkedinSetUserData({ email })`. Both do nothing without consent.
 
+### `redditPixel(config)`
+
+Reddit Pixel (`rdt`), consent-gated.
+
+```ts
+redditPixel({
+  pixelId: "a2_abc123def456", // required: the value in rdt("init", "…") from Events Manager
+  autoPageVisit: true,        // optional: send a PageVisit when the pixel loads (default true)
+  limitedDataUse: true,       // optional: force Limited Data Use on or off (default: on for CCPA visitors)
+  reloadOnRevoke: false,      // optional: reload on withdrawal (default false)
+  category: "advertisement",  // optional: the category that gates it (default "advertisement")
+});
+```
+
+- **`onRevoke: "silence"`:** nothing loads or is stored until consent. Reddit has no consent
+  switch, so on withdrawal we turn its cookies off, swap `window.rdt` for an empty function
+  and delete its cookies and `_rdt_cfg`. Nothing more is sent, with no reload; Reddit's
+  leftover code can log console errors until the next page load (`reloadOnRevoke: true`
+  avoids them). A re-grant puts the real `rdt` back, without a second copy.
+- **Send events** with `redditTrack("Purchase", { value, currency })`. It does nothing
+  without consent. Reddit counts no route changes: call `redditTrack("PageVisit")` on each.
+- **Limited Data Use:** on for a US opt-out visitor (CCPA), with the country and state when
+  the region is known.
+
+### `amplitudeAnalytics(config)`
+
+Amplitude Analytics (Browser SDK 2), consent-gated.
+
+```ts
+amplitudeAnalytics({
+  apiKey: "0123456789abcdef0123456789abcdef", // required: your project's API key
+  region: "us",           // optional: "us" (default) or "eu"; sets Amplitude's serverZone
+  // serverUrl: "https://amp.example.com/2/httpapi", // optional: a proxy
+  initOptions: {},        // optional: Amplitude's own init options, applied over region and serverUrl
+  plugins: [],            // optional: Amplitude plugins, such as sessionReplayPlugin()
+  // npm: () => import("@amplitude/analytics-browser"), // optional: your own package instead of the CDN
+  reloadOnRevoke: false,  // optional: reload on withdrawal (default false)
+  category: "analytics",  // optional: the category that gates it (default "analytics")
+});
+```
+
+- **`onRevoke: "silence"`:** nothing loads or is stored until consent. Amplitude writes its
+  cookie at `init` even when opted out, so it is never started without consent. On grant the
+  integration loads Amplitude's CDN build (pinned, with an integrity hash) or your `npm`
+  loader, adds `plugins` and calls `init` with `optOut: false`. On withdrawal it calls
+  `setOptOut(true)`, removes Amplitude's automatic tracking plugins and your plugins, and
+  deletes Amplitude's `AMP_` cookies, local and session storage and IndexedDB databases,
+  once more after the events Amplitude had already queued are sent. A re-grant calls
+  `reset()` and `setOptOut(false)` and adds your plugins again, without a second copy;
+  Amplitude's own automatic tracking returns on the next page load.
+- **Stale data:** Amplitude sends what it finds in `AMP_unsent_<key>` at `init` without
+  checking its opt-out, and reuses the device ID of an opted-out record. Unless Amplitude's
+  identity record exists and is not opted out, everything it stored is deleted before `init`.
+- **Send calls** with `amplitudeTrack()`, `amplitudeIdentify()`, `amplitudeSetUserId()` and
+  `amplitudeReset()`. They do nothing without consent; a call made while Amplitude loads
+  waits and is sent once it starts.
+
+### `plausibleAnalytics(config)` / `plausibleEvent`
+
+Plausible Analytics, consent-gated, from Plausible's per-site script or your own copy of its npm
+package.
+
+```ts
+// (a) Plausible's per-site script:
+plausibleAnalytics({
+  scriptId: "pa-abc123def456", // required: the pa-… id in your Plausible snippet's script address
+  scriptUrl: "/js/script.js",  // optional: a proxy or self-hosted Plausible (default https://plausible.io/js/<scriptId>.js)
+  endpoint: "/api/event",      // optional: needed behind a proxy, or the script sends to plausible.io
+  outboundLinks: true,         // optional: Plausible's own init options pass through
+  category: "analytics",       // optional: the category that gates it (default "analytics")
+});
+
+// (b) your own copy of Plausible's npm package, downloaded only after consent:
+plausibleAnalytics({
+  npm: () => import("@plausible-analytics/tracker"),
+  domain: "example.com", // required with npm: your site's domain as added in Plausible
+});
+```
+
+- **`onRevoke: "silence"`:** nothing loads until consent: no script, no `window.plausible`. On
+  grant we call Plausible's `init` once, with a `transformRequest` that drops every event unless
+  the category is granted when it is sent; your own `transformRequest` runs after it. Plausible
+  cannot be unloaded, and its scroll-depth and time-on-page events skip `transformRequest`, so on
+  withdrawal we also send it one page view, which the gate drops: Plausible then ends that
+  reporting for the page, after one last event for the time before the withdrawal. No reload. A
+  re-grant counts the next page view.
+- **Cookie-free:** Plausible stores nothing in the browser, so there is nothing to delete.
+- **Send events** with `plausibleEvent("Signup", { props: { plan: "pro" } })`. It does nothing
+  without consent or before Plausible has loaded. Plausible counts page views itself, route
+  changes included.
+- **Plausible's own snippet** must not stay on the page: the integration does not start while it
+  is there, and says so in the console.
+- **Testing:** Plausible sends nothing from `localhost` or from automated browsers unless
+  `captureOnLocalhost: true`.
+
 ### `matomoAnalytics(config)`
 
 Matomo (web analytics), consent-gated, in one of Matomo's two consent models.
@@ -614,6 +714,70 @@ vercelAnalytics({
 - **Your own `beforeSend`:** Vercel keeps only one, so call ours first:
   `(event) => vercelBeforeSend(event) && redact(event)`.
 
+### `vercelSpeedInsights(config)` / `speedInsightsBeforeSend`
+
+Vercel Speed Insights, loaded by Vercel's own `@vercel/speed-insights`. The integration loads
+nothing: it tells `speedInsightsBeforeSend` whether the visitor has granted the category.
+
+```ts
+vercelSpeedInsights({
+  category: "performance", // optional: the category that gates it (default "performance")
+});
+```
+
+- **Start Vercel only after consent**, and after `integrationsReady` has resolved, with
+  `beforeSend: speedInsightsBeforeSend`. Without the wait, a returning visitor's first reports can
+  be dropped. Code for each framework:
+  [Vercel Speed Insights](https://developers.cookieyes.com/docs/nextjs/integrations/vercel-speed-insights).
+- **`onRevoke: "silence"`:** Vercel's script cannot be unloaded, so after a withdrawal
+  `speedInsightsBeforeSend` drops every report until the next full page load, even after a new
+  grant: the script keeps what it measured while consent was off and would send it then.
+- **The page where the visitor accepts is reported too:** its load speed, and the first and slow
+  clicks or key presses made before accepting (never what was typed).
+- **Your own `beforeSend`:** Vercel keeps only one, so call ours first:
+  `(data) => speedInsightsBeforeSend(data) && redact(data)`.
+
+### `sentryOptions(options, settings)` / `sentry(config)` / `sentryReplay(config)`
+
+Sentry, started by your own `Sentry.init`. `sentryOptions()` wraps its options with consent
+gates; the two integrations load nothing and tell those gates what the visitor has granted.
+
+```ts
+// Where Sentry starts in the browser (Next.js: instrumentation-client.ts):
+Sentry.init(
+  sentryOptions(
+    { dsn: "https://…", integrations: [Sentry.replayIntegration()], tracesSampleRate: 0.2 },
+    {
+      onReject: "stop",                             // required: "stop" or "minimal"
+      categories,                                   // optional: your own categories, if any
+      category: "performance",                      // optional: as given to sentry()
+      replayCategory: ["performance", "analytics"], // optional: as given to sentryReplay()
+    },
+  ),
+);
+
+// In your CookieYes config:
+integrations: [
+  sentry({ category: "performance" }),                       // optional category (default "performance")
+  sentryReplay({ category: ["performance", "analytics"] }),  // optional (default both, all required)
+];
+```
+
+- **Gated at send time:** error reports, breadcrumbs, logs, metrics, tracing and its request
+  headers, and sessions (Release Health) wait for `sentry()`'s category. Session Replay is
+  taken out of your options and started after consent with your sample rates. A visitor who
+  consented on an earlier page is read from the consent cookie, so the page-load error and
+  trace are kept.
+- **`onReject` is required:** `"stop"` sends nothing without consent; `"minimal"` sends error
+  reports without the user, IP address, cookies, headers, query string and breadcrumbs. Sentry
+  fixes these settings when it starts, so they stay minimal for the rest of a page where the
+  visitor accepts. A missing value warns and acts as `"stop"`.
+- **`onRevoke: "silence"`:** a withdrawal closes every gate at once, with no reload, and stops
+  Session Replay without its final upload. A new grant opens them again and starts a new replay.
+  With `"minimal"`, stripped reports go on, except on a page that started with consent.
+- **Sentry 10.67 and later, and 11**, with any Sentry framework SDK. Code for each framework:
+  [Sentry](https://developers.cookieyes.com/docs/nextjs/integrations/sentry).
+
 ### `customScript(config)`
 
 Gate any one-off third-party script behind consent.
@@ -734,6 +898,8 @@ Whether you must guard a vendor call depends on what the preset does on revoke:
 | **TikTok Pixel** | `window.ttq` | Use `tiktokTrack()` / `tiktokPage()` / `tiktokIdentify()`, or guard a direct call: `window.ttq?.track(…)`. `ttq` does not exist until consent. After a withdrawal the pixel drops direct calls too, but a call still makes it write a fresh `ttcsid` cookie, so prefer the helpers, which drop the call first. |
 | **Vercel** | `window.va` | Use Vercel's `track()` only after consent: up to 2.0 it does nothing before Vercel starts, but the 2.1 pre-releases hold it and send it on accept. `vercelBeforeSend` drops it after a withdrawal. |
 | **Mixpanel** | `window.mixpanel` | Use `mixpanelTrack()` and the other helpers, or guard a direct call: `window.mixpanel?.track(…)`. In `"stop"` mode `mixpanel` does not exist until consent. After a withdrawal Mixpanel's own opt-out drops direct calls, but `identify()` and `register()` keep their values in memory until a re-grant; the helpers drop those too. |
+| **Plausible** | `window.plausible` | Use `plausibleEvent()`. `window.plausible` does not exist until consent, so a direct call throws before it. After a withdrawal Plausible drops direct calls too, logging `Ignoring Event: transformRequest`. |
+| **Amplitude** | `window.amplitude` | Use `amplitudeTrack()` and the other helpers. With the CDN, `amplitude` does not exist until consent; with `npm`, Amplitude holds calls made to your import before consent and sends them once it starts, so do not call it directly. After a withdrawal Amplitude drops direct `track()` calls, but `setUserId()`, `reset()` and similar calls write its cookie again; the helpers drop those. |
 
 ### Testing your integration
 

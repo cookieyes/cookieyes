@@ -6,6 +6,7 @@
     "google-consent-mode",
     "--- Ready-made integrations ---",
     "ahrefs-analytics",
+    "amplitude",
     "ga4",
     "google-tag-manager",
     "google-ads",
@@ -15,10 +16,14 @@
     "microsoft-uet",
     "microsoft-clarity",
     "mixpanel",
+    "plausible-analytics",
     "posthog",
+    "reddit-pixel",
     "segment",
+    "sentry",
     "tiktok-pixel",
     "vercel-analytics",
+    "vercel-speed-insights",
     "--- Build your own ---",
     "custom-integration"
   ]

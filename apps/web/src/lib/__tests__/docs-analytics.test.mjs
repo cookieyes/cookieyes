@@ -29,16 +29,6 @@ describe("trackDocsEvent", () => {
     ]);
   });
 
-  it("sends the default-action event with only the action", () => {
-    const { gtag, calls } = fakeGtag();
-    trackDocsEvent(
-      "docs_default_action_set",
-      { action: "claude", page_path: "/docs/x", framework: "react" },
-      { granted: true, gtag },
-    );
-    assert.deepEqual(calls, [["event", "docs_default_action_set", { action: "claude" }]]);
-  });
-
   it("sends nothing when analytics is not granted", () => {
     const { gtag, calls } = fakeGtag();
     trackDocsEvent("docs_markdown_action", params, { granted: false, gtag });

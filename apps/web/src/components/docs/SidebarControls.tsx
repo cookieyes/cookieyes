@@ -17,7 +17,6 @@ import {
   type Framework,
   frameworkOf,
 } from "@/lib/framework-docs";
-import { VersionSelect } from "./VersionSelect";
 
 /**
  * Remembers the framework a reader last chose, so `/docs` links from the landing page and
@@ -119,8 +118,6 @@ interface SidebarControlsProps {
    * it does not, such as a JavaScript reader leaving a React hooks page.
    */
   available: Record<Framework, string[]>;
-  /** The published version of each framework's package, shown in the version select. */
-  versions: Record<Framework, string>;
 }
 
 /**
@@ -131,16 +128,18 @@ interface SidebarControlsProps {
  * Absent across the changelog, where the sidebar is a list of releases rather than the
  * docs tree and no page varies by framework. The whole controls block, switcher included,
  * is hidden for that section.
+ *
+ * No version select, although the design draws one under the switcher: there are no
+ * versioned docs, so it could only list the current version and switch nothing. An
+ * earlier version of the site shipped one and dropped it for the same reason.
  */
-export function SidebarControls({ available, versions }: SidebarControlsProps) {
+export function SidebarControls({ available }: SidebarControlsProps) {
   const pathname = usePathname();
   if (pathname.startsWith("/docs/changelog")) return null;
-  const framework = frameworkOf(pathname) ?? DEFAULT_FRAMEWORK;
 
   return (
     <div className="cy-doc-sb-controls">
       <PackageSwitcher available={available} />
-      <VersionSelect version={versions[framework]} />
       <div className="cy-doc-sb-rule" aria-hidden="true" />
     </div>
   );

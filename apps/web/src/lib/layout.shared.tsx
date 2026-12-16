@@ -9,8 +9,7 @@ import { Wordmark } from "@/components/Wordmark";
  * Integrations, Changelog. DocsHeader arranges them; this only declares them.
  *
  * No version badge: the design carried a "v1.4 stable" pill in an earlier revision
- * and dropped it in the current one (its .ver-badge rule is now dead CSS). The
- * sidebar's Version select is a separate control (see VersionSelect).
+ * and dropped it in the current one (its .ver-badge rule is now dead CSS).
  */
 export function baseOptions(): BaseLayoutProps {
   return {

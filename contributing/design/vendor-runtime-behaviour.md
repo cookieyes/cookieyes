@@ -1,6 +1,6 @@
 # Vendor behaviour the integrations rely on
 
-Eight integrations in `@cookieyes/scripts` depend on how the vendor's script behaves today, not
+The integrations below, in `@cookieyes/scripts`, depend on how the vendor's script behaves today, not
 only on a documented API. If the vendor changes that behaviour, the
 integration keeps passing its tests (they use a stub, not the vendor's script) while the real
 vendor keeps tracking after the visitor said no. Re-check both against the live script before a
@@ -209,6 +209,55 @@ each `POST /wa/` body (gzip, then base64) must show `pids: []` and `hem: null`. 
 partner id or a hash means LinkedIn now keeps them in memory, and the withdrawal needs a reload.
 Also check that `insight.min.js` is still the full script, not a loader.
 
+## Reddit Pixel (`sdk/scripts/src/reddit-pixel.ts`)
+
+`rdt` accepts four commands, `init`, `track`, `disableFirstPartyCookies` and
+`enableFirstPartyCookies`: the script has no consent or stop command. The `optOut` init option only
+adds `opt_out=1` to each event; sending, cookies and page scanning go on. The behaviour below comes
+from `pixel.js` and a closed browser lab.
+
+**What we rely on.** `pixel.js` adds `sendEvent` to whatever `window.rdt` is, then sends the calls
+in `window.rdt.callQueue`; with no queue it throws there and starts nothing. Every send, from our
+helper, site code, events set up in Reddit's Events Manager and its page scanner, goes through
+`window.rdt`, so swapping it for an empty function stops all of them: after the swap, route changes,
+typed and pasted emails, dashboard clicks and direct calls sent nothing. A reference to the real
+`rdt` kept elsewhere still sends and can rewrite cookies. The stand-in must stay empty: one that
+copies `sendEvent` and `config` silences the page errors, but lets the scanner write `_rdt_em` again
+after the deletion. `disableFirstPartyCookies` deletes the cookies and stops writing them; it only
+works when called on the real `rdt`, so it goes first. Removing the script tag changes nothing. The
+script keeps running after the swap: its timers and scanner throw `window.rdt.sendEvent is not a
+function` and `Cannot set properties of undefined (setting 'auto_em')` where dashboard events or
+automatic matching are set up. Loading `pixel.js` a second time doubles every dashboard event, so a
+re-grant puts the real `rdt` back and calls `enableFirstPartyCookies`. The cookies `_rdt_uuid`,
+`_rdt_cid`, `_rdt_em` and `_rdt_pn` are written for 90 days on the widest parent domain, Secure and
+SameSite=Strict; `_rdt_cfg` stays in sessionStorage after the cookies are turned off. When `fetch`
+fails, an event is sent again as a `GET alb.reddit.com/rp.gif` image, so blocking `fetch` does not
+stop it. `dpm`, `dpcc` and `dprc` passed to `init` go with every event. The script reads no Global
+Privacy Control or Do Not Track signal.
+
+**What the pixel collects by itself.** On start it fetches its config from
+`pixel-config.reddit.com`. The config can switch on automatic matching, which reads email addresses
+and phone numbers from shown text, prefilled, typed, pasted, hidden and password fields, and sends
+them hashed with the next event; no init option turns it off. Every event carries the page address,
+keeping only the `rdt_cid` and `utm_*` parameters, and the previous page address; the config can add
+the page title, description, Open Graph and structured data. Before consent nothing is stored, but a
+pixel started on the page after an ad landing, reached by a full page load, reads the click id from
+the referrer and stores `_rdt_cid`; after a client-side route change it is lost. Reddit's servers
+answer events with a third-party `rbu` cookie on `.reddit.com` for 390 days (seen on live sites, not
+in the lab).
+
+**Last checked:** December 2026, in `pixel.js` (build `rdt_ee540af4`) and in a closed browser lab in
+Chrome with a made-up pixel id, every Reddit request answered locally, the deciding runs repeated in
+a fresh session, then through the built integration with the real `pixel.js`, every dashboard
+feature on: nothing before consent, nothing after a withdrawal, exactly one event per action after a
+re-grant. Not checked against Reddit's servers: what they do with `opt_out`, Limited Data Use and
+the hashed values.
+
+**How to re-check.** On a page with a placeholder pixel id and Reddit's requests answered locally,
+give consent, then run the integration's withdrawal and change the route, type an email into a
+field, and call `window.rdt("track", "Purchase")`. No request may reach `alb.reddit.com`, and no
+`_rdt_` cookie may come back. Then re-grant and click once: exactly one event per action.
+
 ## Vercel Web Analytics (`sdk/scripts/src/vercel-analytics.ts`)
 
 The site loads Vercel's script with Vercel's own `@vercel/analytics` package; the integration only
@@ -246,3 +295,261 @@ inject with `beforeSend: () => null`, then call `history.pushState` to a new pat
 `va("event", { name: "x" })`: no request may reach `/_vercel/insights/view` or `/event`. Swap in
 `(e) => e` and repeat: both are sent. Also check that the npm package still never sends
 `enableCookie`.
+
+## Vercel Speed Insights (`sdk/scripts/src/vercel-speed-insights.ts`)
+
+The site loads Vercel's script with Vercel's own `@vercel/speed-insights` package; the integration
+only answers `speedInsightsBeforeSend`. `beforeSend` is documented by Vercel; the details below are
+not.
+
+**What we rely on.** The hosted `script.js` (script version 0.1.3) is served at
+`/_vercel/speed-insights/script.js` and sends to `/_vercel/speed-insights/vitals`; a Next.js app
+built on Vercel gets a random path instead, such as `/4b2ba749ad03c978/script.js` and `.../vitals`.
+It calls the current `beforeSend` for each report at the
+moment it sends, with `{ type: "vital", url, route, navigationType }` and no metric name, and drops
+the report when it returns any falsy value. A `beforeSend` that throws does not drop: the batch is
+kept and sent later. An async `beforeSend` gates nothing, because a promise is truthy. Only the
+returned `url` is used. It keeps one `beforeSend`, and a later registration replaces it without a
+signal; the package's `injectSpeedInsights()` registers it only when it adds the script, so a
+second call changes nothing. Nothing unloads the script and nothing else stops it, so `beforeSend`
+is the only stop. It sets no cookie and writes no localStorage, sessionStorage or IndexedDB. The
+production script exits at once when `navigator.webdriver` is set or the user agent contains
+`Headless`; the development script never sends and does not log dropped reports.
+
+**Why the gate stays closed until the next page load.** Reports measured while the gate is closed
+but not yet sent stay in the script and go out once it opens again. With no flush during a
+withdrawal (no tab hide, no 30-second timer, no page leave), the first request after a new grant
+carried an in-app route the visitor opened only while consent was off. No clean way to empty the
+script at withdrawal was found, so the integration keeps the gate closed for the rest of the page.
+The engine calls `silence()` on a withdrawal and also when the SDK is stopped for a restart, so the
+integration closes the gate only when consent is really off.
+
+**The page where the visitor accepts.** Started after a grant in the middle of a page, the script
+reports the past: TTFB and FCP at once, then LCP, CLS and INP at the next tab hide or page leave.
+INP covers the page's first input and slow inputs made before the start: their duration, pointer or
+keyboard, and for typing the field's selector, never the keys. The integration cannot filter this,
+because `beforeSend` is not told which metric it judges; the docs say so instead.
+
+**Last checked:** December 2026, first in a local browser lab (the hosted script, unchanged, served
+from a local stand-in to Chrome 158, repeated with a second, independent set of scripts), then live
+on a Vercel deployment of a Next.js 16.5 app with `@vercel/speed-insights/next` 2.1.1 and the built
+integration, in Chrome with `navigator.webdriver` and the user agent overridden. Live: nothing before
+a decision; reports after accepting; none after a withdrawal, nor after accepting again on the same
+page, while the same flush triggers did send with consent; reports again after a reload, with
+`route: "/blog/[slug]"` on a dynamic page. No `Set-Cookie` on the script or `vitals` responses, no
+browser storage. Speed Insights was not enabled in that project, yet both paths answered 200; the
+dashboard was not checked. Not checked in Firefox or Safari.
+
+**How to re-check.** On a page with the hosted script, override `navigator.webdriver`, register
+`beforeSend: () => null` and switch to another tab: no request may reach `vitals`. Swap in `(d) => d`, click once and switch tabs again: only
+reports measured after the swap are sent.
+
+## Plausible Analytics (`sdk/scripts/src/plausible.ts`)
+
+The integration loads Plausible's per-site `pa-…` script, or calls the site's own
+`@plausible-analytics/tracker` package, and passes `init` a `transformRequest` gate.
+`transformRequest` is documented by Plausible; the details below are not.
+
+**What we rely on.** The per-site script starts nothing until `plausible.init()` is called: it only
+exposes `init`, and starts by itself only when Plausible's inline snippet stored options in
+`plausible.o`. Once `window.plausible.l` is set it skips any later `init`, so with Plausible's own
+snippet left on the page our `init`, and our gate, would be skipped; the integration refuses to
+start then. The npm package's `init` throws on a second call. Every page view, outbound link,
+file download, form submission, tagged event and custom event passes through `transformRequest`
+and is dropped, with `Ignoring Event: transformRequest` logged, when it returns a falsy value.
+Engagement events (scroll depth and time on page, sent when the tab is hidden or loses focus and at
+each in-app page change) do not: `engagement.js` sends them directly. They stop only while the
+current page view is marked ignored: a page view dropped by `transformRequest` sets
+`currentEngagementIgnored`, and no engagement is sent until a page view goes through again. Calling
+`track("pageview")` first sends one engagement for the time measured so far, then marks the page
+ignored. So withdrawal closes the gate and calls `track("pageview", {})` once, and a re-grant counts
+again from the next page view, with nothing from the withdrawn time. Removing the script tag stops
+nothing: the history patch, the click, submit, scroll, visibility and focus listeners and the
+`ResizeObserver` stay. Plausible's inline snippet queues calls in `plausible.q` and the script sends
+them when it starts, so the integration never creates `window.plausible` before consent. Options
+passed to `init` override the per-site script's built-in settings (`endpoint`, `outboundLinks`,
+`fileDownloads`, `formSubmissions`), except `domain`; the built-in `endpoint` is Plausible's own, so
+a proxied script needs `endpoint`. Plausible writes no cookie, localStorage, sessionStorage or
+IndexedDB; it only reads `localStorage.plausible_ignore`. It reads no Global Privacy Control or Do
+Not Track signal, and ignores `localhost` and browsers with `navigator.webdriver` unless
+`captureOnLocalhost` is set.
+
+**What Plausible collects by itself.** Each event carries the full page address, query string and
+hash included (Plausible drops most query parameters on its server), the full referrer and the
+domain. Engagement adds scroll depth and engaged time, read from the viewport height, scroll
+position and document height. No screen size. Plausible counts visitors on its servers from a
+daily salted hash of IP address, user agent and domain. Outbound link clicks, file downloads and
+form submissions follow the site's Plausible settings or the `init` options; elements with a
+`plausible-event-name=` class send tagged events in every setup.
+
+**Last checked:** December 2026, in the tracker source (`tracker/src` on GitHub, last changed in
+August 2026, tracker version 37) and the npm package 0.4.7, then in a closed browser lab in headless
+Chrome with `navigator.webdriver` overridden and every Plausible request answered locally, through
+the built integration: once with plausible.io's own per-site script (downloaded on 11 December 2026
+and served under a made-up id), once with the npm package. Both runs: nothing before consent (no
+script, no `window.plausible`, the npm package not downloaded); after accepting, one page view, then
+page views, outbound links, downloads, tagged events, form submissions, custom events and
+engagement; at a withdrawal after 3.2 s on the page, exactly one engagement event and no page view;
+while withdrawn, nothing through 6.4 s, two tab hides, a scroll, a route change, outbound, download
+and tagged clicks, a form submit, `plausibleEvent` and a direct `window.plausible()` call; after
+accepting again on the same page, nothing until the next route change, which sent one page view,
+then engagement resumed; an SDK restart with consent still granted sent nothing and loaded and
+initialised nothing again. No cookie or storage from Plausible at any point. Not checked: Firefox
+and Safari, real tab switches (visibility was simulated), and whether Plausible's servers set
+cookies.
+
+**How to re-check.** On a page served from a real hostname, with `navigator.webdriver` overridden
+(or `captureOnLocalhost: true`) and `/api/event` answered by a local stub, load the current `pa-…`
+script and call `plausible.init({ transformRequest: (p) => (window.gate ? p : null) })` with
+`window.gate = true`. Scroll and wait 3 s, then set `window.gate = false` and call
+`plausible("pageview")`: at most one `engagement` request may follow. Wait 3 s, hide and show the
+tab, scroll, `history.pushState` to a new path and call `plausible("x")`: no request may reach the
+stub. Set `window.gate = true` and push another path: exactly one `pageview`. If engagement events
+keep arriving after the gate closes, the stop no longer works. Also check that a second
+`plausible.init()` still does nothing while `window.plausible.l` is set.
+
+## Amplitude (`sdk/scripts/src/amplitude.ts`)
+
+The integration loads Amplitude's Browser SDK 2 from the versioned CDN file
+`analytics-browser-2.52.0-min.js.gz`, or from the site's own `@amplitude/analytics-browser`. The
+CDN file is byte-identical to the npm build `lib/scripts/amplitude-min.js`, and its sha384 hash is
+the one in Amplitude's own snippet for that version. The behaviour below comes from the 2.52.0
+and 2.53.0 sources and a closed browser lab.
+
+**What we rely on.** `init` writes the `AMP_<first 10 characters of the key>` cookie (device ID,
+session, `optOut`, 365 days, on the widest writable parent domain) even with `optOut: true`, so
+the integration never calls `init` without consent. A stored `optOut` wins at the next `init`
+unless `init` passes `optOut`, so the integration always passes `optOut: false`. At `init`
+Amplitude sends the events it finds in localStorage `AMP_unsent_<key10>` without checking its
+opt-out, and it reuses the device ID of an opted-out record; the integration keeps what Amplitude
+stored only when the identity record exists and is not opted out, and otherwise deletes it all.
+`setOptOut(true)` drops new events when they are dispatched, but events already accepted are
+still processed and sent, and that writes the cookie and `AMP_unsent_` again after a cleanup in
+the same tick; `flush()` settles once they are sent, so the integration deletes everything once
+more then, and only then reloads with `reloadOnRevoke`. Opted out, the automatic plugins keep
+writing: route changes rewrite `AMP_URL_INFO` and `AMP_PAGE_VIEW`, and an automatic event after
+the 30-minute session ends rewrites the cookie. `remove(name)` stops them; the 11 names come from
+`browser-client.js`, and Amplitude logs a warning for each one that was never added (6 with the
+default settings). They cannot be added back, because their factories are not exported, so a
+re-grant calls `reset()` and `setOptOut(false)` and adds the site's own plugins again; automatic
+tracking returns on the next page load. Removed and added again, the Session Replay plugin picks
+up the new device ID; after `reset()` alone it kept the old one. `setUserId()`, `setDeviceId()`,
+`reset()` and `extendSession()` write the cookie even while opted out, so after a withdrawal only
+the helpers are safe. The CDN script copies the SDK onto the existing `window.amplitude` object
+and runs its `_q` when `invoked` is set; it reads `_iq` too. Deleting the `AMP_diagnostics_<key10>`
+database waits while Amplitude keeps it open, and completes when the page unloads. Nothing in the
+SDK reads Do Not Track, Global Privacy Control, `navigator.webdriver` or a headless user agent.
+
+**What Amplitude collects by itself.** With no options: page views on the first page and on every
+URL change, sessions, form starts and submits, file downloads, and campaign attribution (UTM tags
+and click IDs such as `gclid`, kept in the `AMP_MKTG_<key10>` cookie for 365 days). Each event
+carries the page URL and `ip: "$remote"` unless `trackingOptions.ipAddress` is `false`. Remote
+configuration is on by default: every `init` fetches `sr-client-cfg.amplitude.com/config/<key>`,
+and the project's settings can turn on more autocapture and Session Replay, or loosen replay
+masking, without a deploy (`remoteConfig: { fetchRemoteConfig: false }` turns that off). Session
+Replay records nothing unless `sampleRate` or the project setting turns it on; at opt-out it
+uploads once more what it recorded with consent.
+
+**Last checked:** 11 December 2026, in the 2.52.0 npm tarball and CDN file and the 2.53.0
+sources, and in a closed browser lab: system Chrome, headless, the built integration bundled with
+the built core, the real CDN file, a made-up key, every Amplitude request answered locally.
+Nothing before consent. Accept: one script, the cookie and the first events. Withdrawal: an event
+accepted in the same tick was sent once, then no `AMP_` cookie, local or session storage entry
+remained; route changes, form typing, helper calls and a simulated session expiry (`Date.now`
+moved 31 minutes ahead) wrote and sent nothing. Re-grant on the same page: a new device ID, no
+user ID, no second script, one event per helper call. With `reloadOnRevoke` the reloaded page held
+nothing, the diagnostics database included. A leftover `AMP_unsent_` with no identity record, or
+with an opted-out one, was not sent on the next page; a consented visitor's was. A restart with
+consent still granted loaded and initialised nothing twice. Session Replay uploaded once at
+withdrawal, nothing while withdrawn, and with the new device ID after a re-grant. The npm path
+(the package's own build loaded as a module) behaved the same. Not checked: Amplitude's servers,
+an EU key, Firefox and Safari.
+
+**How to re-check.** On a page with a made-up key and every `*.amplitude.com` request answered
+locally, accept, then call `amplitudeTrack()` and withdraw in the same tick. A second later no
+`AMP_` cookie or storage entry may remain. Change the route, type into a form, call the helpers
+and move `Date.now` 31 minutes ahead: no request and no write. Re-grant and call `amplitudeTrack()`
+once: one event with a new device ID and no second script. Before bumping the pinned version,
+check the plugin names in its `browser-client.js` and the integrity hash in its snippet against
+the downloaded file.
+
+## Sentry (`sdk/scripts/src/sentry.ts`)
+
+The site starts Sentry with its own `Sentry.init`; `sentryOptions()` adds consent gates to the
+options, and `sentry()` and `sentryReplay()` open and close them. The hooks are documented Sentry
+options; the details below are not.
+
+**What we rely on.** `beforeSend`, `beforeBreadcrumb`, `beforeSendLog` and `beforeSendMetric` are
+read from the client's options for each item, and `null` drops it; `tracesSampler` is called for
+each new root span, and adding one turns tracing on, so it is added only when the site set
+`tracesSampler` or `tracesSampleRate`. The tracing integrations (`browserTracingIntegration` in
+10.67, `fetchTracingIntegration` and `xhrTracingIntegration` in 11) keep a reference to
+`tracePropagationTargets` and match every request against that same array, so emptying and
+refilling our array switches the `sentry-trace` and `baggage` headers. A list replaces Sentry's
+same-origin default; `/^\//` reproduces it, because Sentry also matches a same-origin request's
+path. `integrations` given as a function receives Sentry's defaults, and Sentry runs `setup` and
+then `afterAllSetup` in list order, so our integration, placed last, gets the client and sees
+Replay's sampling decision. `client.on("beforeEnvelope")` is called with the envelope that is then
+sent: replacing its item list changes what is sent, and an envelope left empty is not sent. While
+the gate is closed this drops what no hook can: `session` and `sessions` (`beforeSendSession` cannot
+drop), `client_report`, and `span`, `transaction`, `profile` and `profile_chunk` items of a trace
+sampled before a withdrawal; in the lab a click after the withdrawal added a `Click` and a `Layout
+shift` span to the page-load trace. Replay calls the transport directly and never reaches this
+hook. `dataCollection`, IP inference (`infer_ip`), `sendClientReports` and the integration list
+are fixed when the client is built; a field left out of a given `dataCollection` means "collect
+everything" in 10.67 and 11. In 10.67, `httpContextIntegration` ignores `dataCollection` and puts
+the full URL, `Referer` and `User-Agent` on every error event, so `beforeSend` strips them itself.
+`BrowserSession` added with `client.addIntegration` after start runs as on a fresh page: a session
+is started and sent once the page is idle. It defaults to `lifecycle: "route"` in 10.67 (a new
+session on every route change) and `"page"` in 11; both send again when the user id changes.
+Replay added with `client.addIntegration` reads `replaysSessionSampleRate` and
+`replaysOnErrorSampleRate` from the client options and samples; `getRecordingMode()` returns the
+decision. `stop({ flush: false })` (10.67 and later) stops without the final upload and deletes
+`sentryReplaySession`; `start()` and `startBuffering()` begin a new recording with a new id and
+ignore the sample rates. A second `replayIntegration()` instance throws, so a re-grant reuses the
+first.
+
+**What Sentry collects by itself.** An error report carries the user set with `setUser`, the page
+address with its query, `User-Agent`, breadcrumbs (console lines, clicks, fetches, navigation) and,
+when `dataCollection.userInfo` is on (the 11 default), an instruction to Sentry's servers to infer
+the IP address. A session carries the user id and, with `userInfo`, the IP placeholder. Spans carry
+the address and web vitals. Replay records the page with text and inputs masked by default and
+keeps `sentryReplaySession` in sessionStorage. The first replay upload after a grant in the middle
+of a page holds `performanceSpan` entries measured before consent: the page-load navigation with
+its full address, resource timings, and LCP, CLS and INP. Replay's only filter,
+`beforeAddRecordingEvent`, is an option of `replayIntegration()`; reaching it on the site's
+instance needs Sentry's private `_initialOptions`, so the integration does not filter and the docs
+say so. In the lab, a filter set there that drops `performanceSpan` events starting before the
+grant removed the navigation and web-vital entries in both versions. On a page that started with
+consent, counts of items dropped while consent was off go out in a `client_report` after a new
+grant (seen: one span). The feedback widget sends a `feedback` envelope when the visitor submits
+it, consent or not.
+
+**Last checked:** December 2026, against `@sentry/browser` 11.26.0 and 10.67.0 from npm, in a
+closed browser lab (Chrome 158 headless, made-up DSN, every ingest request answered locally), with
+the built `sentryOptions()` and the built integrations in two separate bundles, in `"stop"` and
+`"minimal"` mode. In both versions: before consent nothing was sent in `"stop"` mode, and in
+`"minimal"` mode only error events without user, query string, fragment, headers or breadcrumbs,
+with `infer_ip: "never"`; no session, client report, span, transaction or replay, no
+`sentry-trace` header and nothing stored. A grant in the middle of the page sent the visit report,
+errors, spans (11) or a transaction (10.67), logs, metrics and replay uploads, and added the
+headers. With consent stored on an earlier page, the error thrown right after `Sentry.init`, before
+any CookieYes code ran, and the page-load trace were sent. After a withdrawal no request was sent
+while the page changed route, changed the user, clicked, threw and hid the tab; in 10.67 Sentry
+tried to send three visit reports in that time, and the envelope filter dropped them. In
+`"minimal"` mode a
+page that started without consent went on sending stripped errors, and one that started with
+consent sent none. A new grant resumed everything with a new replay id. Also checked in a
+Next.js 16.2.11 app (Turbopack) with `@sentry/nextjs` 11.26.0, a wizard-style
+`instrumentation-client` and the packed packages: the same results, including the
+`instrumentation-client` error of a returning visitor. Not checked: what Sentry's servers do with
+`infer_ip: "never"`, Firefox and Safari, profiling, the feedback widget and the Loader Script.
+
+**How to re-check.** On a page with a made-up DSN and Sentry's ingest answered locally, start Sentry
+with `sentryOptions()` and the CookieYes runtime with `sentry()` and `sentryReplay()`, with tracing,
+Replay and a release set. Before consent, throw an error, click, fetch a same-origin URL and hide
+the tab: no ingest request in `"stop"` mode, and only error events without `user`, query string,
+headers or breadcrumbs, with `infer_ip: "never"`, in `"minimal"` mode; no `sentry-trace` header on
+the fetch. Accept: a session, the error, spans or a transaction, and replay uploads. Withdraw, then
+change the route, change the user with `setUser`, click, throw and hide the tab: no ingest request
+(`"stop"`) and `sentryReplaySession` gone. Accept again: everything resumes with a new replay id.

@@ -71,7 +71,7 @@ describe("AI coding assistants page", () => {
   const shared = read("content/shared/ai-agents.mdx");
 
   it("mentions the assistant links and the .md addresses", () => {
-    for (const name of ["ChatGPT", "Claude", "T3 Chat", "v0", "Cursor"]) {
+    for (const name of ["ChatGPT", "Claude", "v0", "Cursor"]) {
       assert.ok(shared.includes(name), `missing ${name}`);
     }
     assert.match(shared, /Add `\.md` to any docs address/);

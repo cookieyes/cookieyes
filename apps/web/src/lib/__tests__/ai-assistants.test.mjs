@@ -24,10 +24,10 @@ describe("assistant list", () => {
     assert.equal(LIVE_ORIGIN, LIVE_SITE_URL);
   });
 
-  it("lists ChatGPT, Claude, T3 Chat, v0 and Cursor in that order", () => {
+  it("lists ChatGPT, Claude, v0 and Cursor in that order", () => {
     assert.deepEqual(
       ASSISTANTS.map((a) => a.id),
-      ["chatgpt", "claude", "t3", "v0", "cursor"],
+      ["chatgpt", "claude", "v0", "cursor"],
     );
   });
 
@@ -48,13 +48,13 @@ describe("assistant list", () => {
 
   it("keeps list order and drops switched-off entries", () => {
     const all = assistantsFor("react").map((a) => a.id);
-    assert.deepEqual(all, ["chatgpt", "claude", "t3", "v0", "cursor"]);
+    assert.deepEqual(all, ["chatgpt", "claude", "v0", "cursor"]);
     assert.deepEqual(
       assistantsFor(
         "react",
         ASSISTANTS.map((a) => (a.id === "claude" ? { ...a, enabled: false } : a)),
       ).map((a) => a.id),
-      ["chatgpt", "t3", "v0", "cursor"],
+      ["chatgpt", "v0", "cursor"],
     );
   });
 });
@@ -94,7 +94,7 @@ describe("buildAssistantUrl", () => {
 
   it("accepts a root-relative address", () => {
     assert.match(
-      promptOf(byId("t3"), { ...input, mdUrl: "/docs/react/a.md" }),
+      promptOf(byId("chatgpt"), { ...input, mdUrl: "/docs/react/a.md" }),
       /Read https:\/\/developers\.cookieyes\.com\/docs\/react\/a\.md\. /,
     );
   });

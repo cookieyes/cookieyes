@@ -20,20 +20,26 @@ const GLYPH_MASK: Record<string, string> = {
   "google-ads": "google-ads.svg",
   "ahrefs-analytics": "ahrefs.svg",
   matomo: "matomo.svg",
+  "plausible-analytics": "plausible-analytics.svg",
   "vercel-analytics": "vercel-analytics-light.svg",
-  posthog: "posthog.svg",
+  posthog: "posthog-light.svg",
   mixpanel: "mixpanel-light.png",
   segment: "segment.svg",
   hotjar: "hotjar.svg",
-  "microsoft-clarity": "microsoft-clarity.svg",
+  "microsoft-clarity": "clarity-color.png",
+  sentry: "sentry-light.svg",
+  "vercel-speed-insights": "vercel-analytics-light.svg",
   "meta-pixel": "meta.svg",
   "tiktok-pixel": "tiktok-pixel-light.svg",
   "microsoft-uet": "microsoft-uet.svg",
+  "google-maps": "google-maps.svg",
 };
 
 /**
  * Drawn here because the logo folder has no single-colour mark for them: LinkedIn's file sits
- * on a white square, which a mask turns into a plain block.
+ * on a white square, Reddit's on a white circle and YouTube's play button is white, which a
+ * mask turns into a plain block.
+ * Amplitude has no file, so it gets the same plain chart as its card (see IntegrationLogo).
  */
 const GLYPH_PATH: Record<string, ReactNode> = {
   "google-consent-mode": (
@@ -49,17 +55,21 @@ const GLYPH_PATH: Record<string, ReactNode> = {
       fill="currentColor"
     />
   ),
+  "reddit-pixel": <path d="M12 0C5.373 0 0 5.373 0 12c0 3.314 1.343 6.314 3.515 8.485l-2.286 2.286C.775 23.225 1.097 24 1.738 24H12c6.627 0 12-5.373 12-12S18.627 0 12 0Zm4.388 3.199c1.104 0 1.999.895 1.999 1.999 0 1.105-.895 2-1.999 2-.946 0-1.739-.657-1.947-1.539v.002c-1.147.162-2.032 1.15-2.032 2.341v.007c1.776.067 3.4.567 4.686 1.363.473-.363 1.064-.58 1.707-.58 1.547 0 2.802 1.254 2.802 2.802 0 1.117-.655 2.081-1.601 2.531-.088 3.256-3.637 5.876-7.997 5.876-4.361 0-7.905-2.617-7.998-5.87-.954-.447-1.614-1.415-1.614-2.538 0-1.548 1.255-2.802 2.803-2.802.645 0 1.239.218 1.712.585 1.275-.79 2.881-1.291 4.64-1.365v-.01c0-1.663 1.263-3.034 2.88-3.207.188-.911.993-1.595 1.959-1.595Zm-8.085 8.376c-.784 0-1.459.78-1.506 1.797-.047 1.016.64 1.429 1.426 1.429.786 0 1.371-.369 1.418-1.385.047-1.017-.553-1.841-1.338-1.841Zm7.406 0c-.786 0-1.385.824-1.338 1.841.047 1.017.634 1.385 1.418 1.385.785 0 1.473-.413 1.426-1.429-.046-1.017-.721-1.797-1.506-1.797Zm-3.703 4.013c-.974 0-1.907.048-2.77.135-.147.015-.241.168-.183.305.483 1.154 1.622 1.964 2.953 1.964 1.33 0 2.47-.81 2.953-1.964.057-.137-.037-.29-.184-.305-.863-.087-1.795-.135-2.769-.135Z" fill="currentColor" />,
+  amplitude: (
+    <path
+      d="M3 3v18h18M7 15l4-4 3 3 6-6"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  ),
   youtube: (
     <path
       fillRule="evenodd"
       d="M5 4.5h14A3.5 3.5 0 0 1 22.5 8v8a3.5 3.5 0 0 1-3.5 3.5H5A3.5 3.5 0 0 1 1.5 16V8A3.5 3.5 0 0 1 5 4.5Zm5 4.2v6.6l5.6-3.3L10 8.7Z"
-      fill="currentColor"
-    />
-  ),
-  "google-maps": (
-    <path
-      fillRule="evenodd"
-      d="M12 1.5a7.5 7.5 0 0 0-7.5 7.5c0 5.6 7.5 13.5 7.5 13.5s7.5-7.9 7.5-13.5A7.5 7.5 0 0 0 12 1.5Zm0 10.2a2.7 2.7 0 1 0 0-5.4 2.7 2.7 0 0 0 0 5.4Z"
       fill="currentColor"
     />
   ),

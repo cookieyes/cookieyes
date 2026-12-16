@@ -799,14 +799,17 @@
    and the mobile drawer all render the same element, so the three never disagree.
 
    Techniques are matched per asset:
-     - flat mask + brand hex   : ga4, google-tag-manager, hotjar
-     - flat mask + currentColor: google-ads, segment
+     - flat mask + brand hex   : hotjar
+     - flat mask + currentColor: segment
      - positioned background   : meta-pixel (not a flat silhouette)
-     - plain background image  : posthog, microsoft-clarity, matomo, microsoft-uet,
-                                 linkedin-insight (multi-colour marks)
-     - one image per theme     : ahrefs-analytics, tiktok-pixel, mixpanel, vercel-analytics
-     - inline SVG in the brand colour: google-consent-mode, youtube, google-maps; the
-                                 custom-integration mark takes the surrounding ink
+     - plain background image  : ga4, google-tag-manager, google-ads, microsoft-clarity,
+                                 matomo, microsoft-uet, linkedin-insight, reddit-pixel
+                                 (multi-colour marks), plausible-analytics, youtube,
+                                 google-maps
+     - one image per theme     : ahrefs-analytics, tiktok-pixel, mixpanel, vercel-analytics,
+                                 vercel-speed-insights, sentry, posthog
+     - inline SVG in the brand colour: google-consent-mode; the custom-integration and
+                                 amplitude marks take the surrounding ink
 
    Brand hexes are fixed in both themes, never a --cy-doc-* token: a brand mark that flips
    with the colour scheme stops being the brand mark. */
@@ -827,10 +830,7 @@
   height: 100%;
 }
 
-.cy-int-logo[data-cy-logo="ga4"],
-.cy-int-logo[data-cy-logo="google-tag-manager"],
 .cy-int-logo[data-cy-logo="hotjar"],
-.cy-int-logo[data-cy-logo="google-ads"],
 .cy-int-logo[data-cy-logo="segment"] {
   background-color: var(--cy-int-logo-ink, currentColor);
   background-image: none;
@@ -842,39 +842,33 @@
   -webkit-mask-size: contain;
 }
 
-.cy-int-logo[data-cy-logo="ga4"] {
-  --cy-int-logo-ink: #e37400;
-  -webkit-mask-image: url(/figma-logos/ga4.svg);
-  mask-image: url(/figma-logos/ga4.svg);
-}
-
-.cy-int-logo[data-cy-logo="google-tag-manager"] {
-  --cy-int-logo-ink: #246fdb;
-  -webkit-mask-image: url(/figma-logos/google-tag-manager.svg);
-  mask-image: url(/figma-logos/google-tag-manager.svg);
-}
-
 .cy-int-logo[data-cy-logo="hotjar"] {
   --cy-int-logo-ink: #ff3c00;
   -webkit-mask-image: url(/figma-logos/hotjar.svg);
   mask-image: url(/figma-logos/hotjar.svg);
 }
 
-/* No brand hex for these two: they take the muted canvas ink. */
-.cy-int-logo[data-cy-logo="google-ads"] {
-  --cy-int-logo-ink: var(--cy-doc-tx3);
-  -webkit-mask-image: url(/figma-logos/google-ads.svg);
-  mask-image: url(/figma-logos/google-ads.svg);
-}
-
+/* No brand hex for Segment: it takes the muted canvas ink. */
 .cy-int-logo[data-cy-logo="segment"] {
   --cy-int-logo-ink: var(--cy-doc-tx3);
   -webkit-mask-image: url(/figma-logos/segment.svg);
   mask-image: url(/figma-logos/segment.svg);
 }
 
+.cy-int-logo[data-cy-logo="ga4"] {
+  background-image: url(/figma-logos/ga4.svg);
+}
+
+.cy-int-logo[data-cy-logo="google-tag-manager"] {
+  background-image: url(/figma-logos/google-tag-manager.svg);
+}
+
+.cy-int-logo[data-cy-logo="google-ads"] {
+  background-image: url(/figma-logos/google-ads-color.svg);
+}
+
 .cy-int-logo[data-cy-logo="microsoft-clarity"] {
-  background-image: url(/figma-logos/microsoft-clarity.svg);
+  background-image: url(/figma-logos/clarity-color.png);
 }
 
 .cy-int-logo[data-cy-logo="matomo"] {
@@ -889,8 +883,20 @@
   background-image: url(/figma-logos/linkedin-insight.svg);
 }
 
-.cy-int-logo[data-cy-logo="posthog"] {
-  background-image: url(/figma-logos/posthog.svg);
+.cy-int-logo[data-cy-logo="reddit-pixel"] {
+  background-image: url(/figma-logos/reddit-pixel.svg);
+}
+
+.cy-int-logo[data-cy-logo="plausible-analytics"] {
+  background-image: url(/figma-logos/plausible-analytics.svg);
+}
+
+.cy-int-logo[data-cy-logo="youtube"] {
+  background-image: url(/figma-logos/youtube.svg);
+}
+
+.cy-int-logo[data-cy-logo="google-maps"] {
+  background-image: url(/figma-logos/google-maps.svg);
 }
 
 /* meta-infinity.png is not a flat silhouette: a mask would show a blank shape. */
@@ -900,7 +906,7 @@
   background-size: 148%;
 }
 
-/* Ahrefs, TikTok, Mixpanel and Vercel ship a light and a dark mark. */
+/* Ahrefs, TikTok, Mixpanel, Vercel, Sentry and PostHog ship a light and a dark mark. */
 .cy-int-logo[data-cy-logo="ahrefs-analytics"] {
   background-image: url(/figma-logos/ahrefs-light.png);
 }
@@ -925,12 +931,30 @@
   background-image: url(/figma-logos/mixpanel-dark.png);
 }
 
-.cy-int-logo[data-cy-logo="vercel-analytics"] {
+.cy-int-logo[data-cy-logo="vercel-analytics"],
+.cy-int-logo[data-cy-logo="vercel-speed-insights"] {
   background-image: url(/figma-logos/vercel-analytics-light.svg);
 }
 
-.dark .cy-int-logo[data-cy-logo="vercel-analytics"] {
+.dark .cy-int-logo[data-cy-logo="vercel-analytics"],
+.dark .cy-int-logo[data-cy-logo="vercel-speed-insights"] {
   background-image: url(/figma-logos/vercel-analytics-dark.svg);
+}
+
+.cy-int-logo[data-cy-logo="sentry"] {
+  background-image: url(/figma-logos/sentry-light.svg);
+}
+
+.dark .cy-int-logo[data-cy-logo="sentry"] {
+  background-image: url(/figma-logos/sentry-dark.svg);
+}
+
+.cy-int-logo[data-cy-logo="posthog"] {
+  background-image: url(/figma-logos/posthog-light.svg);
+}
+
+.dark .cy-int-logo[data-cy-logo="posthog"] {
+  background-image: url(/figma-logos/posthog-dark.svg);
 }
 
 /* ── Integrations hub grid ───────────────────────────
