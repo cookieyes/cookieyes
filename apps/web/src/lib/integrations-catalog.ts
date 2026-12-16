@@ -87,9 +87,12 @@ export const CUSTOM_INTEGRATION = {
 /** Value exports of `@cookieyes/scripts` that are plumbing, not an integration. */
 export const SCRIPTS_INTERNALS: readonly string[] = ["createQueue", "flushQueue", "safeCall"];
 
-/** The vendors the SDK loads behind consent, as the blurb counts them; embeds are not vendors. */
+/**
+ * How many entries the header menu lists, embeds included, so the number above the list always
+ * matches the list. Counting script integrations alone once left it short by the embeds.
+ */
 export function integrationCount(): number {
-  return INTEGRATIONS.filter((entry) => entry.kind === "integration").length;
+  return INTEGRATIONS.length;
 }
 
 /** The entry behind an integrations page slug, or undefined for the hub and the custom page. */
