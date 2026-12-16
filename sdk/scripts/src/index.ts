@@ -8,6 +8,18 @@ export {
   amplitudeTrack,
 } from "./amplitude.js";
 export { type ClarityConfig, clarity } from "./clarity.js";
+export {
+  type CrispConfig,
+  type CrispUser,
+  crisp,
+  crispClose,
+  crispEvent,
+  crispHide,
+  crispIdentify,
+  crispOpen,
+  crispReset,
+  crispShow,
+} from "./crisp.js";
 export { type CustomScriptConfig, customScript } from "./custom-script.js";
 export {
   bootstrapGoogleConsentMode,

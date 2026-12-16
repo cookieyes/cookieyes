@@ -529,6 +529,7 @@
     "src/amplitude.ts",
     "src/clarity.ts",
     "src/cookies.ts",
+    "src/crisp.ts",
     "src/custom-script.ts",
     "src/dev-queue.ts",
     "src/google.ts",
