@@ -8,6 +8,7 @@ export {
   amplitudeTrack,
 } from "./amplitude.js";
 export { type ClarityConfig, clarity } from "./clarity.js";
+export { type CloudflareZarazConfig, cloudflareZaraz } from "./cloudflare-zaraz.js";
 export {
   type CrispConfig,
   type CrispUser,

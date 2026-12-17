@@ -528,6 +528,7 @@
     "src/ahrefs.ts",
     "src/amplitude.ts",
     "src/clarity.ts",
+    "src/cloudflare-zaraz.ts",
     "src/cookies.ts",
     "src/crisp.ts",
     "src/custom-script.ts",
