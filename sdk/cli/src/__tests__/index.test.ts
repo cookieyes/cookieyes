@@ -41,10 +41,10 @@ describe("cli entry", () => {
     expect(runInit).not.toHaveBeenCalled();
   });
 
-  it("lists vue, nuxt, astro, svelte and sveltekit among the --framework values in the help", async () => {
+  it("lists vue, nuxt, astro, svelte, sveltekit and tanstackstart among the --framework values in the help", async () => {
     await runCli("--help");
     expect(String(logSpy.mock.calls[0]?.[0])).toContain(
-      "--framework <nextjs|react|vue|nuxt|astro|svelte|sveltekit|vanilla>",
+      "--framework <nextjs|react|vue|nuxt|astro|svelte|sveltekit|tanstackstart|vanilla>",
     );
   });
 

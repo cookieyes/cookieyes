@@ -24,6 +24,7 @@ const h = vi.hoisted(() => ({
   svelteProjectPaths: vi.fn(),
   sveltekitProjectPaths: vi.fn(),
   astroProjectPaths: vi.fn(),
+  tanstackstartProjectPaths: vi.fn(),
 }));
 
 vi.mock("@clack/prompts", () => ({
@@ -56,6 +57,7 @@ vi.mock("../utils/detect-layout.js", () => ({
   svelteProjectPaths: h.svelteProjectPaths,
   sveltekitProjectPaths: h.sveltekitProjectPaths,
   astroProjectPaths: h.astroProjectPaths,
+  tanstackstartProjectPaths: h.tanstackstartProjectPaths,
 }));
 
 import { cancel, note } from "@clack/prompts";
@@ -1015,6 +1017,7 @@ describe("parseInitFlags", () => {
 
   it("accepts sveltekit as a framework", () => {
     expect(parseInitFlags(["--framework", "sveltekit"]).framework).toBe("sveltekit");
+    expect(parseInitFlags(["--framework", "tanstackstart"]).framework).toBe("tanstackstart");
   });
 
   it("accepts astro as a framework", () => {

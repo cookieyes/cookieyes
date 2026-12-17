@@ -1,7 +1,7 @@
 ---
 title: Data subject requests
 description: Show a visitor every consent record you hold about them, or delete them all, with one call each.
-frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit, astro, core]
+frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit, astro, tanstackstart, core]
 ---
 
 When someone asks to see or delete their data, the backend answers with one call. Both routes need an owner key, so set `apiKeys` first.
@@ -21,7 +21,7 @@ Generate a key of at least 32 characters, for example with `openssl rand -hex 32
 
 Records are filed under the visitor's `consentId`, a random id in their consent cookie. To let visitors quote it, show it on your privacy page or in your account settings:
 
-<Framework when="nextjs react">
+<Framework when="nextjs react tanstackstart">
 
 ```tsx title="app/your-consent-id.tsx"
 "use client";

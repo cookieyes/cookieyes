@@ -7,6 +7,8 @@
 //     ships `.svelte` files, which Node cannot load, it resolves to a file that exists instead,
 //     and `@cookieyes/sveltekit/styles-route` to a file that exports `GET`; `@cookieyes/astro/components`,
 //     which re-exports `.astro` files, resolves and every file it names exists)
+//     (`@cookieyes/tanstackstart`'s entries are loaded with `import` and only resolved for
+//     `require`, because the Start packages they import ship ES modules only)
 //   - every stylesheet sub-path resolves to a file
 //   - the copy that resolves, and the copy each sibling @cookieyes package resolves, is
 //     the tarball under test and not a registry copy of the same version
@@ -42,6 +44,12 @@ function fingerprint(entryPath, entry) {
 const SVELTE_COMPONENTS = new Set(["@cookieyes/svelte", "@cookieyes/sveltekit"]);
 /** Sub-paths that re-export `.astro` files, which only Astro's compiler can load. */
 const ASTRO_COMPONENTS = new Set(["@cookieyes/astro/components"]);
+/**
+ * Packages whose peers ship ES modules only. `@tanstack/react-start` has no `require` entry, so
+ * `require()` of any adapter entry that imports it fails however correct the adapter is; the
+ * CommonJS files are checked by resolving to a file that exists instead.
+ */
+const ESM_ONLY_PEERS = new Set(["@cookieyes/tanstackstart"]);
 const firstLine = (error) => String(error?.message ?? error).split("\n")[0];
 
 async function check(label, fn) {
@@ -102,6 +110,12 @@ for (const [name, pkg] of Object.entries(expected.packages)) {
       continue;
     }
     await check(`import ${spec}`, () => import(spec));
+    if (ESM_ONLY_PEERS.has(name)) {
+      await check(`resolve ${spec} for require`, () => {
+        if (!existsSync(require.resolve(spec))) throw new Error("resolved to a missing file");
+      });
+      continue;
+    }
     await check(`require ${spec}`, () => require(spec));
   }
 

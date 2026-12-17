@@ -1,7 +1,7 @@
 ---
 title: Google Consent Mode v2
 description: "Tell Google tags what the visitor allowed: add one default snippet, and the SDK sends every update."
-frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit, astro, core]
+frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit, astro, tanstackstart, core]
 ---
 
 Google Analytics 4, Google Ads and Google Tag Manager read consent through Google Consent Mode. It has two halves: a default that says "denied" before any Google tag runs, and an update each time the visitor decides. The SDK sends the updates on its own, on page load and on every change. You add the default.
@@ -132,6 +132,62 @@ export const handle = cookieyesHandle({ ...config, googleConsentMode: true });
 `true` uses the defaults. To change them, pass the options `bootstrapGoogleConsentMode()` takes in the other packages instead, for example `{ urlPassthrough: true }`. The option needs no extra package. With a nonce-based `script-src`, the script carries the nonce SvelteKit put on its own scripts; see [Content Security Policy](/docs/styling/csp).
 
 </Framework>
+
+<Framework when="tanstackstart">
+
+Add `<GoogleConsentMode />` to the shell of the root route from [Installation](/docs/getting-started/installation), in `<head>` and **before** `<HeadContent />`. It prints one inline script, so it runs before any Google tag, a tag a route adds through `head()` included, and before the SDK starts. The shell renders on every page, so the default is there with `ssr: false`, in SPA mode and on prerendered pages too. Everything else stays as it is:
+
+```tsx title="src/routes/__root.tsx"
+import {
+  CookieYesRoot,
+  CookieYesStyles,
+  GoogleConsentMode,
+  loadConsent,
+} from "@cookieyes/tanstackstart";
+import { createRootRoute, HeadContent, Outlet, Scripts } from "@tanstack/react-router";
+import type { ReactNode } from "react";
+import { config } from "../lib/cookieyes";
+
+export const Route = createRootRoute({
+  head: () => ({ meta: [{ charSet: "utf-8" }] }),
+  loader: () => loadConsent(config),
+  shellComponent: RootDocument,
+  component: RootComponent,
+});
+
+function RootDocument({ children }: { children: ReactNode }) {
+  return (
+    <html lang="en">
+      <head>
+        <GoogleConsentMode />
+        <HeadContent />
+        <CookieYesStyles />
+      </head>
+      <body>
+        {children}
+        <Scripts />
+      </body>
+    </html>
+  );
+}
+
+function RootComponent() {
+  const { consent } = Route.useLoaderData();
+  return (
+    <CookieYesRoot config={config} state={consent}>
+      <Outlet />
+    </CookieYesRoot>
+  );
+}
+```
+
+`<GoogleConsentMode />` takes the options `bootstrapGoogleConsentMode()` takes in the other packages, for example `<GoogleConsentMode urlPassthrough />`, and needs no extra package. With a nonce-based `script-src`, it carries the nonce you set on the router with `createRouter({ ssr: { nonce } })`; see [Content Security Policy](/docs/styling/csp).
+
+Do not load a Google tag from a route's `head()`: the SDK never gates scripts there. Load it with the integration from the next step.
+
+Load the Google tag with `defer`, not `async`. React 19 hoists an `async` script above the rest of `<head>`, so it can run before the Consent Mode default.
+
+</Framework>
 <Framework when="astro">
 
 Turn on the `googleConsentMode` option of `cookieyes()` in `astro.config.ts`. The integration then writes the default right after `<meta charset>` in every page, prerendered pages included, ahead of every other tag in `<head>`, as an inline script, so it runs before any Google tag. Keep `<meta charset>` in your layout's `<head>`. Everything else stays as it is: `<CookieYesRoot />` still renders the banner and dialogs.
@@ -219,6 +275,14 @@ The message names `@cookieyes/nextjs` for every framework. In a Svelte app, fix 
 > `[cookieyes] Google Consent Mode default was not set before init: add the <head> snippet (googleConsentModeSnippet / @cookieyes/nextjs) for correct first-paint behaviour. Falling back to a deny-by-default now.`
 
 The message names `@cookieyes/nextjs` for every framework. In a SvelteKit app, fix it by setting `googleConsentMode` on the handle in `src/hooks.server.ts`, as shown above.
+
+</Framework>
+
+<Framework when="tanstackstart">
+
+> `[cookieyes] Google Consent Mode default was not set before init: add the <head> snippet (googleConsentModeSnippet / @cookieyes/nextjs) for correct first-paint behaviour. Falling back to a deny-by-default now.`
+
+The message names `@cookieyes/nextjs` for every framework. In a TanStack Start app, fix it by rendering `<GoogleConsentMode />` in the shell's `<head>`, before `<HeadContent />`, as shown above.
 
 </Framework>
 

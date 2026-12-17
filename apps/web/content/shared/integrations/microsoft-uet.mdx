@@ -1,7 +1,7 @@
 ---
 title: Microsoft Advertising
 description: Load the UET tag only after advertising consent, send Microsoft the consent signal it asks for, and stop at once when consent is withdrawn.
-frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit, astro, core]
+frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit, astro, tanstackstart, core]
 ---
 
 `microsoftUet()` loads Microsoft Advertising's UET tag after the visitor grants the advertising category, and sends Microsoft the consent signal it requires. When consent is withdrawn, the tag goes quiet and its cookies are deleted at once, with no page reload. A second mode loads the tag on every page with consent denied by default; see [Consent modes](#consent-modes).
@@ -34,6 +34,11 @@ Install the integrations package and add `microsoftUet()` to the config you pass
 
 </Framework>
 <Framework when="sveltekit">
+
+Install the integrations package and add `microsoftUet()` to the config in `src/lib/cookieyes.ts`. `tagId` is the `ti` value in the snippet Microsoft Advertising gives you:
+
+</Framework>
+<Framework when="tanstackstart">
 
 Install the integrations package and add `microsoftUet()` to the config in `src/lib/cookieyes.ts`. `tagId` is the `ti` value in the snippet Microsoft Advertising gives you:
 
@@ -142,6 +147,22 @@ export const config: CookieYesConfig = {
 This is the `src/lib/cookieyes.ts` from [Installation](/docs/getting-started/installation) with the integration added.
 
 </Framework>
+<Framework when="tanstackstart">
+
+```ts title="src/lib/cookieyes.ts"
+import type { CookieYesConfig } from "@cookieyes/tanstackstart";
+import { microsoftUet } from "@cookieyes/scripts";
+
+export const config: CookieYesConfig = {
+  mode: "cookie-only",
+  regulation: "GDPR",
+  integrations: [microsoftUet({ tagId: "12345678" })],
+};
+```
+
+This is the `src/lib/cookieyes.ts` from [Installation](/docs/getting-started/installation) with the integration added.
+
+</Framework>
 <Framework when="core">
 
 ```ts title="src/consent.ts"
@@ -161,9 +182,9 @@ Remove the UET snippet from your page, and any UET tag in a tag manager. The int
 
 ### Single-page apps
 
-<Framework when="nextjs react core">
+<Framework when="nextjs react tanstackstart core">
 
-UET counts route changes by itself, so there is nothing to add for Next.js or React Router. To report page loads yourself instead, set `autoSpaTracking: false` and call `uetPageLoad()` on every route change. Do not do both, or each page is counted twice.
+UET counts route changes by itself, so there is nothing to add for Next.js, React Router or TanStack Router. To report page loads yourself instead, set `autoSpaTracking: false` and call `uetPageLoad()` on every route change. Do not do both, or each page is counted twice.
 
 </Framework>
 <Framework when="vue">
@@ -244,7 +265,7 @@ In `"advanced"` mode: `bat.js` loads and beacons carry `asc=D` before a decision
 
 Microsoft checks two things on your site: no Microsoft cookie before the banner is answered, and none after the visitor refuses. In Microsoft Advertising, the UET tag's "Consent signal" column and its "Test your tag" tab show whether the signal arrives.
 
-<Framework when="nextjs react">
+<Framework when="nextjs react tanstackstart">
 
 The [devtools panel](/docs/devtools) shows the integration as `active`, or `silenced` while consent is withdrawn.
 

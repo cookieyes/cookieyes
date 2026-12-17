@@ -1,9 +1,9 @@
 {
   "$schema": "https://cookieyes.dev/schemas/peer-matrix-results.schema.json",
   "schemaVersion": 1,
-  "generatedAt": "2026-12-04T13:27:17.216Z",
-  "commit": "ca14460de1de12a57764e41873cdc20aa32ee2b5",
-  "matrixConfigHash": "sha256:7a6a2bab455e216ff8d0b63258bfa9d1b0026279d3c6ce7cbb0deff29d0c970b",
+  "generatedAt": "2026-12-14T16:25:40.386Z",
+  "commit": "bc19f78cac73bfafbb35f3d37b2decc252571d4b",
+  "matrixConfigHash": "sha256:e744ce95ed4f8fe5db6c90138e981c031868bf902032b1d6e4409d448a82e93a",
   "subset": "full",
   "dimensions": {
     "varied": ["framework"],
@@ -1254,16 +1254,224 @@
       },
       "notes": null,
       "logsArtifact": "local/astro-7.4.13.log"
+    },
+    {
+      "id": "tanstackstart-1.169.0-react-18.0.0",
+      "role": "floor",
+      "label": "TanStack Start 1.169.0 + React 18.0.0 (declared floor)",
+      "app": "tanstackstart",
+      "packagesUnderTest": ["@cookieyes/tanstackstart"],
+      "requested": {
+        "start": "1.169.0",
+        "router": "1.170.43",
+        "react": "18.0.0",
+        "reactDom": "18.0.0",
+        "typesReact": "^18.3.0",
+        "typesReactDom": "^18.3.0"
+      },
+      "resolved": {
+        "start": "1.169.0",
+        "router": "1.170.43",
+        "react": "18.0.0",
+        "reactDom": "18.0.0",
+        "typesReact": "18.3.32",
+        "typesReactDom": "18.3.7"
+      },
+      "node": "22",
+      "packageManager": "pnpm@10.22.0",
+      "moduleResolution": "bundler",
+      "outcome": "pass",
+      "startedAt": "2026-12-14T16:25:09.649Z",
+      "finishedAt": "2026-12-14T16:25:22.604Z",
+      "durationMs": 12954,
+      "steps": {
+        "install": {
+          "outcome": "pass"
+        },
+        "typePackageCheck": {
+          "outcome": "pass"
+        },
+        "typecheck": {
+          "outcome": "pass"
+        },
+        "build": {
+          "outcome": "pass"
+        },
+        "ssrRender": {
+          "outcome": "pass",
+          "assertions": [
+            {
+              "name": "fresh-visitor-banner-html-present",
+              "outcome": "pass"
+            },
+            {
+              "name": "returning-visitor-banner-absent",
+              "outcome": "pass"
+            },
+            {
+              "name": "returning-visitor-cookie-value-correct",
+              "outcome": "pass"
+            },
+            {
+              "name": "ccpa-visitor-opt-out-banner-html-present",
+              "outcome": "pass"
+            },
+            {
+              "name": "head-tags-in-order",
+              "outcome": "pass"
+            },
+            {
+              "name": "banner-html-has-no-inline-style",
+              "outcome": "pass"
+            },
+            {
+              "name": "stylesheet-route-serves-css",
+              "outcome": "pass"
+            },
+            {
+              "name": "prerendered-page-holds-banner",
+              "outcome": "pass"
+            },
+            {
+              "name": "prerendered-page-carries-no-visitor-state",
+              "outcome": "pass"
+            }
+          ]
+        },
+        "jsdomBehaviour": {
+          "outcome": "pass",
+          "assertions": [
+            {
+              "name": "root-shows-banner-to-fresh-visitor",
+              "outcome": "pass"
+            },
+            {
+              "name": "accept-writes-cookie-and-hides-banner",
+              "outcome": "pass"
+            },
+            {
+              "name": "asChild-ref-populated-with-real-dom-node",
+              "outcome": "pass"
+            }
+          ]
+        }
+      },
+      "notes": null,
+      "logsArtifact": "local/tanstackstart-1.169.0-react-18.0.0.log"
+    },
+    {
+      "id": "tanstackstart-1.170.1-react-19.2.8",
+      "role": "newest",
+      "label": "TanStack Start 1.170.1 + React 19.2.8",
+      "app": "tanstackstart",
+      "packagesUnderTest": ["@cookieyes/tanstackstart"],
+      "requested": {
+        "start": "1.170.1",
+        "router": "1.171.0",
+        "react": "19.2.8",
+        "reactDom": "19.2.8",
+        "typesReact": "^19.2.17",
+        "typesReactDom": "^19.2.3"
+      },
+      "resolved": {
+        "start": "1.170.1",
+        "router": "1.171.0",
+        "react": "19.2.8",
+        "reactDom": "19.2.8",
+        "typesReact": "19.3.3",
+        "typesReactDom": "19.3.0"
+      },
+      "node": "22",
+      "packageManager": "pnpm@10.22.0",
+      "moduleResolution": "bundler",
+      "outcome": "pass",
+      "startedAt": "2026-12-14T16:24:54.287Z",
+      "finishedAt": "2026-12-14T16:25:03.825Z",
+      "durationMs": 9537,
+      "steps": {
+        "install": {
+          "outcome": "pass"
+        },
+        "typePackageCheck": {
+          "outcome": "pass"
+        },
+        "typecheck": {
+          "outcome": "pass"
+        },
+        "build": {
+          "outcome": "pass"
+        },
+        "ssrRender": {
+          "outcome": "pass",
+          "assertions": [
+            {
+              "name": "fresh-visitor-banner-html-present",
+              "outcome": "pass"
+            },
+            {
+              "name": "returning-visitor-banner-absent",
+              "outcome": "pass"
+            },
+            {
+              "name": "returning-visitor-cookie-value-correct",
+              "outcome": "pass"
+            },
+            {
+              "name": "ccpa-visitor-opt-out-banner-html-present",
+              "outcome": "pass"
+            },
+            {
+              "name": "head-tags-in-order",
+              "outcome": "pass"
+            },
+            {
+              "name": "banner-html-has-no-inline-style",
+              "outcome": "pass"
+            },
+            {
+              "name": "stylesheet-route-serves-css",
+              "outcome": "pass"
+            },
+            {
+              "name": "prerendered-page-holds-banner",
+              "outcome": "pass"
+            },
+            {
+              "name": "prerendered-page-carries-no-visitor-state",
+              "outcome": "pass"
+            }
+          ]
+        },
+        "jsdomBehaviour": {
+          "outcome": "pass",
+          "assertions": [
+            {
+              "name": "root-shows-banner-to-fresh-visitor",
+              "outcome": "pass"
+            },
+            {
+              "name": "accept-writes-cookie-and-hides-banner",
+              "outcome": "pass"
+            },
+            {
+              "name": "asChild-ref-populated-with-real-dom-node",
+              "outcome": "pass"
+            }
+          ]
+        }
+      },
+      "notes": null,
+      "logsArtifact": "local/tanstackstart-1.170.1-react-19.2.8.log"
     }
   ],
   "summary": {
-    "total": 14,
-    "pass": 14,
+    "total": 16,
+    "pass": 16,
     "fail": 0,
     "outcome": "pass"
   },
   "coverageLimits": [
-    "No real browser paint or hydration — SSR is asserted via server-rendered HTML/fetch only; client behaviour is asserted in jsdom, not a browser DOM (no Playwright).",
-    "Node, package-manager and module-resolution dimensions are not yet varied within a framework: Next.js on Node 20, Vue on Node 20, Nuxt on Node 22, Svelte on Node 20, SvelteKit on Node 20 and 22, Astro on Node 22, all with pnpm and moduleResolution=bundler."
+    "No real browser paint or hydration: SSR is asserted via server-rendered HTML/fetch only; client behaviour is asserted in jsdom, not a browser DOM (no Playwright).",
+    "Node, package-manager and module-resolution dimensions are not yet varied within a framework: Next.js on Node 20, Vue on Node 20, Nuxt on Node 22, Svelte on Node 20, SvelteKit on Node 20 and 22, Astro on Node 22, TanStack Start on Node 22, all with pnpm and moduleResolution=bundler."
   ]
 }

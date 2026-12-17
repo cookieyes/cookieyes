@@ -1,7 +1,7 @@
 ---
 title: YouTube
 description: Embed a YouTube video that contacts YouTube only after the visitor allows it.
-frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit]
+frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit, tanstackstart]
 ---
 
 `YouTubeEmbed` shows a YouTube video only while the visitor allows its category. Until then it shows a placeholder that looks like a video, with a button that allows the category, and nothing is requested from YouTube or Google. If the visitor withdraws consent, the player is removed again.
@@ -10,7 +10,7 @@ A YouTube player contacts Google as soon as it loads, before anyone presses play
 
 ## Set it up
 
-<Framework when="nextjs react">
+<Framework when="nextjs react tanstackstart">
 
 ```tsx title="app/product-tour.tsx"
 "use client";
@@ -98,7 +98,7 @@ The video fills the width of its container at 16:9. The placeholder and the play
 }
 ```
 
-<Framework when="nextjs react">
+<Framework when="nextjs react tanstackstart">
 
 Pass the class as `className`. Load your stylesheet after the SDK's, so that your class wins.
 
@@ -126,7 +126,7 @@ Pass the class as `class`. Load your stylesheet after the SDK's, so that your cl
 | `domain` | `"youtube-nocookie.com"` | `"youtube.com"` loads the standard player instead of the privacy-enhanced one |
 | `poster` | none | The address of an image you host, shown behind the placeholder |
 
-<Framework when="nextjs react">
+<Framework when="nextjs react tanstackstart">
 
 `className` and `style` go to the box. Every other `<iframe>` attribute is passed to the iframe once it appears. The iframe already has the `allow`, `allowFullScreen` and `referrerPolicy` values of YouTube's own embed code, and `loading="lazy"`.
 
@@ -144,7 +144,7 @@ The placeholder text follows the visitor's language. To change the wording, set 
 
 If you already use a player library, keep it and render it only while the category is granted:
 
-<Framework when="nextjs react">
+<Framework when="nextjs react tanstackstart">
 
 ```tsx title="app/own-player.tsx"
 "use client";

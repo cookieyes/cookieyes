@@ -1,7 +1,7 @@
 ---
 title: Custom integration
 description: Load any script only after consent, with customScript() or a small integration object of your own.
-frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit, astro, core]
+frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit, astro, tanstackstart, core]
 ---
 
 Two ways to gate a tool that has no ready-made integration. `customScript()` covers most cases: give it a script URL and a category. Write an integration object of your own when the tool needs more, for example a call to its own consent API instead of removing the script.
@@ -34,6 +34,11 @@ Install the integrations package and add `customScript()` to the config you pass
 
 </Framework>
 <Framework when="sveltekit">
+
+Install the integrations package and add `customScript()` to the config in `src/lib/cookieyes.ts`:
+
+</Framework>
+<Framework when="tanstackstart">
 
 Install the integrations package and add `customScript()` to the config in `src/lib/cookieyes.ts`:
 
@@ -178,6 +183,28 @@ export const config: CookieYesConfig = {
 This is the `src/lib/cookieyes.ts` from [Installation](/docs/getting-started/installation) with the integration added.
 
 </Framework>
+<Framework when="tanstackstart">
+
+```ts title="src/lib/cookieyes.ts"
+import type { CookieYesConfig } from "@cookieyes/tanstackstart";
+import { customScript } from "@cookieyes/scripts";
+
+export const config: CookieYesConfig = {
+  mode: "cookie-only",
+  regulation: "GDPR",
+  integrations: [
+    customScript({
+      id: "chat-widget",
+      src: "https://cdn.example.com/widget.js",
+      category: "functional",
+    }),
+  ],
+};
+```
+
+This is the `src/lib/cookieyes.ts` from [Installation](/docs/getting-started/installation) with the integration added.
+
+</Framework>
 <Framework when="core">
 
 ```ts title="src/consent.ts"
@@ -259,7 +286,7 @@ Open your site in a private window and watch the Network tab and the cookies:
 2. Accept: the script loads.
 3. Withdraw consent in the preferences dialog: `"remove"` takes the script off the page, `"silence"` pauses it.
 
-<Framework when="nextjs react">
+<Framework when="nextjs react tanstackstart">
 
 To see every integration with its current status, run this in the console:
 

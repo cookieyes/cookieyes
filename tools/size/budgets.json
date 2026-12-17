@@ -178,6 +178,25 @@
       "initial": 18900,
       "total": 22800
     },
+    "tanstackstart": {
+      "$comment": [
+        "@cookieyes/tanstackstart's README setup: loadConsent in the root route's loader,",
+        "<CookieYesStyles /> in the head, <CookieYesRoot> around the outlet and the styles route",
+        "(fixture `with-tanstackstart`). Measured 21403 / 22353, and the budget is set just above",
+        "them. Its control is an empty TanStack Start app (`baseline-tanstackstart`), which already",
+        "holds React and the router, so the figure is comparable with `interface`, and the page read",
+        "is the HTML the built server entry renders for /, with its inline code. It is",
+        "@cookieyes/react's banner, preferences and recall (`interface`, 14508) plus the adapter's",
+        "own code: the critical CSS inlined in the head (1803, which `interface` does not count),",
+        "the server-read state handed to the client in the loader data (about 50), and the",
+        "provider glue, the opt-out dialog <CookieYesRoot> imports statically for a CCPA",
+        "regulation and the router hooks (about 5.0 KB). The server code (loader server side,",
+        "server helpers, styles route) is not in the client bundle, and neither is the full",
+        "stylesheet, which is not a script."
+      ],
+      "initial": 21600,
+      "total": 22560
+    },
     "devtools": {
       "$comment": [
         "Amendment A2 (design doc §0, overrides AD-5's 'equality' rule for this one entry):",

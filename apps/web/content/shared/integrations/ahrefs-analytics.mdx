@@ -1,7 +1,7 @@
 ---
 title: Ahrefs Web Analytics
 description: Load Ahrefs Web Analytics only after analytics consent, and stop it sending when consent is withdrawn.
-frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit, astro, core]
+frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit, astro, tanstackstart, core]
 ---
 
 `ahrefsAnalytics()` loads Ahrefs Web Analytics after the visitor grants the analytics category. When consent is withdrawn, Ahrefs stops sending page views and events straight away, with no reload. Ahrefs sets no cookies, so there is nothing to delete.
@@ -34,6 +34,11 @@ Install the integrations package and add `ahrefsAnalytics()` to the config you p
 
 </Framework>
 <Framework when="sveltekit">
+
+Install the integrations package and add `ahrefsAnalytics()` to the config in `src/lib/cookieyes.ts`. The key is the `data-key` value in the snippet Ahrefs gives you:
+
+</Framework>
+<Framework when="tanstackstart">
 
 Install the integrations package and add `ahrefsAnalytics()` to the config in `src/lib/cookieyes.ts`. The key is the `data-key` value in the snippet Ahrefs gives you:
 
@@ -142,6 +147,22 @@ export const config: CookieYesConfig = {
 This is the `src/lib/cookieyes.ts` from [Installation](/docs/getting-started/installation) with the integration added.
 
 </Framework>
+<Framework when="tanstackstart">
+
+```ts title="src/lib/cookieyes.ts"
+import type { CookieYesConfig } from "@cookieyes/tanstackstart";
+import { ahrefsAnalytics } from "@cookieyes/scripts";
+
+export const config: CookieYesConfig = {
+  mode: "cookie-only",
+  regulation: "GDPR",
+  integrations: [ahrefsAnalytics({ key: "abc123xyz" })],
+};
+```
+
+This is the `src/lib/cookieyes.ts` from [Installation](/docs/getting-started/installation) with the integration added.
+
+</Framework>
 <Framework when="core">
 
 ```ts title="src/consent.ts"
@@ -213,7 +234,7 @@ import { ahrefsAnalytics } from "@cookieyes/scripts";
 ahrefsAnalytics({ key: "abc123xyz", requireConsent: false });
 ```
 
-<Framework when="nextjs react">
+<Framework when="nextjs react tanstackstart">
 
 The [devtools](/docs/devtools) Scanner then lists Ahrefs as a possible pre-consent load. That is expected: you chose it.
 
@@ -228,7 +249,7 @@ Open your site on its real domain in a private window, and watch the Network tab
 3. Withdraw consent in the preferences dialog, then click around: no new `/api/event` requests.
 4. Accept again: requests start again, with no reload.
 
-<Framework when="nextjs react">
+<Framework when="nextjs react tanstackstart">
 
 The [devtools panel](/docs/devtools) shows the integration as `active` or `silenced`.
 

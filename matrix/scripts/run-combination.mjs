@@ -86,6 +86,13 @@ const JSDOM_ASSERTION_NAME_MAPS = {
     "getConsentCategory reports a category once it is granted":
       "get-consent-category-reports-granted-category",
   },
+  tanstackstart: {
+    "CookieYesRoot shows the banner to a first-time visitor": "root-shows-banner-to-fresh-visitor",
+    "accepting in the banner writes the consent cookie and hides the banner":
+      "accept-writes-cookie-and-hides-banner",
+    "Banner asChild forwards a real ref to the developer's element":
+      "asChild-ref-populated-with-real-dom-node",
+  },
   nuxt: {
     "CookieYesRoot shows the banner to a first-time visitor": "root-shows-banner-to-fresh-visitor",
     "accepting in the banner writes the consent cookie and hides the banner":
@@ -714,6 +721,107 @@ const ASTRO_STRATEGY = {
   },
 };
 
+const TANSTACKSTART_STRATEGY = {
+  emptyResolved: {
+    start: "",
+    router: "",
+    react: "",
+    reactDom: "",
+    typesReact: "",
+    typesReactDom: "",
+  },
+  assertionNames: JSDOM_ASSERTION_NAME_MAPS.tanstackstart,
+
+  resolve(nodeModules) {
+    return {
+      start: readResolvedVersion(nodeModules, "@tanstack/react-start") ?? "",
+      router: readResolvedVersion(nodeModules, "@tanstack/react-router") ?? "",
+      react: readResolvedVersion(nodeModules, "react") ?? "",
+      reactDom: readResolvedVersion(nodeModules, "react-dom") ?? "",
+      typesReact: readResolvedVersion(nodeModules, "@types/react") ?? "",
+      typesReactDom: readResolvedVersion(nodeModules, "@types/react-dom") ?? "",
+    };
+  },
+
+  // Dynamic proof that the leg tested the Start, router and React it asked for: every exact pin
+  // must be what got installed, the React type packages must match React's major, and no second
+  // copy of the router or React may sit in the graph. Two routers would split the router context
+  // the adapter reads, and a newer copy pulled in by a peer range would make the floor leg pass on
+  // the wrong version.
+  typePackageCheck(resolved, combo, appDir) {
+    for (const field of ["start", "router", "react", "reactDom"]) {
+      if (resolved[field] !== combo.versions[field]) {
+        return {
+          ok: false,
+          notes: `resolved ${field} (${resolved[field] || "none"}) is not the requested ${combo.versions[field]}.`,
+        };
+      }
+    }
+    const typesCheck = NEXT_STRATEGY.typePackageCheck(resolved);
+    if (!typesCheck.ok) return typesCheck;
+    for (const name of ["@tanstack/react-start", "@tanstack/react-router", "react", "react-dom"]) {
+      const copies = installedCopies(appDir, name);
+      if (copies.length > 1) {
+        return {
+          ok: false,
+          notes: `resolved ${copies.length} copies of ${name} (${copies.join(", ")}).`,
+        };
+      }
+    }
+    return { ok: true };
+  },
+
+  // Real HTTP against the production build served by `vite preview`, so the root loader reads the
+  // Cookie and geo headers from a real request; the prerendered page is read from the files of the
+  // same build.
+  async ssr({ appDir, logPath }) {
+    const serverProcess = spawn(
+      "pnpm",
+      ["exec", "vite", "preview", "--port", String(SERVER_PORT), "--strictPort"],
+      {
+        cwd: appDir,
+        env: { ...process.env, NODE_ENV: "production" },
+        stdio: ["ignore", "pipe", "pipe"],
+        // Process-group leader, so killProcessTree can signal the server and not just pnpm.
+        detached: true,
+      },
+    );
+    let served;
+    try {
+      let serverLog = "";
+      serverProcess.stdout?.on("data", (d) => {
+        serverLog += d.toString();
+      });
+      serverProcess.stderr?.on("data", (d) => {
+        serverLog += d.toString();
+      });
+
+      const ready = await waitForServer(SERVER_PORT, SERVER_READY_TIMEOUT_MS);
+      appendLog(logPath, "vite preview", serverLog);
+      if (!ready) {
+        return {
+          outcome: "fail",
+          assertions: [],
+          notes: `vite preview did not become ready on port ${SERVER_PORT} within ${SERVER_READY_TIMEOUT_MS}ms.`,
+        };
+      }
+
+      const { runSsrAssertions } = await import(join(appDir, "tests", "ssr.assert.mjs"));
+      served = await runSsrAssertions({ baseUrl: `http://localhost:${SERVER_PORT}/` });
+    } finally {
+      killProcessTree(serverProcess);
+    }
+
+    const { runStaticAssertions } = await import(join(appDir, "tests", "ssr.assert.mjs"));
+    const prerendered = runStaticAssertions({ buildDir: join(appDir, "dist", "client") });
+    return {
+      outcome: served.outcome === "pass" && prerendered.outcome === "pass" ? "pass" : "fail",
+      assertions: [...served.assertions, ...prerendered.assertions],
+      notes: [served.notes, prerendered.notes].filter(Boolean).join(" ") || null,
+    };
+  },
+};
+
 const STRATEGIES = {
   next: NEXT_STRATEGY,
   vue: VUE_STRATEGY,
@@ -721,6 +829,7 @@ const STRATEGIES = {
   svelte: SVELTE_STRATEGY,
   sveltekit: SVELTEKIT_STRATEGY,
   astro: ASTRO_STRATEGY,
+  tanstackstart: TANSTACKSTART_STRATEGY,
 };
 
 /**
@@ -829,7 +938,7 @@ export async function runCombination({ comboId, tarballsPath, tarballsDir, logsA
       id: combo.id,
       role: combo.role,
       label: combo.label,
-      // Only the Vue, Nuxt, Svelte, SvelteKit and Astro combinations name their app; the Next.js results keep their shape.
+      // Only non-Next.js combinations name their app; the Next.js results keep their shape.
       ...(combo.app ? { app: combo.app } : {}),
       packagesUnderTest: combo.packagesUnderTest,
       requested: combo.versions,

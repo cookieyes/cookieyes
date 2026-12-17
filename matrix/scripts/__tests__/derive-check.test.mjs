@@ -6,7 +6,11 @@
 // so this test doesn't need to mutate real files to exercise a violation.
 // See ai-context/designs/peer-dependency-matrix.md §5.3, §10 (#2, #3).
 
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
+import { combinations } from "../../matrix.config.mjs";
 import { checkPeerDependencyMatrix } from "../derive-check.mjs";
 
 /** A minimal, internally-consistent fixture: one package, one combination. */
@@ -367,6 +371,68 @@ describe("checkPeerDependencyMatrix with an Astro combination", () => {
     const astro = astroFixture();
     fixture.peerPackages.push(...astro.peerPackages);
     fixture.combinations.push(...astro.combinations);
+    expect(checkPeerDependencyMatrix(fixture)).toEqual([]);
+  });
+});
+
+/** The TanStack Start package's peers, read from its package.json, so the test follows them. */
+const tanstackStartPeers = JSON.parse(
+  readFileSync(
+    join(
+      dirname(fileURLToPath(import.meta.url)),
+      "..",
+      "..",
+      "..",
+      "sdk",
+      "tanstackstart",
+      "package.json",
+    ),
+    "utf8",
+  ),
+).peerDependencies;
+
+/** A TanStack Start fixture: Start, the router it pins and React, in a floor and a newest leg. */
+function tanstackStartFixture() {
+  return {
+    peerPackages: [
+      { name: "@cookieyes/tanstackstart", peerDependencies: { ...tanstackStartPeers } },
+    ],
+    combinations: combinations.filter((combo) => combo.app === "tanstackstart"),
+  };
+}
+
+describe("checkPeerDependencyMatrix with a TanStack Start combination", () => {
+  it("accepts the package's declared peer floor against the matrix's Start legs", () => {
+    expect(checkPeerDependencyMatrix(tanstackStartFixture())).toEqual([]);
+  });
+
+  it("needs no floor leg of its own for the router, which Start pins", () => {
+    const fixture = tanstackStartFixture();
+    expect(fixture.combinations.some((c) => c.versions.router === "1.169.0")).toBe(false);
+    expect(checkPeerDependencyMatrix(fixture)).toEqual([]);
+  });
+
+  it("fails when the start floor moves without a matching floor combination", () => {
+    const fixture = tanstackStartFixture();
+    fixture.peerPackages[0].peerDependencies["@tanstack/react-start"] = ">=1.168.0 <2";
+    const errors = checkPeerDependencyMatrix(fixture);
+    expect(errors.some((e) => e.includes("versions.start") && e.includes("1.168.0"))).toBe(true);
+  });
+
+  it("fails the inverse check when a combination pins a router outside the router range", () => {
+    const fixture = structuredClone(tanstackStartFixture());
+    fixture.combinations[1].versions.router = "2.0.0";
+    const errors = checkPeerDependencyMatrix(fixture);
+    expect(
+      errors.some((e) => e.includes("versions.router") && e.includes("does not satisfy")),
+    ).toBe(true);
+  });
+
+  it("leaves the Astro fixture's verdict unchanged when Start legs sit beside it", () => {
+    const fixture = astroFixture();
+    const start = tanstackStartFixture();
+    fixture.peerPackages.push(...start.peerPackages);
+    fixture.combinations.push(...start.combinations);
     expect(checkPeerDependencyMatrix(fixture)).toEqual([]);
   });
 });

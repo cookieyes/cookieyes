@@ -1,7 +1,7 @@
 ---
 title: Reddit Pixel
 description: Load the Reddit Pixel only after advertising consent, send events only with consent, and stop it when consent is withdrawn.
-frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit, astro, core]
+frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit, astro, tanstackstart, core]
 ---
 
 `redditPixel()` loads the Reddit Pixel only after the visitor grants the advertising category. When consent is withdrawn, it stops sending and its cookies are deleted, with no reload.
@@ -34,6 +34,11 @@ Install the integrations package and add `redditPixel()` to the config you pass 
 
 </Framework>
 <Framework when="sveltekit">
+
+Install the integrations package and add `redditPixel()` to the config in `src/lib/cookieyes.ts`. `pixelId` is the value in `rdt("init", "…")` in the base code from Reddit's Events Manager:
+
+</Framework>
+<Framework when="tanstackstart">
 
 Install the integrations package and add `redditPixel()` to the config in `src/lib/cookieyes.ts`. `pixelId` is the value in `rdt("init", "…")` in the base code from Reddit's Events Manager:
 
@@ -142,6 +147,22 @@ export const config: CookieYesConfig = {
 This is the `src/lib/cookieyes.ts` from [Installation](/docs/getting-started/installation) with the integration added.
 
 </Framework>
+<Framework when="tanstackstart">
+
+```ts title="src/lib/cookieyes.ts"
+import type { CookieYesConfig } from "@cookieyes/tanstackstart";
+import { redditPixel } from "@cookieyes/scripts";
+
+export const config: CookieYesConfig = {
+  mode: "cookie-only",
+  regulation: "GDPR",
+  integrations: [redditPixel({ pixelId: "a2_abc123def456" })],
+};
+```
+
+This is the `src/lib/cookieyes.ts` from [Installation](/docs/getting-started/installation) with the integration added.
+
+</Framework>
 <Framework when="core">
 
 ```ts title="src/consent.ts"
@@ -209,6 +230,31 @@ export function RedditPageVisits() {
 ```
 
 Render `<RedditPageVisits />` once inside your router.
+
+</Framework>
+<Framework when="tanstackstart">
+
+With TanStack Router:
+
+```tsx title="src/reddit-page-visits.tsx"
+import { redditTrack } from "@cookieyes/scripts";
+import { useLocation } from "@tanstack/react-router";
+import { useEffect, useRef } from "react";
+
+export function RedditPageVisits() {
+  const pathname = useLocation({ select: (location) => location.pathname });
+  // Starts at the first page, which the integration counts.
+  const last = useRef(pathname);
+  useEffect(() => {
+    if (last.current === pathname) return;
+    last.current = pathname;
+    redditTrack("PageVisit");
+  }, [pathname]);
+  return null;
+}
+```
+
+Render `<RedditPageVisits />` once in the root route's component, next to `<Outlet />`.
 
 </Framework>
 <Framework when="vue">
@@ -364,7 +410,7 @@ Open your site in a private window, filter the Network tab to `reddit` and watch
 3. Withdraw consent in the preferences dialog: the `_rdt` cookies are gone. Change route and call `redditTrack()`: no new request.
 4. Accept again: events are sent again, with no second `pixel.js`.
 
-<Framework when="nextjs react">
+<Framework when="nextjs react tanstackstart">
 
 The [devtools panel](/docs/devtools) shows the integration as `active`, or `silenced` while consent is withdrawn.
 

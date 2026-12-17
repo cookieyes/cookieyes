@@ -496,3 +496,119 @@ export function patchAstroLayout(src: string): string | null {
     : `${importLine(quote, semi)}\n${frontmatter}`;
   return `${open}${added}${close}${withRoot.slice(whole.length)}`;
 }
+
+/** The lines `patchTanstackstartRoot` adds to a root route, with the file's quotes and semicolons. */
+export function tanstackstartRootLines(quote = '"', semi = ";") {
+  const q = (s: string) => `${quote}${s}${quote}`;
+  return {
+    imports: [
+      `import { CookieYesRoot, CookieYesStyles, loadConsent } from ${q("@cookieyes/tanstackstart")}${semi}`,
+      `import { config } from ${q("../lib/cookieyes")}${semi}`,
+    ],
+    options: [`loader: () => loadConsent(config),`, `component: RootComponent,`],
+    styles: `<CookieYesStyles />`,
+    component: [
+      `function RootComponent() {`,
+      `  const { consent } = Route.useLoaderData()${semi}`,
+      `  return (`,
+      `    <CookieYesRoot config={config} state={consent}>`,
+      `      <Outlet />`,
+      `    </CookieYesRoot>`,
+      `  )${semi}`,
+      `}`,
+    ],
+  };
+}
+
+/**
+ * Set up a TanStack Start `src/routes/__root.tsx` in the shape the Start templates generate: one
+ * `createRootRoute({...})` with a `shellComponent` and no `loader` or `component`, and a shell
+ * function rendering `<HeadContent />`. Adds the imports, `loader: () => loadConsent(config)`, a
+ * `component` that wraps the page in `CookieYesRoot`, and `<CookieYesStyles />` after
+ * `<HeadContent />`. Returns null when the route already uses CookieYesRoot and for any other
+ * shape, so the caller prints the manual step instead of guessing.
+ */
+export function patchTanstackstartRoot(src: string): string | null {
+  if (src.includes("CookieYesRoot")) return null;
+  if (!/^export const Route\s*=/m.test(src)) return null;
+  // A name the patch adds that the file already declares or uses would clash.
+  if (/(?<![\w$.])(?:RootComponent|loadConsent|CookieYesStyles)\b/.test(src)) return null;
+  if (/^[ \t]*(?:const|let|var|function|class)\s+config\b|\bimport\s+config\b/m.test(src)) {
+    return null;
+  }
+  if (/\bimport\s*(?:type\s+)?\{[^}]*\bconfig\b[^}]*\}/.test(src)) return null;
+
+  const calls = [
+    ...src.matchAll(/\bcreateRootRoute(?:WithContext\s*<[^>()]*>\s*\(\s*\))?\s*\(\s*\{/g),
+  ];
+  if (calls.length !== 1) return null;
+  const call = calls[0] as RegExpExecArray;
+  const open = call.index + call[0].length - 1;
+  let topLevel = "";
+  const close = walkBracket(src, open, (i) => {
+    topLevel += src.charAt(i);
+  });
+  if (close === -1 || topLevel.includes("...")) return null;
+  const keys = [...topLevel.matchAll(/(?:^|,)\s*([\w$]+)\s*[:(]/g)].map((m) => m[1]);
+  if (keys.includes("loader") || keys.includes("component")) return null;
+  const shell = /(?:^|,)\s*shellComponent\s*:\s*([\w$]+)\s*(?:,|$)/.exec(topLevel)?.[1];
+  if (!shell) return null;
+  const shellKey = /^([ \t]*)shellComponent\s*:/m.exec(src.slice(open, close));
+  if (!shellKey) return null;
+
+  const fns = [...src.matchAll(new RegExp(`\\bfunction\\s+${shell}\\s*\\(`, "g"))];
+  if (fns.length !== 1) return null;
+  const fn = fns[0] as RegExpExecArray;
+  const paramsClose = walkBracket(src, fn.index + fn[0].length - 1);
+  const bodyOpen = paramsClose === -1 ? -1 : src.indexOf("{", paramsClose);
+  const bodyClose = bodyOpen === -1 ? -1 : walkBracket(src, bodyOpen);
+  if (bodyClose === -1) return null;
+  const body = src.slice(bodyOpen, bodyClose);
+  const heads = [...body.matchAll(/^([ \t]*)<HeadContent\s*\/>[ \t]*$/gm)];
+  if (heads.length !== 1) return null;
+  const head = heads[0] as RegExpExecArray;
+
+  const routerImport = /import\s*\{([^}]*)\}\s*from\s*(['"])@tanstack\/react-router\2/.exec(src);
+  if (!routerImport) return null;
+  const names = routerImport[1] ?? "";
+  // An empty brace list would become "{, Outlet}"; leave that file to the manual step.
+  if (names.trim() === "") return null;
+  const lastImport = [...src.matchAll(/^import\b[\s\S]*?(['"])[^'"\n]*\1;?[ \t]*$/gm)].pop();
+  if (!lastImport) return null;
+
+  const { quote, semi } = importStyle(src);
+  const lines = tanstackstartRootLines(quote, semi);
+  const edits: { at: number; remove: number; text: string }[] = [];
+  edits.push({
+    at: lastImport.index + lastImport[0].length,
+    remove: 0,
+    text: `\n${lines.imports.join("\n")}`,
+  });
+  if (!/(?<![\w$])Outlet\b/.test(names)) {
+    const [, kept = "", comma = "", space = ""] = /^([\s\S]*?)(,?)(\s*)$/.exec(names) ?? [];
+    const start = routerImport.index + routerImport[0].indexOf("{") + 1;
+    edits.push({ at: start, remove: names.length, text: `${kept}, Outlet${comma}${space}` });
+  }
+  const indent = shellKey[1] ?? "  ";
+  edits.push({
+    at: open + shellKey.index,
+    remove: 0,
+    text: lines.options.map((l) => `${indent}${l}\n`).join(""),
+  });
+  edits.push({
+    at: bodyOpen + head.index + head[0].length,
+    remove: 0,
+    text: `\n${head[1] ?? ""}${lines.styles}`,
+  });
+  edits.push({
+    at: src.length,
+    remove: 0,
+    text: `${src.endsWith("\n") ? "" : "\n"}\n${lines.component.join("\n")}\n`,
+  });
+
+  let out = src;
+  for (const e of edits.sort((a, b) => b.at - a.at)) {
+    out = out.slice(0, e.at) + e.text + out.slice(e.at + e.remove);
+  }
+  return out;
+}

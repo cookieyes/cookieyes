@@ -20,6 +20,8 @@ export const dimensions = {
     "svelte",
     "kit",
     "astro",
+    "start",
+    "router",
   ],
   // Reserved — add a value here (and to one or more `combinations` entries) to
   // extend the matrix. No script or workflow file needs to change for this
@@ -36,7 +38,7 @@ export const dimensions = {
  *   id: string,
  *   role: "floor" | "middle" | "newest",
  *   label: string,
- *   app?: "next" | "vue" | "nuxt" | "svelte" | "sveltekit" | "astro",
+ *   app?: "next" | "vue" | "nuxt" | "svelte" | "sveltekit" | "astro" | "tanstackstart",
  *   packagesUnderTest: string[],
  *   versions: {
  *     next?: string,
@@ -53,6 +55,8 @@ export const dimensions = {
  *     adapterNode?: string,
  *     adapterStatic?: string,
  *     astro?: string,
+ *     start?: string,
+ *     router?: string,
  *   },
  *   node: string,
  *   packageManager: string,
@@ -66,7 +70,7 @@ export const dimensions = {
  * Next.js combinations stay untouched: leaving `app` out means the Next.js app.
  *
  * @param {Combination} combo
- * @returns {"next" | "vue" | "nuxt" | "svelte" | "sveltekit" | "astro"}
+ * @returns {"next" | "vue" | "nuxt" | "svelte" | "sveltekit" | "astro" | "tanstackstart"}
  */
 export function appOf(combo) {
   return combo.app ?? "next";
@@ -317,6 +321,51 @@ export const combinations = [
     app: "astro",
     packagesUnderTest: ["@cookieyes/astro"],
     versions: { astro: "7.4.13", adapterNode: "11.1.14" },
+    node: "22",
+    packageManager: "pnpm@10.22.0",
+    moduleResolution: "bundler",
+    subsets: ["fast", "full"],
+  },
+  // The TanStack Start legs pin `start` (@tanstack/react-start), the router it ships with and
+  // React, plus the React type packages. Start depends on an exact router release, so `router` is
+  // always the one that Start release pins, never a version of its own choosing: a different one
+  // would put two routers in the graph. The floor's `start` and `react` are compared literally with
+  // `peerDependencies` in sdk/tanstackstart/package.json by derive-check.mjs, and the newest leg
+  // must stay the newest Start that is at least 72 hours old. Vite and the React plugin are fixed
+  // in matrix/example-app-tanstackstart. They run on Node 22: Start declares `node: >=22.12.0`.
+  {
+    id: "tanstackstart-1.169.0-react-18.0.0",
+    role: "floor",
+    label: "TanStack Start 1.169.0 + React 18.0.0 (declared floor)",
+    app: "tanstackstart",
+    packagesUnderTest: ["@cookieyes/tanstackstart"],
+    versions: {
+      start: "1.169.0",
+      router: "1.170.43",
+      react: "18.0.0",
+      reactDom: "18.0.0",
+      typesReact: "^18.3.0",
+      typesReactDom: "^18.3.0",
+    },
+    node: "22",
+    packageManager: "pnpm@10.22.0",
+    moduleResolution: "bundler",
+    subsets: ["full"],
+  },
+  {
+    id: "tanstackstart-1.170.1-react-19.2.8",
+    role: "newest",
+    label: "TanStack Start 1.170.1 + React 19.2.8",
+    app: "tanstackstart",
+    packagesUnderTest: ["@cookieyes/tanstackstart"],
+    versions: {
+      start: "1.170.1",
+      router: "1.171.0",
+      react: "19.2.8",
+      reactDom: "19.2.8",
+      typesReact: "^19.2.17",
+      typesReactDom: "^19.2.3",
+    },
     node: "22",
     packageManager: "pnpm@10.22.0",
     moduleResolution: "bundler",

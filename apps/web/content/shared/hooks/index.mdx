@@ -1,14 +1,14 @@
 ---
 title: Hooks overview
 description: The hooks that read consent, change it and react to it, and how to choose between them.
-frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit]
+frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit, tanstackstart]
 ---
 
 ## What the hooks are
 
 The ready-made components cover most sites. The hooks are for the rest: showing something only when a category is granted, building your own settings page, running code when a visitor changes their choice. They read the same consent state the banner uses, so your own UI and the banner never disagree.
 
-<Framework when="nextjs react">
+<Framework when="nextjs react tanstackstart">
 
 Every hook is a React hook: call it at the top level of a client component. None of the focused hooks throws; before the runtime is ready they return a safe default.
 
@@ -132,7 +132,7 @@ The same runtime, from code that is not a component. [Low-level hooks](/docs/hoo
 
 ## A first example
 
-<Framework when="nextjs react">
+<Framework when="nextjs react tanstackstart">
 
 ```tsx title="app/analytics-widget.tsx"
 "use client";
@@ -223,7 +223,7 @@ The hook reads the saved value, so a switch flipped in the dialog but not yet sa
 - [TypeScript types](/docs/typescript): the types the hooks return and accept
 - [Glossary](/docs/glossary): committed consent, live values and the other terms used here
 
-<Framework when="nextjs react">
+<Framework when="nextjs react tanstackstart">
 
 - [Testing](/docs/testing): unit-test code that calls these hooks
 

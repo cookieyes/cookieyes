@@ -7,7 +7,8 @@
 // (scripts/generate-framework-docs.mjs). A body is therefore checked once per framework it
 // is published under, after the same two transformations the build applies for that
 // framework: <Framework when="…"> blocks resolved, `@cookieyes/nextjs|react` swapped to the
-// framework's package (src/lib/remark-framework-docs.ts). A Vue, Nuxt, Svelte, SvelteKit or Astro
+// framework's package (src/lib/remark-framework-docs.ts; a TanStack Start page is swapped to
+// `@cookieyes/tanstackstart` like a React one). A Vue, Nuxt, Svelte, SvelteKit or Astro
 // page is never swapped, and fails here if a React fence (or, on a Svelte, SvelteKit or Astro
 // page, a Vue one) is left in it. A swap that produced code which does not compile fails here, not in front
 // of a reader.
@@ -17,7 +18,16 @@
 // checks only those, in a folder of its own, so several partial runs can work at once.
 
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  realpathSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -126,7 +136,17 @@ const ATTR_RE = /(?<name>[a-zA-Z0-9_-]+)(?:=(?:"([^"]*)"|'([^']*)'))?/g;
 // Keep them identical.
 // ---------------------------------------------------------------------------------------
 
-const FRAMEWORKS = ["nextjs", "react", "vue", "nuxt", "svelte", "sveltekit", "astro", "core"];
+const FRAMEWORKS = [
+  "nextjs",
+  "react",
+  "vue",
+  "nuxt",
+  "svelte",
+  "sveltekit",
+  "astro",
+  "tanstackstart",
+  "core",
+];
 const SWAPPABLE = /@cookieyes\/(react|nextjs)(\/styles\.css|\/critical\.css)?(?![\w/-])/g;
 const OPT_OUT = /(^|\s)frameworkSwap=false(\s|$)/;
 const USE_CLIENT = /^"use client";\n\n?/;
@@ -142,6 +162,9 @@ const SVELTEKIT_FORBIDDEN =
 // Kept identical to ASTRO_FORBIDDEN in src/lib/framework-docs.ts; a test compares the two.
 const ASTRO_FORBIDDEN =
   /@cookieyes\/(react|nextjs|vue|nuxt|svelte|sveltekit)(?![\w-])|"use client"|useSyncExternalStore/;
+// Kept identical to TANSTACKSTART_FORBIDDEN in src/lib/framework-docs.ts; a test compares the two.
+const TANSTACKSTART_FORBIDDEN =
+  /@cookieyes\/(vue|nuxt|svelte|sveltekit|astro)(?![\w-])|@cookieyes\/nextjs\/(server|styles-route)|from "next[/"]/;
 const BLOCK = /<Framework when="([^"]*)">\s*\n((?:(?!<Framework)[\s\S])*?)\n\s*<\/Framework>\n?/g;
 const FENCE = /^(```[^\n]*)\n([\s\S]*?)^```[ \t]*$/gm;
 
@@ -175,7 +198,21 @@ function composeFor(source, framework) {
       framework === "sveltekit" ||
       framework === "astro";
     const lang = /^```(\w*)/.exec(opener)?.[1];
-    if (framework === "astro") {
+    if (framework === "tanstackstart") {
+      if (
+        lang === "vue" ||
+        lang === "svelte" ||
+        lang === "astro" ||
+        TANSTACKSTART_FORBIDDEN.test(code)
+      ) {
+        throw new Error(
+          `[check-examples] a TanStack Start page has a fence for another framework (vue, svelte, ` +
+            `astro, an import of @cookieyes/vue, @cookieyes/nuxt, @cookieyes/svelte, ` +
+            `@cookieyes/sveltekit, @cookieyes/astro, a @cookieyes/nextjs subpath or next). ` +
+            `Wrap it in <Framework when="...">:\n${code.split("\n").slice(0, 3).join("\n")}`,
+        );
+      }
+    } else if (framework === "astro") {
       if (lang === "tsx" || lang === "vue" || lang === "svelte" || ASTRO_FORBIDDEN.test(code)) {
         throw new Error(
           `[check-examples] an Astro page has a fence for another framework (tsx, vue, svelte, an ` +
@@ -483,13 +520,13 @@ function reportFailure(error, relFile, variant, group) {
  * Type-checks every fence group of one composed source. Returns false when any group fails;
  * the compiler output is already written to stderr by then.
  */
-function checkVariant(relFile, variant, source, baseTsconfigPath) {
+function checkVariant(relFile, variant, source, baseTsconfigPath, rootDir = runDir) {
   const variantId = `${relFile.replace(/[\\/]/g, "__")}__${variant}`;
   const isVue = variant === "vue";
   const isSvelte = variant === "svelte";
   let ok = true;
   extractGroups(source, isVue ? "vue" : isSvelte ? "svelte" : null).forEach((group, idx) => {
-    const groupDir = join(runDir, variantId, `group-${idx}`);
+    const groupDir = join(rootDir, variantId, `group-${idx}`);
     mkdirSync(groupDir, { recursive: true });
     for (const f of group.files) {
       const target = resolveContained(groupDir, f.relPath, relFile, f.line);
@@ -498,10 +535,17 @@ function checkVariant(relFile, variant, source, baseTsconfigPath) {
     }
 
     writeFileSync(join(groupDir, "reader-tooling.d.ts"), READER_TOOLING);
+    if (rootDir === startHarness)
+      writeFileSync(join(groupDir, "route-tree.d.ts"), START_ROUTE_TREE);
+    // Every Start example imports the config module from Installation; a group may replace it.
+    if (variant === "tanstackstart" && !group.files.some((f) => f.relPath === START_CONFIG_PATH)) {
+      mkdirSync(join(groupDir, "src", "lib"), { recursive: true });
+      writeFileSync(join(groupDir, START_CONFIG_PATH), START_CONFIG);
+    }
     // The stylesheet import (`@cookieyes/vue/styles.css`) is resolved by the reader's bundler.
     // Next's own types declare `*.css` for the other variants; the Vue and Svelte variants need
     // it said here, and only here, so the user-facing example stays exactly what a reader writes.
-    if (isVue || isSvelte) {
+    if (isVue || isSvelte || variant === "tanstackstart") {
       writeFileSync(join(groupDir, "harness-env.d.ts"), 'declare module "*.css";\n');
     }
     writeFileSync(
@@ -824,6 +868,76 @@ function checkAstroVariant(relFile, source) {
   return ok;
 }
 
+// ---------------------------------------------------------------------------------------
+// TanStack Start. A Start page is the React page with the import swapped, plus the Start-only
+// files (`src/routes/__root.tsx`, a server route, a server function). Those import
+// `@tanstack/react-router` and `@tanstack/react-start`, which this app does not depend on, so
+// the Start variant compiles inside a folder whose `node_modules` links the built
+// `@cookieyes/tanstackstart` and the Start packages it is built against. Everything else
+// (React and its types) resolves from this app, one level up, as for the React variant.
+// ---------------------------------------------------------------------------------------
+
+/**
+ * What the route generator writes into every Start app's `routeTree.gen.ts`: the file routes
+ * by path, which `createFileRoute(path)` checks its argument against, and the import that adds
+ * Start's `server` option to a route. Only the paths the docs use are listed.
+ */
+const START_ROUTE_TREE = [
+  'import type { AnyRoute } from "@tanstack/react-router";',
+  'import type {} from "@tanstack/react-start";',
+  "",
+  "type FileRoute<P extends string> = {",
+  "  id: P;",
+  "  path: P;",
+  "  fullPath: P;",
+  "  preLoaderRoute: AnyRoute;",
+  "  parentRoute: AnyRoute;",
+  "};",
+  "",
+  'declare module "@tanstack/react-router" {',
+  "  interface FileRoutesByPath {",
+  '    "/": FileRoute<"/">;',
+  '    "/cookieyes/styles.css": FileRoute<"/cookieyes/styles.css">;',
+  '    "/api/consent": FileRoute<"/api/consent">;',
+  '    "/api/cron/prune": FileRoute<"/api/cron/prune">;',
+  '    "/api/consent/$": FileRoute<"/api/consent/$">;',
+  "  }",
+  "}",
+  "",
+].join("\n");
+
+const START_CONFIG_PATH = "src/lib/cookieyes.ts";
+const START_CONFIG = [
+  'import type { CookieYesConfig } from "@cookieyes/tanstackstart";',
+  "",
+  'export const config: CookieYesConfig = { mode: "cookie-only", regulation: "GDPR" };',
+  "",
+].join("\n");
+
+let startHarness = null;
+
+function prepareStartHarness() {
+  const dir = join(runDir, "tanstackstart-app");
+  const adapter = join(webRoot, "..", "..", "sdk", "tanstackstart");
+  mkdirSync(join(dir, "node_modules", "@cookieyes"), { recursive: true });
+  mkdirSync(join(dir, "node_modules", "@tanstack"), { recursive: true });
+  symlinkSync(adapter, join(dir, "node_modules", "@cookieyes", "tanstackstart"), "dir");
+  for (const name of ["react-router", "react-start"]) {
+    const target = realpathSync(join(adapter, "node_modules", "@tanstack", name));
+    symlinkSync(target, join(dir, "node_modules", "@tanstack", name), "dir");
+  }
+  return dir;
+}
+
+/** The React settings without Next's types: a Start app declares `*.css` through Vite. */
+function writeStartTsconfig() {
+  const base = JSON.parse(readFileSync(join(runDir, "tsconfig.base.json"), "utf8"));
+  base.compilerOptions.types = ["node"];
+  const path = join(runDir, "tsconfig.tanstackstart.json");
+  writeFileSync(path, JSON.stringify(base, null, 2));
+  return path;
+}
+
 function parseArgs(args) {
   const onlyFrameworks = [];
   const onlyPages = [];
@@ -850,6 +964,8 @@ function main() {
   const reactTsconfigPath = writeBaseTsconfig();
   const vueTsconfigPath = writeVueTsconfig();
   const svelteTsconfigPath = writeSvelteTsconfig();
+  const startTsconfigPath = writeStartTsconfig();
+  startHarness = prepareStartHarness();
 
   let checkedFiles = 0;
   let checkedVariants = 0;
@@ -884,16 +1000,18 @@ function main() {
             ? checkKitVariant(relFile, composed)
             : framework === "astro"
               ? checkAstroVariant(relFile, composed)
-              : checkVariant(
-                  relFile,
-                  framework,
-                  composed,
-                  framework === "vue"
-                    ? vueTsconfigPath
-                    : framework === "svelte"
-                      ? svelteTsconfigPath
-                      : reactTsconfigPath,
-                );
+              : framework === "tanstackstart"
+                ? checkVariant(relFile, framework, composed, startTsconfigPath, startHarness)
+                : checkVariant(
+                    relFile,
+                    framework,
+                    composed,
+                    framework === "vue"
+                      ? vueTsconfigPath
+                      : framework === "svelte"
+                        ? svelteTsconfigPath
+                        : reactTsconfigPath,
+                  );
       if (!ok) failed = true;
       checkedVariants++;
     }
@@ -908,7 +1026,8 @@ function main() {
     const relFile = `skills/${skill}/SKILL.md`;
     const source = readFileSync(absFile, "utf8");
     skippedFences += (source.match(/check="false"/g) ?? []).length;
-    if (!checkVariant(relFile, "skill", source, reactTsconfigPath)) failed = true;
+    // Inside the Start harness, so a skill's TanStack Start section resolves its imports too.
+    if (!checkVariant(relFile, "skill", source, reactTsconfigPath, startHarness)) failed = true;
     checkedSkills++;
   }
 

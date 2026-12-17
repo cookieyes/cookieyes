@@ -1,7 +1,7 @@
 ---
 title: Integrations
 description: Load third-party tools only after consent, with a ready-made integration or your own.
-frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit, astro, core]
+frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit, astro, tanstackstart, core]
 ---
 
 <Framework when="nextjs react core">
@@ -34,6 +34,11 @@ An integration loads a third-party tool only after the visitor grants its catego
 An integration loads a third-party tool only after the visitor grants its category, and stops it again when consent is withdrawn. You add it to the config in `src/lib/cookieyes.ts` once; no consent checks in your own code. Every ready-made integration comes from one extra package:
 
 </Framework>
+<Framework when="tanstackstart">
+
+An integration loads a third-party tool only after the visitor grants its category, and stops it again when consent is withdrawn. You add it to the config in `src/lib/cookieyes.ts` once; no consent checks in your own code. Every ready-made integration comes from one extra package:
+
+</Framework>
 
 ```npm
 npm install @cookieyes/scripts
@@ -43,7 +48,7 @@ Pick your tool:
 
 <IntegrationCards section="tools" />
 
-<Framework when="nextjs react vue nuxt svelte sveltekit">
+<Framework when="nextjs react vue nuxt svelte sveltekit tanstackstart">
 
 ## Embeds
 

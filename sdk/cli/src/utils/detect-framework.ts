@@ -9,6 +9,7 @@ export type Framework =
   | "astro"
   | "sveltekit"
   | "svelte"
+  | "tanstackstart"
   | "vanilla";
 
 function readDeps(cwd: string): Record<string, string> | null {
@@ -29,6 +30,9 @@ export function detectFramework(cwd = process.cwd()): Framework | null {
   const deps = readDeps(cwd);
   if (!deps) return null;
   if ("next" in deps) return "nextjs";
+  // A TanStack Start app depends on react too, but renders from `src/routes/__root.tsx` and has no
+  // entry file for the React setup to patch, so Start is checked before react and the others.
+  if ("@tanstack/react-start" in deps) return "tanstackstart";
   // A SvelteKit app depends on `svelte` too, and the Svelte setup patches `src/main.ts` and
   // `App.svelte`, which a Kit app does not have (it renders from `src/routes`), so Kit is checked
   // first, ahead of Nuxt, React and Vue too: a `@sveltejs/kit` dependency names the framework, while

@@ -1,7 +1,7 @@
 ---
 title: Preferences
 description: Build the consent preferences dialog with your own markup, keeping the category switches, saving, focus handling and Escape to close.
-frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit]
+frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit, tanstackstart]
 ---
 
 ## What it does
@@ -12,7 +12,7 @@ Use it only when [`CookiePreferences`](/docs/components/cookie-preferences) cann
 
 ## Build a dialog
 
-<Framework when="nextjs react vue svelte">
+<Framework when="nextjs react vue svelte tanstackstart">
 
 Render this in place of `<CookiePreferences />`. `Preferences.Root` is the overlay: it renders nothing while the dialog is closed, so keep it as the outer element.
 
@@ -30,7 +30,7 @@ Write the dialog as a component, then render it in place of `<CookiePreferences 
 
 </Framework>
 
-<Framework when="nextjs react">
+<Framework when="nextjs react tanstackstart">
 
 ```tsx title="app/consent-preferences.tsx"
 "use client";
@@ -301,7 +301,7 @@ The `ui` snippet of `<CookieYesRoot>` replaces everything it renders by default,
 
 ## The pieces
 
-<Framework when="nextjs react">
+<Framework when="nextjs react tanstackstart">
 
 | Piece | Renders | What it does |
 | --- | --- | --- |
@@ -364,7 +364,7 @@ Every piece takes `class`, `style` and the other attributes of the element it re
 
 **A required category arrives locked.** Its `checked` is `true`, `disabled` is `true`, and `toggle` does nothing. Show it as text such as "Always active" rather than a switch that does not work.
 
-<Framework when="nextjs react">
+<Framework when="nextjs react tanstackstart">
 
 **`toggle` takes the new value, not the event.** Write `onChange={(event) => toggle(event.target.checked)}`. A component whose change handler already gives you a boolean, such as a Switch, can take `toggle` directly.
 
@@ -384,7 +384,7 @@ Every piece takes `class`, `style` and the other attributes of the element it re
 
 ## Use your own button component
 
-<Framework when="nextjs react">
+<Framework when="nextjs react tanstackstart">
 
 Add `asChild` to `Close`, `AcceptAll`, `RejectAll` or `Save` and pass one element:
 
@@ -446,7 +446,7 @@ Give `Close`, `AcceptAll`, `RejectAll` or `Save` a `child` snippet and spread it
 
 ## Common mistakes
 
-<Framework when="nextjs react">
+<Framework when="nextjs react tanstackstart">
 
 **Switches turn on but never off.**
 `onChange={toggle}` passes the event, which counts as `true`. Use `onChange={(event) => toggle(event.target.checked)}`.

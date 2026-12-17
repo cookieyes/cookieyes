@@ -1,7 +1,7 @@
 ---
 title: CookieBanner
 description: The consent banner a visitor sees on their first visit.
-frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit, astro]
+frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit, astro, tanstackstart]
 ---
 
 ## What it does
@@ -10,7 +10,7 @@ Shows on the first visit and stays until the visitor chooses. Under GDPR it offe
 
 You already render it if you followed [Installation](/docs/getting-started/installation). Try it in the [Playground](/playground).
 
-<Framework when="nextjs react">
+<Framework when="nextjs react tanstackstart">
 
 ```tsx check="false"
 <CookieBanner />
@@ -143,6 +143,11 @@ Nothing on the banner is set through props. Everything comes from the `config` y
 Nothing on the banner is set through props. Everything comes from the config in `src/lib/cookieyes.ts`, so the banner, the dialogs and the recall button always match.
 
 </Framework>
+<Framework when="tanstackstart">
+
+Nothing on the banner is set through props. Everything comes from the config in `src/lib/cookieyes.ts`, so the banner, the dialogs and the recall button always match.
+
+</Framework>
 
 <Framework when="astro">
 
@@ -159,7 +164,7 @@ Nothing on the banner is set through props. Everything comes from `cookieyes()` 
 
 ## Restyle it
 
-<Framework when="nextjs react">
+<Framework when="nextjs react tanstackstart">
 
 It accepts `className` and `style` like any element; they are added to the banner's own styling, not replacing it. For one part of the banner, use its `data-cy-part` in your CSS:
 
@@ -195,7 +200,7 @@ It accepts `class`, which lands on the banner card and is added to its own styli
 
 The parts are `banner`, `title`, `description`, `actions`, `accept-all`, `reject-all`, `customise`, `do-not-sell`, `close` and `branding`.
 
-<Framework when="nextjs react vue nuxt svelte sveltekit">
+<Framework when="nextjs react vue nuxt svelte sveltekit tanstackstart">
 
 For your own markup, not only your own styles, use the [Banner primitives](/docs/headless/banner).
 
@@ -205,7 +210,7 @@ For your own markup, not only your own styles, use the [Banner primitives](/docs
 
 Do Not Sell opens the opt-out dialog, so render it next to the banner:
 
-<Framework when="nextjs react">
+<Framework when="nextjs react tanstackstart">
 
 ```tsx check="false"
 <CookieBanner />
@@ -270,7 +275,7 @@ Do Not Sell opens the opt-out dialog, so render it next to the banner:
 **The banner never appears.**
 You already chose in this browser. Delete the `cookieyes-consent` cookie and reload.
 
-<Framework when="nextjs react vue svelte">
+<Framework when="nextjs react vue svelte tanstackstart">
 
 **The banner is unstyled text.**
 The stylesheet import is missing. See [Installation](/docs/getting-started/installation).
@@ -294,7 +299,7 @@ The page has a banner but no root. Render `<CookieYesRoot />` once in the layout
 
 </Framework>
 
-<Framework when="nextjs react vue nuxt svelte sveltekit">
+<Framework when="nextjs react vue nuxt svelte sveltekit tanstackstart">
 
 **Do Not Sell does nothing.**
 `<CookieOptOut />` is not rendered.
@@ -305,7 +310,7 @@ The page has a banner but no root. Render `<CookieYesRoot />` once in the layout
 
 - [CookiePreferences](/docs/components/cookie-preferences): the dialog Customise opens
 - [RecallButton](/docs/components/recall-button): lets a visitor change their choice later
-<Framework when="nextjs react vue nuxt svelte sveltekit">
+<Framework when="nextjs react vue nuxt svelte sveltekit tanstackstart">
 
 - [Banner primitives](/docs/headless/banner): the same behaviour with your own markup
 
