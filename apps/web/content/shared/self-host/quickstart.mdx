@@ -1,7 +1,7 @@
 ---
 title: Store consent records on your server
 description: Run @cookieyes/backend in your own app and keep every consent decision as proof, in about fifteen minutes.
-frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit, astro, core]
+frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit, astro, tanstackstart, core]
 ---
 
 `@cookieyes/backend` receives the record the SDK sends for each consent decision and stores it once, in your own database. Use it when you need to show later what a visitor agreed to, or to answer a request to see or delete their data.
@@ -76,6 +76,28 @@ import { backend } from "../../../../../lib/consent-backend";
 const consent: RequestHandler = ({ request }) => backend.handler(request);
 
 export { consent as DELETE, consent as GET, consent as OPTIONS, consent as POST };
+```
+
+</Framework>
+
+<Framework when="tanstackstart">
+
+A server route sends every method under `/api/consent` to it:
+
+```ts title="src/routes/api/consent/$.ts" group="quickstart"
+import { createFileRoute } from "@tanstack/react-router";
+import { backend } from "../../../../lib/consent-backend";
+
+export const Route = createFileRoute("/api/consent/$")({
+  server: {
+    handlers: {
+      GET: ({ request }) => backend.handler(request),
+      POST: ({ request }) => backend.handler(request),
+      DELETE: ({ request }) => backend.handler(request),
+      OPTIONS: ({ request }) => backend.handler(request),
+    },
+  },
+});
 ```
 
 </Framework>
@@ -192,6 +214,18 @@ export default defineConfig({
 
 ```ts title="src/lib/cookieyes.ts"
 import type { CookieYesConfig } from "@cookieyes/sveltekit";
+
+export const config: CookieYesConfig = {
+  mode: "self-hosted",
+  apiUrl: "/api/consent",
+};
+```
+
+</Framework>
+<Framework when="tanstackstart">
+
+```ts title="src/lib/cookieyes.ts"
+import type { CookieYesConfig } from "@cookieyes/tanstackstart";
 
 export const config: CookieYesConfig = {
   mode: "self-hosted",

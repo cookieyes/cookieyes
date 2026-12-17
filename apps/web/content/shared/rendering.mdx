@@ -1,12 +1,12 @@
 ---
 title: Rendering & selector contract
 description: Where the banner, dialogs and recall button render in the page, how they stack, and which selectors you can rely on in CSS and tests.
-frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit, astro, core]
+frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit, astro, tanstackstart, core]
 ---
 
 ## Where things render
 
-<Framework when="nextjs react vue nuxt svelte sveltekit core">
+<Framework when="nextjs react vue nuxt svelte sveltekit tanstackstart core">
 
 The banner and the recall button render into `#cookieyes-portal-root`, a container that is a child of `<body>`. That keeps them above your page content wherever the component sits in your tree. The preferences and opt-out dialogs exist in the page only while they are open.
 
@@ -15,6 +15,26 @@ The banner and the recall button render into `#cookieyes-portal-root`, a contain
 <Framework when="astro">
 
 The banner and the recall button render into `#cookieyes-portal-root`, the container `<CookieYesRoot />` writes. The preferences and opt-out dialogs exist in the page only while they are open.
+
+</Framework>
+
+<Framework when="tanstackstart">
+
+## Rendering modes
+
+`loadConsent` in the root route's loader reads the consent cookie and the geo headers only when Start renders a page for one request. Every mode keeps `<CookieYesRoot>` in the root route's `component` and `<CookieYesStyles />` in its `shellComponent`, as on [Installation](/docs/getting-started/installation); nothing else changes per mode.
+
+| Mode | Banner in the HTML | Where the banner comes from |
+| --- | --- | --- |
+| Default SSR | Yes, for a visitor who has not chosen. A visitor who has chosen gets no banner markup | The server, from the cookie and geo headers of each request |
+| Streaming (deferred loader data, `Suspense`) | Yes, in the first chunk | The server: the root loader reads only the request, so it never waits on slow page data |
+| `ssr: false` on the root route | No: the HTML is the shell only, with the critical CSS | The browser, after hydration, from the cookie it already holds. No network request |
+| `ssr: 'data-only'` on the root route | No: the components render in the browser | The browser, after hydration, from the state the loader read on the server, so the region and a returning visitor's choice are right from the first client render |
+| SPA mode | No: one shell for every visitor | The browser, after hydration, from its own cookie. No network request |
+| Static prerendering | Yes, the same for every visitor, without any visitor's choice or region | The HTML built once; after hydration the browser hides it for a visitor who has chosen |
+| ISR | Start has no ISR primitive. A page your host caches is served like a prerendered page | Whatever HTML the host cached; never one visitor's consent, as long as cached pages are built without a visitor's cookie |
+
+Built-once pages (`ssr: false`, SPA mode, prerendered and host-cached pages) are visitor-neutral: their HTML never holds one visitor's consent or region. With `ssr: false` and in SPA mode the HTML has no banner, and the browser renders it after hydration. Prerendered and host-cached pages show the banner of the strictest regulation until the page hydrates, so a returning visitor may briefly see the banner before hydration hides it, as with Next.js static routes. The package never changes your cache headers. A page rendered per request holds the consent and region of the visitor it was rendered for, so send `Cache-Control: private` (or `Vary: Cookie`) on it and keep it out of any shared cache.
 
 </Framework>
 

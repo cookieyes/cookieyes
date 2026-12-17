@@ -37,6 +37,7 @@
     "@cookieyes/scripts": "workspace:*",
     "@cookieyes/svelte": "workspace:*",
     "@cookieyes/sveltekit": "workspace:*",
+    "@cookieyes/tanstackstart": "workspace:*",
     "@cookieyes/test": "workspace:*",
     "@cookieyes/ui": "workspace:*",
     "@cookieyes/vanilla": "workspace:*",

@@ -3,11 +3,12 @@
 // `matrix/matrix.config.mjs` (the latter only to know which combination IDs *should* be present),
 // then writes `apps/web/.generated/peer-matrix-reference.json` and injects marker-delimited
 // markdown compatibility tables into `README.md`, `sdk/react/README.md`, `sdk/nextjs/README.md`,
-// `sdk/vue/README.md`, `sdk/nuxt/README.md`, `sdk/svelte/README.md`, `sdk/sveltekit/README.md` and `sdk/astro/README.md`. Combinations are split by `app`: the
+// `sdk/vue/README.md`, `sdk/nuxt/README.md`, `sdk/svelte/README.md`, `sdk/sveltekit/README.md`, `sdk/astro/README.md` and
+// `sdk/tanstackstart/README.md`. Combinations are split by `app`: the
 // Next.js/React table goes to the root and the React and Next.js READMEs, the Vue table to the
 // root and the Vue README, the Nuxt table to the root and the Nuxt README, the Svelte table to the root and the Svelte
 // README, the SvelteKit table to the root and the SvelteKit README, the Astro table to the root and
-// the Astro README.
+// the Astro README, the TanStack Start table to the root and the TanStack Start README.
 //
 // Sibling to `generate-config-reference.mjs` / `generate-component-reference.mjs` /
 // `generate-css-variables-reference.mjs`: same fail-closed discipline, adapted to this contract's
@@ -60,7 +61,7 @@ const README_TARGETS = [
   {
     path: join(repoRoot, "README.md"),
     kind: "root",
-    apps: ["next", "vue", "nuxt", "svelte", "sveltekit", "astro"],
+    apps: ["next", "vue", "nuxt", "svelte", "sveltekit", "astro", "tanstackstart"],
   },
   { path: join(repoRoot, "sdk", "react", "README.md"), kind: "package", apps: ["next"] },
   { path: join(repoRoot, "sdk", "nextjs", "README.md"), kind: "package", apps: ["next"] },
@@ -69,6 +70,11 @@ const README_TARGETS = [
   { path: join(repoRoot, "sdk", "svelte", "README.md"), kind: "package", apps: ["svelte"] },
   { path: join(repoRoot, "sdk", "sveltekit", "README.md"), kind: "package", apps: ["sveltekit"] },
   { path: join(repoRoot, "sdk", "astro", "README.md"), kind: "package", apps: ["astro"] },
+  {
+    path: join(repoRoot, "sdk", "tanstackstart", "README.md"),
+    kind: "package",
+    apps: ["tanstackstart"],
+  },
 ];
 
 /** `generatedAt` older than this many days is treated as "the workflow stopped running." */
@@ -104,6 +110,7 @@ const REQUIRED_VERSION_FIELDS = {
   svelte: ["svelte", "vite", "vitePluginSvelte"],
   sveltekit: ["kit", "svelte", "vite", "vitePluginSvelte"],
   astro: ["astro", "adapterNode"],
+  tanstackstart: ["start", "router", "react", "reactDom"],
 };
 
 /** A combination without an `app` field is a Next.js one, as in matrix.config.mjs. */
@@ -341,6 +348,14 @@ function buildRows(data) {
         adapterNode: combo.resolved.adapterNode,
       };
     }
+    if (common.app === "tanstackstart") {
+      return {
+        ...common,
+        start: `${combo.resolved.start}${floorSuffix}`,
+        router: combo.resolved.router,
+        react: combo.resolved.react,
+      };
+    }
     return {
       ...common,
       next: `${combo.resolved.next}${floorSuffix}`,
@@ -493,6 +508,30 @@ function renderAstroSection({ rows, rationaleLink }) {
   ];
 }
 
+function renderTanStackStartSection({ rows, rationaleLink }) {
+  const header =
+    "| TanStack Start | Router | React | Verified | Build + typecheck | SSR (HTTP + prerendered page) | Behaviour (jsdom) |\n" +
+    "|---|---|---|---|---|---|---|";
+  const body = rows
+    .map(
+      (r) =>
+        `| ${r.start} | ${r.router} | ${r.react} | ${r.verifiedDate} | ${r.buildTypecheck} | ${r.ssr} | ${r.behaviour} |`,
+    )
+    .join("\n");
+  return [
+    header,
+    body,
+    "",
+    `Verified by installing the exact TanStack Start, router and React versions above, building a ` +
+      `real Start app with the package and DevTools, serving the production build and asserting ` +
+      `over HTTP the banner's HTML for first-time, returning and California visitors (the consent ` +
+      `value the server read for the returning one, the head tags and the stylesheet route), ` +
+      `checking the app's prerendered page on disk, and running behaviour assertions in ` +
+      `\`jsdom\`. Node 22, pnpm. See [rationale](${rationaleLink}) for why this stops short of a ` +
+      `real browser.`,
+  ];
+}
+
 function renderMarkerBlock({ rows, coverageLimits, fromFile, apps }) {
   const testLink = testPackageLink(fromFile);
   const rationaleLink = "https://github.com/cookieyes/cookieyes#compatibility";
@@ -502,6 +541,7 @@ function renderMarkerBlock({ rows, coverageLimits, fromFile, apps }) {
   const svelteRows = rows.filter((r) => r.app === "svelte");
   const svelteKitRows = rows.filter((r) => r.app === "sveltekit");
   const astroRows = rows.filter((r) => r.app === "astro");
+  const tanStackStartRows = rows.filter((r) => r.app === "tanstackstart");
 
   // Static claims this generator itself makes (things the verification depth structurally never
   // covers, independent of any one matrix run) plus, dynamically, every limit the *producer*
@@ -533,6 +573,12 @@ function renderMarkerBlock({ rows, coverageLimits, fromFile, apps }) {
       "Any Astro adapter other than the Node adapter, and any host.",
     );
   }
+  if (apps.includes("tanstackstart")) {
+    notVerifiedItems.push(
+      "Any TanStack Start, router or React version outside the rows above.",
+      "Any Start deployment target other than the production build served by `vite preview`, and any host.",
+    );
+  }
   notVerifiedItems.push("npm/yarn as the install client.", ...coverageLimits);
   if (apps.includes("vue")) {
     notVerifiedItems.push(
@@ -559,6 +605,8 @@ function renderMarkerBlock({ rows, coverageLimits, fromFile, apps }) {
   if (apps.includes("sveltekit"))
     sections.push(renderSvelteKitSection({ rows: svelteKitRows, rationaleLink }));
   if (apps.includes("astro")) sections.push(renderAstroSection({ rows: astroRows, rationaleLink }));
+  if (apps.includes("tanstackstart"))
+    sections.push(renderTanStackStartSection({ rows: tanStackStartRows, rationaleLink }));
 
   return [
     MARKER_START,

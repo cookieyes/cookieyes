@@ -2,7 +2,7 @@
  * Resolves a shared docs body for the framework it is being published under.
  *
  * The docs are written once, in content/shared, and published once per framework, under
- * content/docs/{nextjs,react,vue,nuxt,svelte,sveltekit,astro,core} (scripts/generate-framework-docs.mjs). This plugin runs
+ * content/docs/{nextjs,react,vue,nuxt,svelte,sveltekit,astro,tanstackstart,core} (scripts/generate-framework-docs.mjs). This plugin runs
  * after `<include>` has spliced the body into its wrapper, reads the framework from the
  * wrapper's path, and does two things:
  *
@@ -27,6 +27,9 @@
  *    or Astro page also fails on a `vue` fence or a Vue import, a SvelteKit page on an
  *    `@cookieyes/svelte` import, and an Astro page on an import of any other adapter.
  *
+ *    TanStack Start pages are rewritten like React ones, to `@cookieyes/tanstackstart`, and fail
+ *    on an import of a non-React adapter, of a Next.js-only entry or of Next.js itself.
+ *
  * A fence that names a framework on purpose opts out with ```ts frameworkSwap=false.
  */
 
@@ -38,13 +41,14 @@ const FRAMEWORKS = [
   "svelte",
   "sveltekit",
   "astro",
+  "tanstackstart",
   "core",
 ] as const;
 type Framework = (typeof FRAMEWORKS)[number];
 
 /** `content/docs/<framework>/…`: the only place wrappers live. */
 const ROOT_IN_PATH =
-  /[\\/]content[\\/]docs[\\/](nextjs|react|vue|nuxt|svelte|sveltekit|astro|core)[\\/]/;
+  /[\\/]content[\\/]docs[\\/](nextjs|react|vue|nuxt|svelte|sveltekit|astro|tanstackstart|core)[\\/]/;
 
 const SWAPPABLE = /@cookieyes\/(react|nextjs)(\/styles\.css|\/critical\.css)?(?![\w/-])/g;
 const OPT_OUT = /(^|\s)frameworkSwap=false(\s|$)/;
@@ -61,6 +65,9 @@ const SVELTEKIT_FORBIDDEN =
 /** Kept identical to ASTRO_FORBIDDEN in framework-docs.ts; a test compares the two. */
 const ASTRO_FORBIDDEN =
   /@cookieyes\/(react|nextjs|vue|nuxt|svelte|sveltekit)(?![\w-])|"use client"|useSyncExternalStore/;
+/** Kept identical to TANSTACKSTART_FORBIDDEN in framework-docs.ts; a test compares the two. */
+const TANSTACKSTART_FORBIDDEN =
+  /@cookieyes\/(vue|nuxt|svelte|sveltekit|astro)(?![\w-])|@cookieyes\/nextjs\/(server|styles-route)|from "next[/"]/;
 
 // Structural types for the few node shapes touched. The mdast and mdast-util-mdx-jsx
 // typings are not dependencies of this app, and the plugin needs only this much.
@@ -169,6 +176,20 @@ function resolve(parent: Node, framework: Framework, where: string): void {
             `import of @cookieyes/react, @cookieyes/nextjs, @cookieyes/vue, @cookieyes/nuxt, ` +
             `@cookieyes/svelte or @cookieyes/sveltekit, a "use client" line or ` +
             `useSyncExternalStore). Wrap it in <Framework when="...">.`,
+        );
+      }
+      if (
+        framework === "tanstackstart" &&
+        (child.lang === "vue" ||
+          child.lang === "svelte" ||
+          child.lang === "astro" ||
+          TANSTACKSTART_FORBIDDEN.test(child.value))
+      ) {
+        throw new Error(
+          `${where}: a TanStack Start page has a fence for another framework (vue, svelte, ` +
+            `astro, an import of @cookieyes/vue, @cookieyes/nuxt, @cookieyes/svelte, ` +
+            `@cookieyes/sveltekit, @cookieyes/astro, a @cookieyes/nextjs subpath or next). ` +
+            `Wrap it in <Framework when="...">.`,
         );
       }
       if (

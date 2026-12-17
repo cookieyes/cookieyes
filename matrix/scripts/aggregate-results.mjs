@@ -104,6 +104,7 @@ export function buildAggregateResult({
     svelte: "Svelte",
     sveltekit: "SvelteKit",
     astro: "Astro",
+    tanstackstart: "TanStack Start",
   };
   const nodeByApp = new Map();
   for (const r of orderedResults) {
@@ -142,7 +143,7 @@ export function buildAggregateResult({
       outcome: fail_ === 0 ? "pass" : "fail",
     },
     coverageLimits: [
-      "No real browser paint or hydration — SSR is asserted via server-rendered HTML/fetch only; " +
+      "No real browser paint or hydration: SSR is asserted via server-rendered HTML/fetch only; " +
         "client behaviour is asserted in jsdom, not a browser DOM (no Playwright).",
       "Node, package-manager and module-resolution dimensions are not yet varied within a " +
         `framework: ${nodeSummary}, all with pnpm and moduleResolution=bundler.`,

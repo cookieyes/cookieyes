@@ -1,14 +1,14 @@
 ---
 title: Block embeds
 description: Load YouTube videos, maps and other iframes only after the visitor consents, on any site.
-frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit, astro, core]
+frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit, astro, tanstackstart, core]
 ---
 
 ## What it does
 
 `blockIframes()` keeps an iframe empty until the visitor grants its category, and shows a placeholder in its place. It works on any HTML: your own templates, CMS content, Markdown, or a page with no framework at all.
 
-<Framework when="nextjs react vue nuxt svelte sveltekit astro">
+<Framework when="nextjs react vue nuxt svelte sveltekit astro tanstackstart">
 
 For an iframe you render in a component, [`GatedFrame`](/docs/components/gated-frame) is simpler. Use `blockIframes()` for iframes in HTML you do not render yourself, such as CMS or Markdown content.
 
@@ -56,7 +56,7 @@ The blocker is a separate import, so sites that do not use it do not download it
 
 </Framework>
 
-<Framework when="nextjs react">
+<Framework when="nextjs react tanstackstart">
 
 ```tsx title="app/embed-blocker.tsx"
 "use client";
@@ -227,7 +227,7 @@ The placeholder is drawn inside the iframe, so your page's CSS cannot restyle it
 - Use the `advertisement` category: YouTube's player can set advertising cookies.
 - Copy `allow` and `allowfullscreen` from YouTube's own embed code. Without them, full screen and some player features do not work.
 
-<Framework when="nextjs react vue svelte sveltekit">
+<Framework when="nextjs react vue svelte sveltekit tanstackstart">
 
 `youTubeEmbedUrl({ videoId: "VIDEO_ID" })` returns this address, for a video, a Short or a playlist. It is exported from the same package as `blockIframes`. For a video you render in a component, [YouTubeEmbed](/docs/integrations/youtube) does all of this for you.
 
@@ -270,7 +270,7 @@ The placeholder is drawn inside the iframe, so your page's CSS cannot restyle it
 - Use the `functional` category: a map is a feature of your page, not an advertising tool, but it contacts Google as soon as it loads.
 - Copy `allowfullscreen`, `loading` and `referrerpolicy` from Google's embed code.
 
-<Framework when="nextjs react vue svelte sveltekit">
+<Framework when="nextjs react vue svelte sveltekit tanstackstart">
 
 `googleMapsEmbedUrl({ mode: "place", q: "1 Example Street, Springfield", key: "YOUR_KEY" })` returns the address of a Maps Embed API map, which needs an API key: a place, a search, a plain view, directions or Street View. It is exported from the same package as `blockIframes`. For a map you render in a component, [GoogleMapsEmbed](/docs/integrations/google-maps) does all of this for you.
 
@@ -317,7 +317,7 @@ The address is in `src`. Move it to `data-cy-src`. The blocker stops the rest of
 
 </Framework>
 
-<Framework when="nextjs react vue svelte">
+<Framework when="nextjs react vue svelte tanstackstart">
 
 **Nothing is blocked and no placeholder appears.**
 `<EmbedBlocker />` is not rendered. Render it once, next to `<CookieBanner />`.
@@ -347,7 +347,7 @@ The address is in `src`. Move it to `data-cy-src`. The blocker stops the rest of
 
 ## Next steps
 
-<Framework when="nextjs react vue svelte sveltekit astro">
+<Framework when="nextjs react vue svelte sveltekit astro tanstackstart">
 
 - [GatedFrame](/docs/components/gated-frame): an iframe you render in a component
 - [Network blocking](/docs/network-blocking): requests that scripts make on their own

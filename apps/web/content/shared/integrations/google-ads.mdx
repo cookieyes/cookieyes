@@ -1,7 +1,7 @@
 ---
 title: Google Ads
 description: Load Google Ads conversion tracking with one integration and let the SDK keep its Consent Mode signals up to date.
-frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit, astro, core]
+frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit, astro, tanstackstart, core]
 ---
 
 `googleAds()` loads Google Ads conversion tracking and registers your conversion id. Consent reaches Google through Google Consent Mode: the SDK tells Google what the visitor allowed, on page load and on every change.
@@ -36,6 +36,11 @@ Then install the integrations package and add `googleAds()` to the config you pa
 
 </Framework>
 <Framework when="sveltekit">
+
+Then install the integrations package and add `googleAds()` to the config in `src/lib/cookieyes.ts`:
+
+</Framework>
+<Framework when="tanstackstart">
 
 Then install the integrations package and add `googleAds()` to the config in `src/lib/cookieyes.ts`:
 
@@ -132,6 +137,22 @@ This is the `src/lib/cookieyes.ts` from [Installation](/docs/getting-started/ins
 
 ```ts title="src/lib/cookieyes.ts"
 import type { CookieYesConfig } from "@cookieyes/sveltekit";
+import { googleAds } from "@cookieyes/scripts";
+
+export const config: CookieYesConfig = {
+  mode: "cookie-only",
+  regulation: "GDPR",
+  integrations: [googleAds({ conversionId: "AW-XXXXXXXXX" })],
+};
+```
+
+This is the `src/lib/cookieyes.ts` from [Installation](/docs/getting-started/installation) with the integration added.
+
+</Framework>
+<Framework when="tanstackstart">
+
+```ts title="src/lib/cookieyes.ts"
+import type { CookieYesConfig } from "@cookieyes/tanstackstart";
 import { googleAds } from "@cookieyes/scripts";
 
 export const config: CookieYesConfig = {

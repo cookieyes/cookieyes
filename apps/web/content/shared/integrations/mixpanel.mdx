@@ -1,7 +1,7 @@
 ---
 title: Mixpanel
 description: Load Mixpanel only after analytics consent, or keep it silent until then, and stop it with its data removed when consent is withdrawn.
-frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit, astro, core]
+frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit, astro, tanstackstart, core]
 ---
 
 `mixpanel()` loads Mixpanel after the visitor grants the analytics category. When consent is withdrawn, it uses Mixpanel's own opt-out, which stops events and throws away unsent ones, and removes everything Mixpanel stored in the browser, with no page reload. A second mode keeps Mixpanel on every page, opted out until consent. `mixpanelSync()` does the same for a Mixpanel you load yourself.
@@ -34,6 +34,11 @@ Install the integrations package and add `mixpanel()` to the config you pass to 
 
 </Framework>
 <Framework when="sveltekit">
+
+Install the integrations package and add `mixpanel()` to the config in `src/lib/cookieyes.ts`. `token` is the project token from `mixpanel.init("…")` in Mixpanel's snippet, 32 hexadecimal characters:
+
+</Framework>
+<Framework when="tanstackstart">
 
 Install the integrations package and add `mixpanel()` to the config in `src/lib/cookieyes.ts`. `token` is the project token from `mixpanel.init("…")` in Mixpanel's snippet, 32 hexadecimal characters:
 
@@ -130,6 +135,22 @@ This is the `src/lib/cookieyes.ts` from [Installation](/docs/getting-started/ins
 
 ```ts title="src/lib/cookieyes.ts"
 import type { CookieYesConfig } from "@cookieyes/sveltekit";
+import { mixpanel } from "@cookieyes/scripts";
+
+export const config: CookieYesConfig = {
+  mode: "cookie-only",
+  regulation: "GDPR",
+  integrations: [mixpanel({ token: "0123456789abcdef0123456789abcdef" })],
+};
+```
+
+This is the `src/lib/cookieyes.ts` from [Installation](/docs/getting-started/installation) with the integration added.
+
+</Framework>
+<Framework when="tanstackstart">
+
+```ts title="src/lib/cookieyes.ts"
+import type { CookieYesConfig } from "@cookieyes/tanstackstart";
 import { mixpanel } from "@cookieyes/scripts";
 
 export const config: CookieYesConfig = {
@@ -252,6 +273,12 @@ Keep your own `mixpanel.init()` and add `mixpanelSync()` instead. It injects not
 
 </Framework>
 
+<Framework when="tanstackstart">
+
+Keep your own `mixpanel.init()` and add `mixpanelSync()` to the config in `src/lib/cookieyes.ts` instead. It injects nothing: on grant it calls `opt_in_tracking()`, on withdrawal `opt_out_tracking()` with the same cleanup as above. `<CookieYesRoot>` starts the SDK when the root route first renders in the browser, so initialise Mixpanel in the root route's shell, with Mixpanel's snippet in a `<script>` in `<head>`, and start it opted out, or it tracks from the moment it loads:
+
+</Framework>
+
 ```ts check="false"
 mixpanel.init("0123456789abcdef0123456789abcdef", {
   opt_out_tracking_by_default: true,
@@ -287,7 +314,7 @@ In `"stop"` mode:
 
 In `"silence"` mode: before a decision the script loads and `window.mixpanel.has_opted_out_tracking()` returns `true`, with no `/track/` request and no cookie. After accept it returns `false` and events flow. After withdrawal it returns `true` again and a test event sends nothing.
 
-<Framework when="nextjs react">
+<Framework when="nextjs react tanstackstart">
 
 The [devtools panel](/docs/devtools) shows the integration as `active`, or `silenced` while consent is withdrawn.
 

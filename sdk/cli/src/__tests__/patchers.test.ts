@@ -11,6 +11,7 @@ import {
   patchSveltekitHooks,
   patchSveltekitLayout,
   patchSvelteMain,
+  patchTanstackstartRoot,
   patchVueApp,
   patchVueMain,
 } from "../utils/patchers.js";
@@ -897,5 +898,116 @@ describe("patchAstroLayout", () => {
     expect(
       patchAstroLayout(`---\nimport {\n  a,\n} from "./a";\n---\n<body><slot /></body>\n`),
     ).toBeNull();
+  });
+});
+
+// The root route `npm create @tanstack/start` writes, with the router devtools.
+const START_ROOT = `import {
+  HeadContent, Scripts, createRootRoute } from '@tanstack/react-router'
+import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools';
+import { TanStackDevtools } from '@tanstack/react-devtools'
+
+import appCss from '../styles.css?url'
+
+export const Route = createRootRoute({
+  head: () => ({
+    meta: [{ charSet: 'utf-8' }, { title: 'TanStack Start Starter' }],
+    links: [{ rel: 'stylesheet', href: appCss }],
+  }),
+  shellComponent: RootDocument
+})
+
+function RootDocument({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en">
+      <head>
+        <HeadContent />
+      </head>
+      <body>
+        {children}
+        <TanStackDevtools
+          config={{
+            position: 'bottom-right',
+          }}
+          plugins={[{ name: 'Tanstack Router', render: <TanStackRouterDevtoolsPanel /> }]}
+        />
+        <Scripts />
+      </body>
+    </html>
+  )
+}
+`;
+
+describe("patchTanstackstartRoot", () => {
+  it("adds the imports, loader, component and styles to the template root route", () => {
+    expect(patchTanstackstartRoot(START_ROOT)).toBe(
+      START_ROOT.replace(
+        "HeadContent, Scripts, createRootRoute }",
+        "HeadContent, Scripts, createRootRoute, Outlet }",
+      )
+        .replace(
+          "import appCss from '../styles.css?url'\n",
+          "import appCss from '../styles.css?url'\nimport { CookieYesRoot, CookieYesStyles, loadConsent } from '@cookieyes/tanstackstart'\nimport { config } from '../lib/cookieyes'\n",
+        )
+        .replace(
+          "  shellComponent: RootDocument",
+          "  loader: () => loadConsent(config),\n  component: RootComponent,\n  shellComponent: RootDocument",
+        )
+        .replace(
+          "        <HeadContent />\n",
+          "        <HeadContent />\n        <CookieYesStyles />\n",
+        )
+        .concat(
+          "\nfunction RootComponent() {\n  const { consent } = Route.useLoaderData()\n  return (\n    <CookieYesRoot config={config} state={consent}>\n      <Outlet />\n    </CookieYesRoot>\n  )\n}\n",
+        ),
+    );
+  });
+
+  it("keeps an Outlet import that is already there", () => {
+    const src = START_ROOT.replace("Scripts, createRootRoute", "Outlet, Scripts, createRootRoute");
+    const out = patchTanstackstartRoot(src) ?? "";
+    expect(out).toContain("HeadContent, Outlet, Scripts, createRootRoute }");
+    expect(out.match(/Outlet,|, Outlet/g)).toHaveLength(1);
+  });
+
+  it("returns null when the router import it would extend has an empty brace list", () => {
+    expect(
+      patchTanstackstartRoot(`import {} from '@tanstack/react-router'\n${START_ROOT}`),
+    ).toBeNull();
+  });
+
+  it("returns null once the route uses CookieYesRoot", () => {
+    const once = patchTanstackstartRoot(START_ROOT) ?? "";
+    expect(patchTanstackstartRoot(once)).toBeNull();
+  });
+
+  it("returns null when the route already has a loader or a component", () => {
+    expect(
+      patchTanstackstartRoot(
+        START_ROOT.replace("  shellComponent", "  loader: () => 1,\n  shellComponent"),
+      ),
+    ).toBeNull();
+    expect(
+      patchTanstackstartRoot(
+        START_ROOT.replace("  shellComponent", "  component: App,\n  shellComponent"),
+      ),
+    ).toBeNull();
+  });
+
+  it("returns null without a shellComponent or a HeadContent in the shell", () => {
+    expect(
+      patchTanstackstartRoot(START_ROOT.replace("  shellComponent: RootDocument\n", "")),
+    ).toBeNull();
+    expect(patchTanstackstartRoot(START_ROOT.replace("<HeadContent />", ""))).toBeNull();
+  });
+
+  it("returns null for a spread in the route options or a name it would add", () => {
+    expect(
+      patchTanstackstartRoot(
+        START_ROOT.replace("  shellComponent", "  ...shared,\n  shellComponent"),
+      ),
+    ).toBeNull();
+    expect(patchTanstackstartRoot(`${START_ROOT}\nconst config = {}\n`)).toBeNull();
+    expect(patchTanstackstartRoot(`${START_ROOT}\nfunction RootComponent() {}\n`)).toBeNull();
   });
 });

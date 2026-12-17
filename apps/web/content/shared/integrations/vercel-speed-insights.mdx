@@ -1,7 +1,7 @@
 ---
 title: Vercel Speed Insights
 description: Start Vercel Speed Insights only after performance consent, and stop it sending when consent is withdrawn.
-frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit, astro, core]
+frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit, astro, tanstackstart, core]
 ---
 
 `vercelSpeedInsights()` and `speedInsightsBeforeSend` keep Vercel Speed Insights from sending anything until the visitor grants the performance category. You keep Vercel's own `@vercel/speed-insights` package and start it only after consent. When consent is withdrawn, nothing more is sent from that page.
@@ -34,6 +34,11 @@ Install the integrations package and add `vercelSpeedInsights()` to the config y
 
 </Framework>
 <Framework when="sveltekit">
+
+Install the integrations package and add `vercelSpeedInsights()` to the config in `src/lib/cookieyes.ts`:
+
+</Framework>
+<Framework when="tanstackstart">
 
 Install the integrations package and add `vercelSpeedInsights()` to the config in `src/lib/cookieyes.ts`:
 
@@ -132,6 +137,20 @@ export const config: CookieYesConfig = {
 ```
 
 </Framework>
+<Framework when="tanstackstart">
+
+```ts title="src/lib/cookieyes.ts"
+import type { CookieYesConfig } from "@cookieyes/tanstackstart";
+import { vercelSpeedInsights } from "@cookieyes/scripts";
+
+export const config: CookieYesConfig = {
+  mode: "cookie-only",
+  regulation: "GDPR",
+  integrations: [vercelSpeedInsights()],
+};
+```
+
+</Framework>
 
 ### Start Vercel after consent
 
@@ -166,7 +185,7 @@ export function VercelSpeedInsights() {
 ```
 
 </Framework>
-<Framework when="react">
+<Framework when="react tanstackstart">
 
 Replace Vercel's `<SpeedInsights />` with this component:
 
@@ -378,7 +397,7 @@ Pass `beforeSend` where the examples above pass `speedInsightsBeforeSend`.
 - **Accepting again on the same page does not restart reports.** Vercel's script would also send what it measured while consent was off, so reports resume on the next full page load.
 - **No cookies.** Vercel's script sets no cookies and stores nothing in the browser. Whether it needs consent is your decision; this setup always waits for it.
 - **Vercel only sends from a Vercel deployment.** It sends nothing in development or from a browser driven by automation tools.
-<Framework when="react">
+<Framework when="react tanstackstart">
 - **Reports are grouped by page address** unless you pass the component's `route` prop, for example `route="/blog/[slug]"`.
 </Framework>
 <Framework when="svelte astro core">
@@ -394,7 +413,7 @@ Open your Vercel deployment in a private window and filter the Network tab to `v
 3. Withdraw consent in the preferences dialog: no new `vitals` request.
 4. Accept again: still no request from this page. Reload: `vitals` requests start again.
 
-<Framework when="nextjs react">
+<Framework when="nextjs react tanstackstart">
 
 The [devtools panel](/docs/devtools) shows the integration as `active`, or `silenced` while consent is withdrawn.
 

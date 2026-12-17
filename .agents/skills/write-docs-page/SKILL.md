@@ -55,6 +55,10 @@ config in `src/lib/cookieyes.ts`.
 Include `astro` when `@cookieyes/astro` has the feature; Astro code is hand-written inside
 `<Framework when="astro">` in `ts` and `astro` fences, imports only from `@cookieyes/astro`, and
 keeps function-valued options in `src/cookieyes.client.ts`.
+Include `tanstackstart` wherever `react` is included; the shared React fences are rewritten to
+`@cookieyes/tanstackstart`. Setup that differs (the config in `src/lib/cookieyes.ts`, the root
+route's `loader`, `component` and `shellComponent`, server routes, `@cookieyes/tanstackstart/server`)
+is hand-written inside `<Framework when="tanstackstart">`, never with `initCookieYes()`.
 
 ## 3. Structure
 

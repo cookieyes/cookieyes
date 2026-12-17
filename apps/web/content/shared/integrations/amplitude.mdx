@@ -1,7 +1,7 @@
 ---
 title: Amplitude
 description: Start Amplitude only after analytics consent, send events only with consent, and stop it and delete its cookies and storage when consent is withdrawn.
-frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit, astro, core]
+frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit, astro, tanstackstart, core]
 ---
 
 `amplitudeAnalytics()` starts Amplitude only after the visitor grants the analytics category. When consent is withdrawn, Amplitude is opted out and its cookies and browser storage are deleted, with no reload.
@@ -34,6 +34,11 @@ Install the integrations package and add `amplitudeAnalytics()` to the config yo
 
 </Framework>
 <Framework when="sveltekit">
+
+Install the integrations package and add `amplitudeAnalytics()` to the config in `src/lib/cookieyes.ts`. `apiKey` is the API key in your Amplitude project's settings:
+
+</Framework>
+<Framework when="tanstackstart">
 
 Install the integrations package and add `amplitudeAnalytics()` to the config in `src/lib/cookieyes.ts`. `apiKey` is the API key in your Amplitude project's settings:
 
@@ -130,6 +135,22 @@ This is the `src/lib/cookieyes.ts` from [Installation](/docs/getting-started/ins
 
 ```ts title="src/lib/cookieyes.ts"
 import type { CookieYesConfig } from "@cookieyes/sveltekit";
+import { amplitudeAnalytics } from "@cookieyes/scripts";
+
+export const config: CookieYesConfig = {
+  mode: "cookie-only",
+  regulation: "GDPR",
+  integrations: [amplitudeAnalytics({ apiKey: "0123456789abcdef0123456789abcdef" })],
+};
+```
+
+This is the `src/lib/cookieyes.ts` from [Installation](/docs/getting-started/installation) with the integration added.
+
+</Framework>
+<Framework when="tanstackstart">
+
+```ts title="src/lib/cookieyes.ts"
+import type { CookieYesConfig } from "@cookieyes/tanstackstart";
 import { amplitudeAnalytics } from "@cookieyes/scripts";
 
 export const config: CookieYesConfig = {
@@ -242,7 +263,7 @@ Open your site in a private window, filter the Network tab to `amplitude` and wa
 3. Withdraw consent in the preferences dialog: the `AMP_` cookies and storage entries are gone. Change route and call `amplitudeTrack()`: no new request.
 4. Accept again and call `amplitudeTrack()`: it is sent with a new device ID, and the SDK is not loaded a second time.
 
-<Framework when="nextjs react">
+<Framework when="nextjs react tanstackstart">
 
 The [devtools panel](/docs/devtools) shows the integration as `active`, or `silenced` while consent is withdrawn.
 

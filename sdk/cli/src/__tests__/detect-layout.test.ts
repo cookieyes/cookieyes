@@ -12,6 +12,7 @@ import {
   reactProjectPaths,
   sveltekitProjectPaths,
   svelteProjectPaths,
+  tanstackstartProjectPaths,
   vueProjectPaths,
 } from "../utils/detect-layout.js";
 
@@ -390,5 +391,17 @@ describe("astroProjectPaths", () => {
     touch("src/layouts/Blog.astro", shell);
     touch("src/layouts/Docs.astro", shell.replace("<slot />", "<CookieYesRoot /><slot />"));
     expect(astroProjectPaths(tmp).layoutLabel).toBe("src/layouts/Docs.astro");
+  });
+});
+
+describe("tanstackstartProjectPaths", () => {
+  it("puts the config in src/lib and the styles route at /cookieyes/styles.css", () => {
+    const p = tanstackstartProjectPaths(tmp);
+    expect(p.configPath).toBe(join(tmp, "src", "lib", "cookieyes.ts"));
+    expect(p.configLabel).toBe("src/lib/cookieyes.ts");
+    expect(p.stylesRoutePath).toBe(join(tmp, "src", "routes", "cookieyes", "styles[.]css.ts"));
+    expect(p.stylesRouteLabel).toBe("src/routes/cookieyes/styles[.]css.ts");
+    expect(p.rootPath).toBe(join(tmp, "src", "routes", "__root.tsx"));
+    expect(p.rootLabel).toBe("src/routes/__root.tsx");
   });
 });

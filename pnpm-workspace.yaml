@@ -1,6 +1,9 @@
 packages:
   - "sdk/*"
   - "apps/*"
+  # The TanStack Start test fixture installs the adapter as an app would, so Start's Vite plugin
+  # finds it among the app's dependencies.
+  - "sdk/tanstackstart/test/fixtures/*"
 
 # A compromised release is usually caught and pulled within hours, so no third-party
 # version is installed until it is 72 hours old. Our own packages are trusted at once.

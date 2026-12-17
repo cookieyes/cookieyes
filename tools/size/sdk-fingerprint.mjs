@@ -17,6 +17,7 @@ const PACKAGES = [
   "svelte",
   "sveltekit",
   "astro",
+  "tanstackstart",
   "devtools",
 ];
 
@@ -44,7 +45,7 @@ const PACKAGES = [
  *
  * Sources and stylesheets (`.svelte` and `.astro` files included), each package's Rollup config
  * (`@cookieyes/svelte` and `@cookieyes/sveltekit`: their `svelte.config.js` and build scripts;
- * `@cookieyes/astro`: its copy script), the shared Rollup
+ * `@cookieyes/astro`: its copy script; `@cookieyes/tanstackstart`: its stylesheet script), the shared Rollup
  * config, and the manifest fields that drive externalisation and tree-shaking
  * (`exports`, `sideEffects`, `dependencies`, `peerDependencies`). A change to
  * any of those can move the measured figure; a change to anything else cannot.
@@ -81,7 +82,9 @@ export function sdkFingerprint() {
             ]
           : pkg === "astro"
             ? ["rollup.config.mjs", "scripts/copy-assets.mjs"]
-            : ["rollup.config.mjs"];
+            : pkg === "tanstackstart"
+              ? ["rollup.config.mjs", "scripts/emit-css-proxies.mjs"]
+              : ["rollup.config.mjs"];
     for (const name of configs) {
       const config = join(REPO, "sdk", pkg, name);
       if (existsSync(config)) files.push(config);

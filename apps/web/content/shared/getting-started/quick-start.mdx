@@ -1,7 +1,7 @@
 ---
 title: Quick start
 description: "A working cookie consent banner in about a minute: one CLI command detects your framework and writes the setup for you."
-frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit, astro]
+frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit, astro, tanstackstart]
 ---
 
 One command in your existing project. The CLI detects your framework, asks a few questions and writes the setup for you, including the stylesheet import that is easy to forget. It runs locally and collects no data.
@@ -84,6 +84,16 @@ With `adapter-static` there is no server to read requests: the CLI then writes n
 
 </Framework>
 
+<Framework when="tanstackstart">
+
+- `src/lib/cookieyes.ts`: the configuration.
+- `src/routes/cookieyes/styles[.]css.ts`: the stylesheet route.
+- `src/routes/__root.tsx`: `loader: () => loadConsent(config)` and a `component` that wraps `<Outlet />` in `<CookieYesRoot config={config} state={consent}>`, added to `createRootRoute`, and `<CookieYesStyles />` added after `<HeadContent />`.
+
+The whole root route the CLI produces is on [Installation](/docs/getting-started/installation#3-render-it-once).
+
+</Framework>
+
 <Framework when="astro">
 
 - `astro.config.mjs` (or the `astro.config.*` you have): `cookieyes()` added to `integrations`, with the options you chose.
@@ -155,6 +165,16 @@ To change anything later, edit `src/lib/cookieyes.ts`: every option is on [Confi
 
 </Framework>
 
+<Framework when="tanstackstart">
+
+Files that already exist are left alone. The CLI edits `src/routes/__root.tsx` only when it has the shape the Start templates generate: one `createRootRoute({ ... })` with a `shellComponent`, no `loader` or `component` yet, and one `<HeadContent />`. Otherwise it prints the lines to paste under "Manual step needed".
+
+To change anything later, edit `src/lib/cookieyes.ts`: every option is on [Configuration](/docs/getting-started/configuration).
+
+In a TanStack Start project, choose TanStack Start, not React: `--framework react` is refused there.
+
+</Framework>
+
 ## Common mistakes
 
 **The banner does not appear.**
@@ -211,6 +231,16 @@ The stylesheet route `src/routes/cookieyes/styles.css/+server.ts` was removed or
 
 </Framework>
 
+<Framework when="tanstackstart">
+
+**The banner is unstyled text.**
+`<CookieYesStyles />` was removed from the shell's `<head>`, or the stylesheet route `src/routes/cookieyes/styles[.]css.ts` was removed or moved. Put them back.
+
+**The banner flashes for a visitor who already chose.**
+The root route lost `loader: () => loadConsent(config)`, or `<CookieYesRoot>` lost `state={consent}`. Add them back.
+
+</Framework>
+
 **"Manual step needed" was printed.**
 Paste the printed lines into your layout or entry file. Nothing else is missing.
 
@@ -249,6 +279,13 @@ Paste the printed lines into your layout or entry file. Nothing else is missing.
 </Framework>
 
 <Framework when="sveltekit">
+
+- [Configuration](/docs/getting-started/configuration): every option of `src/lib/cookieyes.ts`
+- [Integrations](/docs/integrations): load Google Analytics, Meta Pixel and other tags only after consent
+- [Styling](/docs/styling/overview): match the banner to your brand
+
+</Framework>
+<Framework when="tanstackstart">
 
 - [Configuration](/docs/getting-started/configuration): every option of `src/lib/cookieyes.ts`
 - [Integrations](/docs/integrations): load Google Analytics, Meta Pixel and other tags only after consent

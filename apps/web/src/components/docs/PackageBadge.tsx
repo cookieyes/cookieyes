@@ -7,6 +7,7 @@ type PackageKey =
   | "svelte"
   | "sveltekit"
   | "astro"
+  | "tanstackstart"
   | "cli"
   | "translations";
 
@@ -20,6 +21,7 @@ const PACKAGE_MARK: Record<PackageKey, string> = {
   svelte: "S",
   sveltekit: "K",
   astro: "A",
+  tanstackstart: "T",
   cli: "✦",
   translations: "T",
 };
