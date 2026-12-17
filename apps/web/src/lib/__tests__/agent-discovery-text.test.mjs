@@ -7,7 +7,17 @@ import { fileURLToPath } from "node:url";
 const webDir = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
 const read = (rel) => readFileSync(join(webDir, rel), "utf8");
 
-const FRAMEWORKS = ["nextjs", "react", "vue", "nuxt", "svelte", "sveltekit", "astro", "core"];
+const FRAMEWORKS = [
+  "nextjs",
+  "react",
+  "vue",
+  "nuxt",
+  "svelte",
+  "sveltekit",
+  "astro",
+  "tanstackstart",
+  "core",
+];
 const EM_DASH = "—";
 
 describe("robots.txt", () => {

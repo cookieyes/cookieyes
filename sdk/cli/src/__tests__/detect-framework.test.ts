@@ -32,6 +32,11 @@ describe("detectFramework", () => {
     expect(detectFramework(dir)).toBe("react");
   });
 
+  it("detects TanStack Start ahead of react", () => {
+    writePkg({ dependencies: { "@tanstack/react-start": "1.170.1", react: "19.0.0" } });
+    expect(detectFramework(dir)).toBe("tanstackstart");
+  });
+
   it("detects from devDependencies too", () => {
     writePkg({ devDependencies: { next: "15.0.0" } });
     expect(detectFramework(dir)).toBe("nextjs");

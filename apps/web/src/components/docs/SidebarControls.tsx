@@ -45,7 +45,8 @@ interface PackageOption {
 
 /**
  * The frameworks a reader picks between. Each is a docs root: `/docs/nextjs`, `/docs/react`, `/docs/vue`,
- * `/docs/nuxt`, `/docs/svelte`, `/docs/sveltekit`, `/docs/astro`, `/docs/core`.
+ * `/docs/nuxt`, `/docs/svelte`, `/docs/sveltekit`, `/docs/astro`,
+ * `/docs/tanstackstart`, `/docs/core`.
  *
  * `@cookieyes/cli` and `@cookieyes/translations` are deliberately absent: they are
  * not frameworks, so choosing one here answered nothing.
@@ -93,6 +94,13 @@ const PACKAGES: Record<Framework, PackageOption> = {
     name: "@cookieyes/astro",
     logo: <AstroLogo />,
     hint: FRAMEWORK_LABEL.astro,
+  },
+  // TanStack Start is React only here; the package name and the hint tell it from React.
+  tanstackstart: {
+    id: "tanstackstart",
+    name: "@cookieyes/tanstackstart",
+    logo: <ReactLogo />,
+    hint: FRAMEWORK_LABEL.tanstackstart,
   },
   core: {
     id: "core",

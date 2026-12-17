@@ -104,8 +104,9 @@ const REPO = resolve(HERE, "..", "..");
  * Vue figure, so `baseline-vue` (an empty Vite + Vue app) is the control for
  * `vue`, and a control is an entry whose `control` is `null`. `nuxt` is measured
  * against `baseline-nuxt`, an empty Nuxt app, `sveltekit` against
- * `baseline-sveltekit`, an empty SvelteKit app, and `astro` against `baseline-astro`, an empty
- * Astro site, for the same reason. `key` is what
+ * `baseline-sveltekit`, an empty SvelteKit app, `astro` against `baseline-astro`, an empty
+ * Astro site, and `tanstackstart` against `baseline-tanstackstart`, an empty TanStack Start app,
+ * for the same reason. `key` is what
  * appears in the report, in the budgets and on the site, so it names the thing a
  * reader recognises ("core", "interface") rather than the directory.
  */
@@ -187,6 +188,18 @@ const DEFAULT_APPS = [
     key: "astro",
     control: "baseline-astro",
     label: "@cookieyes/astro: the integration and <CookieYesRoot />",
+  },
+  {
+    dir: "baseline-tanstackstart",
+    key: "baseline-tanstackstart",
+    control: null,
+    label: "empty TanStack Start app (control for the TanStack Start adapter)",
+  },
+  {
+    dir: "with-tanstackstart",
+    key: "tanstackstart",
+    control: "baseline-tanstackstart",
+    label: "@cookieyes/tanstackstart: loadConsent, <CookieYesRoot />, styles and the styles route",
   },
   {
     dir: "with-nextjs-devtools",
@@ -375,6 +388,7 @@ function otherRouteHtml(appDir) {
  */
 function chunkSets(appDir) {
   if (isAstroApp(appDir)) return astroChunkSets(appDir);
+  if (isTanStackStartApp(appDir)) return tanStackStartChunkSets(appDir);
   if (isViteApp(appDir)) return viteChunkSets(appDir);
   if (isSvelteKitApp(appDir)) return svelteKitChunkSets(appDir);
   if (isNuxtApp(appDir)) return nuxtChunkSets(appDir);
@@ -460,6 +474,19 @@ function svelteKitChunkSets(appDir) {
 function astroChunkSets(appDir) {
   const dist = join(appDir, "dist");
   const indexHtml = join(dist, "index.html");
+  const { source, inline } = inlineCode(indexHtml);
+  const hasScripts = /<(?:script|link)\b[^>]*(?:type="module"|rel="modulepreload")/i.test(source);
+  const sets = hasScripts
+    ? moduleChunkSets(indexHtml, dist, join(dist, "_astro"))
+    : { initial: [], total: [] };
+  return { ...sets, inline };
+}
+
+/**
+ * A built page's source and the inline scripts and styles it carries, each named for the report.
+ * JSON data blocks are not code and are left out.
+ */
+function inlineCode(indexHtml) {
   if (!existsSync(indexHtml)) {
     throw new Error(
       `No built HTML at ${relative(REPO, indexHtml)}: the build did not produce a page. ` +
@@ -473,11 +500,25 @@ function astroChunkSets(appDir) {
     if (/\bsrc=/i.test(attributes) || /\btype="application\/json"/i.test(attributes)) continue;
     inline.push({ name: `index.html <${tag.toLowerCase()}> #${inline.length + 1}`, text });
   }
-  const hasScripts = /<(?:script|link)\b[^>]*(?:type="module"|rel="modulepreload")/i.test(source);
-  const sets = hasScripts
-    ? moduleChunkSets(indexHtml, dist, join(dist, "_astro"))
-    : { initial: [], total: [] };
-  return { ...sets, inline };
+  return { source, inline };
+}
+
+/**
+ * The two chunk sets for a TanStack Start app, plus the inline code its page carries.
+ *
+ * `vite build` prerenders nothing, so the HTML is the page the built server entry renders for
+ * `/` (see `renderStartPage`). Start preloads the entry and the chunks of the matched routes with
+ * `<link rel="modulepreload">` and loads the entry with `<script type="module">`, so `initial` is
+ * what moduleChunkSets reads and `total` adds every other script in `dist/client/assets`. Start
+ * also writes its dehydrated router state, and the adapter its critical CSS and server-read
+ * consent, inline into the page; as for Astro they are counted on both sides, so the figure
+ * includes the bytes that decide first paint.
+ */
+function tanStackStartChunkSets(appDir) {
+  const client = join(appDir, "dist", "client");
+  const indexHtml = join(appDir, "dist", "index.html");
+  const { inline } = inlineCode(indexHtml);
+  return { ...moduleChunkSets(indexHtml, client, join(client, "assets")), inline };
 }
 
 /** `initial` from a built page's module scripts and preloads, `total` adding every emitted script. */
@@ -564,7 +605,8 @@ function installFixture(appDir, name, tarballs) {
     .replace("__TARBALL_NUXT__", `file:${tarballs["@cookieyes/nuxt"]}`)
     .replace("__TARBALL_SVELTE__", `file:${tarballs["@cookieyes/svelte"]}`)
     .replace("__TARBALL_SVELTEKIT__", `file:${tarballs["@cookieyes/sveltekit"]}`)
-    .replace("__TARBALL_ASTRO__", `file:${tarballs["@cookieyes/astro"]}`);
+    .replace("__TARBALL_ASTRO__", `file:${tarballs["@cookieyes/astro"]}`)
+    .replace("__TARBALL_TANSTACKSTART__", `file:${tarballs["@cookieyes/tanstackstart"]}`);
   if (resolved.includes("__TARBALL_")) {
     throw new Error(`fixture "${name}" has an unresolved tarball placeholder in package.json`);
   }
@@ -648,6 +690,7 @@ function installFixture(appDir, name, tarballs) {
     "svelte",
     "sveltekit",
     "astro",
+    "tanstackstart",
     "scripts",
     "devtools",
   ]) {
@@ -689,16 +732,24 @@ function installFixture(appDir, name, tarballs) {
 // ---------------------------------------------------------------------------
 
 /**
- * Vite, Nuxt, SvelteKit and Astro fixtures are recognised by their config; everything else is a
- * Next.js app. A SvelteKit fixture also has a `vite.config.ts`, so it is checked first.
+ * Vite, Nuxt, SvelteKit, Astro and TanStack Start fixtures are recognised by their config;
+ * everything else is a Next.js app. SvelteKit and TanStack Start fixtures also have a
+ * `vite.config.ts`, so they are checked first: a TanStack Start one loads Start's Vite plugin.
  */
 const isAstroApp = (appDir) => existsSync(join(appDir, "astro.config.mjs"));
 const isSvelteKitApp = (appDir) => existsSync(join(appDir, "svelte.config.js"));
-const isViteApp = (appDir) => !isSvelteKitApp(appDir) && existsSync(join(appDir, "vite.config.ts"));
+const isTanStackStartApp = (appDir) => {
+  const config = join(appDir, "vite.config.ts");
+  return existsSync(config) && readFileSync(config, "utf8").includes("@tanstack/react-start");
+};
+const isViteApp = (appDir) =>
+  !isSvelteKitApp(appDir) &&
+  !isTanStackStartApp(appDir) &&
+  existsSync(join(appDir, "vite.config.ts"));
 const isNuxtApp = (appDir) => existsSync(join(appDir, "nuxt.config.ts"));
 
 function build(appDir, name) {
-  const vite = isViteApp(appDir) || isSvelteKitApp(appDir);
+  const vite = isViteApp(appDir) || isSvelteKitApp(appDir) || isTanStackStartApp(appDir);
   const tool = isAstroApp(appDir) ? "astro" : vite ? "vite" : isNuxtApp(appDir) ? "nuxi" : "next";
   const outputs = {
     astro: ["dist", ".astro"],
@@ -750,6 +801,36 @@ function freePort() {
  * build tuning goes into a fixture. The saved file lets `--no-build` re-read
  * the measurement without starting a server.
  */
+/**
+ * Renders `/` with a built TanStack Start fixture's server entry and saves the HTML as
+ * `dist/index.html`.
+ *
+ * Start's build emits a fetch handler (`dist/server/server.js`) rather than a server that
+ * listens, so the page is rendered by calling it once in a child process, the way any host that
+ * mounts it would. Like Nuxt and SvelteKit, nothing is prerendered, so the client bundle is the
+ * one a server-rendered app ships.
+ */
+function renderStartPage(appDir, name) {
+  const script = [
+    'const { default: server } = await import("./dist/server/server.js");',
+    'const response = await server.fetch(new Request("http://127.0.0.1/"));',
+    "if (!response.ok) throw new Error(`answered ${response.status} for /`);",
+    'const { writeFileSync } = await import("node:fs");',
+    'writeFileSync("dist/index.html", await response.text());',
+  ].join("\n");
+  const result = spawnSync(process.execPath, ["--input-type=module", "-e", script], {
+    cwd: appDir,
+    stdio: ["ignore", "pipe", "pipe"],
+    encoding: "utf8",
+    env: { ...process.env, NODE_ENV: "production" },
+  });
+  if (result.status !== 0) {
+    process.stderr.write(result.stdout ?? "");
+    process.stderr.write(result.stderr ?? "");
+    throw new Error(`the server entry of fixture "${name}" did not render /`);
+  }
+}
+
 async function renderServerPage(appDir, name, entry) {
   const port = await freePort();
   const server = spawn(process.execPath, [entry], {
@@ -816,6 +897,7 @@ const TARBALL_PACKAGES = [
   "@cookieyes/svelte",
   "@cookieyes/sveltekit",
   "@cookieyes/astro",
+  "@cookieyes/tanstackstart",
 ];
 
 /** Bytes of file content inside a `.tgz`, read from the tar headers. */
@@ -912,6 +994,7 @@ if (doBuild) {
     "svelte",
     "sveltekit",
     "astro",
+    "tanstackstart",
     "scripts",
     "test",
     "devtools",
@@ -956,6 +1039,11 @@ for (const app of APPS) {
     if (server) {
       const started = Date.now();
       await renderServerPage(appDir, app.dir, server);
+      ms += Date.now() - started;
+    }
+    if (isTanStackStartApp(appDir)) {
+      const started = Date.now();
+      renderStartPage(appDir, app.dir);
       ms += Date.now() - started;
     }
     process.stderr.write(`${(ms / 1000).toFixed(1)}s\n`);
@@ -1051,7 +1139,8 @@ const report = {
       "the Nuxt entry against an empty Nuxt app, the SvelteKit entry against an empty " +
       "SvelteKit app, reading the HTML their servers render for /, and the Astro entry " +
       "against an empty Astro site, reading its built index.html and counting the inline " +
-      "scripts and styles that page carries.",
+      "scripts and styles that page carries, and the TanStack Start entry against an empty " +
+      "TanStack Start app, reading the HTML its server entry renders for / with its inline code.",
     compression: { headline: "gzip", gzipLevel: 9, brotliQuality: 11 },
     next: "16.3.0",
     react: "19.2.8",
@@ -1061,6 +1150,7 @@ const report = {
     svelte: "5.57.3",
     sveltekit: "2.70.4",
     astro: "7.4.13",
+    tanstackstart: "1.170.1",
   },
   measuredAt: new Date().toISOString(),
   node: process.version,

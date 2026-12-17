@@ -1,7 +1,7 @@
 ---
 title: Translations (i18n)
 description: Show the banner and dialogs in your visitors' language, or change any text.
-frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit, astro, core]
+frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit, astro, tanstackstart, core]
 ---
 
 Every text the SDK shows comes from one translation map, in English by default. You can swap in a shipped language, write your own, or change a single string. All of it goes through the `i18n` option of the configuration.
@@ -95,6 +95,22 @@ export const config: CookieYesConfig = {
 
 ```ts title="src/lib/cookieyes.ts"
 import type { CookieYesConfig } from "@cookieyes/sveltekit";
+import { fr } from "@cookieyes/translations/fr";
+
+export const config: CookieYesConfig = {
+  mode: "cookie-only",
+  i18n: {
+    locale: "fr",
+    messages: { fr },
+  },
+};
+```
+
+</Framework>
+<Framework when="tanstackstart">
+
+```ts title="src/lib/cookieyes.ts"
+import type { CookieYesConfig } from "@cookieyes/tanstackstart";
 import { fr } from "@cookieyes/translations/fr";
 
 export const config: CookieYesConfig = {
@@ -279,6 +295,28 @@ export const config: CookieYesConfig = {
 ```
 
 </Framework>
+<Framework when="tanstackstart">
+
+```ts title="src/lib/cookieyes.ts"
+import type { CookieYesConfig } from "@cookieyes/tanstackstart";
+
+export const config: CookieYesConfig = {
+  mode: "cookie-only",
+  i18n: {
+    messages: {
+      en: {
+        bannerTitle: "We value your privacy",
+        acceptAll: "Sounds good",
+        categories: {
+          analytics: { label: "Statistics", description: "Helps us see which pages are useful." },
+        },
+      },
+    },
+  },
+};
+```
+
+</Framework>
 
 <Framework when="astro">
 
@@ -357,7 +395,7 @@ To load your own catalog on demand instead of bundling it, return it from `loadL
 
 Bundle the languages you offer, then call `setLanguage()` from your own picker. The SDK does not remember the choice between visits; store it yourself and pass it back as `locale`.
 
-<Framework when="nextjs react">
+<Framework when="nextjs react tanstackstart">
 
 ```tsx title="app/language-picker.tsx"
 "use client";
@@ -615,6 +653,21 @@ export const config: CookieYesConfig = {
 ```
 
 </Framework>
+<Framework when="tanstackstart">
+
+```ts title="src/lib/cookieyes.ts"
+import type { CookieYesConfig, PartialTranslations } from "@cookieyes/tanstackstart";
+
+export const config: CookieYesConfig = {
+  mode: "cookie-only",
+  i18n: {
+    loadLanguage: async (tag): Promise<PartialTranslations> =>
+      (await import(`@cookieyes/translations/${tag}`))[tag],
+  },
+};
+```
+
+</Framework>
 
 <Framework when="astro">
 
@@ -655,7 +708,7 @@ On a site where the URL carries the language, call `setLanguage()` with the tag 
 
 **Regional tags fall back to the language.** A visitor on `fr-CA` gets your `fr`.
 
-<Framework when="nextjs react">
+<Framework when="nextjs react tanstackstart">
 
 **Your own components can read the text.** `useTranslations()` returns the active language's map and re-renders when it changes.
 
@@ -712,7 +765,7 @@ It is async, and it warns in the console if the language is not in `messages` an
 ## Next steps
 
 - [Configuration](/docs/getting-started/configuration#i18n): the `i18n` option in the reference table
-<Framework when="nextjs react vue nuxt svelte sveltekit">
+<Framework when="nextjs react vue nuxt svelte sveltekit tanstackstart">
 
 - [Focused hooks](/docs/hooks/focused-hooks): `useTranslations()` and `useLanguage()` in full
 

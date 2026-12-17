@@ -14,6 +14,7 @@ const SECTIONS: Record<string, string> = {
   svelte: "Svelte",
   sveltekit: "SvelteKit",
   astro: "Astro",
+  tanstackstart: "TanStack Start",
   core: "JavaScript",
   changelog: "Changelog",
 };

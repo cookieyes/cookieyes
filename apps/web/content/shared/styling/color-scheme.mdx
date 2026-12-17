@@ -1,7 +1,7 @@
 ---
 title: Color scheme
 description: Show the consent banner and dialogs in light or dark colours, or follow the visitor's device setting, with the colorScheme option.
-frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit, astro, core]
+frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit, astro, tanstackstart, core]
 ---
 
 <Framework when="core">
@@ -89,6 +89,18 @@ export const config: CookieYesConfig = {
 ```
 
 </Framework>
+<Framework when="tanstackstart">
+
+```ts title="src/lib/cookieyes.ts"
+import type { CookieYesConfig } from "@cookieyes/tanstackstart";
+
+export const config: CookieYesConfig = {
+  mode: "cookie-only",
+  colorScheme: "light",
+};
+```
+
+</Framework>
 
 <Framework when="astro">
 
@@ -124,7 +136,7 @@ Five colours switch: the surface (`--cy-bg`), text (`--cy-text`), secondary text
 
 The brand colour does not switch. A `primaryColor` that reads well on white can fail on the dark surface, so give it a dark value in CSS:
 
-<Framework when="nextjs react core">
+<Framework when="nextjs react tanstackstart core">
 
 ```css title="app/consent.css"
 @media (prefers-color-scheme: dark) {
@@ -199,7 +211,7 @@ Import the file in `src/routes/+layout.svelte`, as shown on [Custom CSS](/docs/s
 
 If your site toggles dark mode with a class on `<html>` (Tailwind's class strategy, `next-themes`, your own toggle), the SDK does not see it: it reads only `colorScheme` and, under `"system"`, the device setting. Set `colorScheme` to your default scheme, and switch the variables from that class:
 
-<Framework when="nextjs react core">
+<Framework when="nextjs react tanstackstart core">
 
 ```css title="app/consent.css"
 html.dark [data-cy-part="banner"],

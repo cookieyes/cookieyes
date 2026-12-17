@@ -2,7 +2,8 @@
 
 The docs are written **once**, here, and published **once per framework** under
 `content/docs/nextjs`, `content/docs/react`, `content/docs/vue`, `content/docs/nuxt`,
-`content/docs/svelte`, `content/docs/sveltekit`, `content/docs/astro` and `content/docs/core`. Those directories are generated (`pnpm generate:framework-docs`, also run
+`content/docs/svelte`, `content/docs/sveltekit`, `content/docs/astro`, `content/docs/tanstackstart`
+and `content/docs/core`. Those directories are generated (`pnpm generate:framework-docs`, also run
 by `dev` and `build`) and must not be edited by hand.
 
 ## Publishing a page
@@ -10,7 +11,7 @@ by `dev` and `build`) and must not be edited by hand.
 A body opts in to each framework it applies to, in its frontmatter:
 
 ```yaml
-frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit, astro, core]
+frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit, astro, tanstackstart, core]
 ```
 
 Nothing is published by default. A page with no `frameworks:` fails the generator, so
@@ -127,6 +128,25 @@ that lists them). Headless pages stay without `astro`: the headless primitives a
 The guard rejects an import of any other adapter, a `tsx`, `vue` or `svelte` fence, a `"use client"`
 line and `useSyncExternalStore`.
 
+### TanStack Start
+
+`@cookieyes/tanstackstart` re-exports the `@cookieyes/react` surface (without `CookieYesProvider`),
+so a TanStack Start page takes the shared React examples: `@cookieyes/react` and
+`@cookieyes/nextjs` in a fence are rewritten to `@cookieyes/tanstackstart`, the `"use client"`
+line is dropped and `app/` titles become `src/`, as for React. Add `tanstackstart` to a shared
+`<Framework when="nextjs react">` block when its code holds for Start as it is.
+
+Setup differs, so write it by hand inside `<Framework when="tanstackstart">`: the config lives in
+`src/lib/cookieyes.ts`, `loadConsent(config)` is the root route's `loader`, `<CookieYesRoot config
+state>` wraps `<Outlet />` in the root route's `component` (there is no `initCookieYes()` call and
+no consent manager file), and `<CookieYesStyles />` goes after `<HeadContent />` in its
+`shellComponent`. There is no stylesheet import. `getServerConsent()` and `getServerRegion()` come
+from `@cookieyes/tanstackstart/server`, which is server-only. Title each file with its path in the
+app.
+
+The guard rejects an import of a non-React adapter, of `@cookieyes/nextjs/server` or
+`/styles-route`, or of Next.js itself, and a `vue`, `svelte` or `astro` fence.
+
 Blocks may nest, and a heading may sit inside one when the whole section belongs to one
 framework: the table of contents is built after the blocks are resolved, so each framework
 sees only its own headings. `@cookieyes/core` has no components and no hooks, so its examples are
@@ -173,6 +193,15 @@ On an Astro page the `ts` and `astro` fences are checked inside a small Astro ap
 `astro.config.ts` with `cookieyes()`, a layout with `<CookieYesRoot />` and an empty page, all of
 which a group may replace. Use ```` ```astro check="false" ```` for a fragment that is not a whole
 file, such as one component tag.
+
+On a TanStack Start page the `ts` and `tsx` fences compile with `tsc`, as on a React page, inside
+a folder whose `node_modules` links the built `@cookieyes/tanstackstart` and the
+`@tanstack/react-router` and `@tanstack/react-start` it is built against. The harness adds what
+the route generator writes into every Start app (the file routes by path the docs use, so
+`createFileRoute("/cookieyes/styles.css")` type-checks) and a default `src/lib/cookieyes.ts` that a
+group may replace. A new server route path in the docs goes in `START_ROUTE_TREE` in
+`check-examples.mjs`. The customer skills are checked in the same folder, so their TanStack Start
+sections resolve too.
 
 Fences under one heading compile together, so a layout can import the module the fence above
 it defines. When the files of one walkthrough sit under separate step headings, give each fence

@@ -1,20 +1,20 @@
 ---
 name: install-consent-banner
-description: "Add the CookieYes consent banner to a Next.js, React, Vue, Nuxt, Svelte, SvelteKit, Astro or plain JavaScript site with the open-source @cookieyes packages: install, initialise, render, verify."
+description: "Add the CookieYes consent banner to a Next.js, React, TanStack Start, Vue, Nuxt, Svelte, SvelteKit, Astro or plain JavaScript site with the open-source @cookieyes packages: install, initialise, render, verify."
 ---
 
 # Install the CookieYes consent banner
 
-Use this when someone wants a cookie consent banner in a Next.js, React, Vue, Nuxt, Svelte, SvelteKit, Astro or plain JavaScript project, without a hosted service or an account. The packages are open source (Apache-2.0), run in the frontend and store the visitor's choice in a cookie. Full docs: https://developers.cookieyes.com/docs/nextjs (switch the framework in the sidebar).
+Use this when someone wants a cookie consent banner in a Next.js, React, TanStack Start, Vue, Nuxt, Svelte, SvelteKit, Astro or plain JavaScript project, without a hosted service or an account. The packages are open source (Apache-2.0), run in the frontend and store the visitor's choice in a cookie. Full docs: https://developers.cookieyes.com/docs/nextjs (switch the framework in the sidebar).
 
 ## Decide two things first
 
-1. **Regulation**: `"GDPR"` (opt-in, most sites) or `"CCPA"` (California-style opt-out). It applies to every visitor, so pick the strictest law your visitors fall under. To choose per visitor by country, set the `region` option instead (see the configuration docs); a manual `regulation` always wins over `region`. Under `"CCPA"` in React, Next.js or Svelte (not SvelteKit or Astro, whose root adds it), also render `<CookieOptOut />` next to `<CookieBanner />`: the Do Not Sell button opens it.
+1. **Regulation**: `"GDPR"` (opt-in, most sites) or `"CCPA"` (California-style opt-out). It applies to every visitor, so pick the strictest law your visitors fall under. To choose per visitor by country, set the `region` option instead (see the configuration docs); a manual `regulation` always wins over `region`. Under `"CCPA"` in React, Next.js or Svelte (not TanStack Start, SvelteKit or Astro, whose root adds it), also render `<CookieOptOut />` next to `<CookieBanner />`: the Do Not Sell button opens it.
 2. **Mode**: `"cookie-only"` (default, no backend) or `"self-hosted"` with an `apiUrl`, only if a server-side record of each consent is required; `@cookieyes/backend` is a ready-made server that receives those records.
 
 ## Fastest path: the CLI
 
-In an existing Next.js, React, Vue, Nuxt, Svelte (Vite), SvelteKit or Astro project, run:
+In an existing Next.js, React, TanStack Start, Vue, Nuxt, Svelte (Vite), SvelteKit or Astro project, run:
 
 ```bash
 npx @cookieyes/cli init
@@ -80,6 +80,73 @@ npm install @cookieyes/react
 ```
 
 Same `consent-manager.tsx` as above without the `"use client"` line, importing from `@cookieyes/react` and `@cookieyes/react/styles.css`. Render `<CookieYesRoot />` once, before the page content, for example in `src/main.tsx`.
+
+### TanStack Start
+
+```bash
+npm install @cookieyes/tanstackstart
+```
+
+Needs `@tanstack/react-start` and `@tanstack/react-router` 1.169 or later (1.x), React 18 or 19, Vite and Node 22.12 or later. Do not install `@cookieyes/react` or use `--framework react` in a Start project. One shared config module, read by the server and the browser:
+
+```ts title="src/lib/cookieyes.ts"
+import type { CookieYesConfig } from "@cookieyes/tanstackstart";
+
+export const config: CookieYesConfig = { mode: "cookie-only", regulation: "GDPR" };
+```
+
+The stylesheet route, a server route at `/cookieyes/styles.css`:
+
+```ts title="src/routes/cookieyes/styles[.]css.ts"
+import { GET } from "@cookieyes/tanstackstart/styles-route";
+import { createFileRoute } from "@tanstack/react-router";
+
+export const Route = createFileRoute("/cookieyes/styles.css")({
+  server: { handlers: { GET: ({ request }) => GET(request) } },
+});
+```
+
+The root route reads the request in its loader, puts the styles after `<HeadContent />` and renders the page inside `<CookieYesRoot>`:
+
+```tsx title="src/routes/__root.tsx"
+import { CookieYesRoot, CookieYesStyles, loadConsent } from "@cookieyes/tanstackstart";
+import { createRootRoute, HeadContent, Outlet, Scripts } from "@tanstack/react-router";
+import type { ReactNode } from "react";
+import { config } from "../lib/cookieyes";
+
+export const Route = createRootRoute({
+  head: () => ({ meta: [{ charSet: "utf-8" }] }),
+  loader: () => loadConsent(config),
+  shellComponent: RootDocument,
+  component: RootComponent,
+});
+
+function RootDocument({ children }: { children: ReactNode }) {
+  return (
+    <html lang="en">
+      <head>
+        <HeadContent />
+        <CookieYesStyles />
+      </head>
+      <body>
+        {children}
+        <Scripts />
+      </body>
+    </html>
+  );
+}
+
+function RootComponent() {
+  const { consent } = Route.useLoaderData();
+  return (
+    <CookieYesRoot config={config} state={consent}>
+      <Outlet />
+    </CookieYesRoot>
+  );
+}
+```
+
+There is no stylesheet import and no `initCookieYes()` call: `<CookieYesRoot>` starts the SDK and draws the banner, the preferences dialog, the recall button and, when a CCPA regulation can apply, the opt-out dialog. Import components and hooks from `@cookieyes/tanstackstart`. `loadConsent` reads the consent cookie and the Vercel (`x-vercel-ip-country`, `x-vercel-ip-country-region`) and Cloudflare (`cf-ipcountry`, country only) geo headers during server rendering, so a returning visitor gets no banner in the HTML. Server code reads consent with `getServerConsent()` from `@cookieyes/tanstackstart/server`, which is server-only: call it inside `createServerFn` or `createServerOnlyFn`, never directly in a loader. Scripts added through a route's `head()` are not gated: load vendors with `@cookieyes/scripts` presets or `GatedScript`. With `@cookieyes/devtools`, add `optimizeDeps: { exclude: ["@cookieyes/devtools"] }` to `vite.config.ts`. `npx @cookieyes/cli init` sets all of this up in an existing Start project.
 
 ### Vue 3
 
@@ -282,10 +349,11 @@ Import this file once from the page's entry script. `start` draws the same banne
 ## Common mistakes
 
 - **Banner renders as plain text**: the `styles.css` import is missing.
-- **Nothing renders and no error**: `<CookieYesRoot />` is not rendered anywhere, so `initCookieYes()` never ran. In Vue the composables throw instead if `app.use(CookieYes, config)` never ran, and in Svelte the hooks throw if no `<CookieYesProvider>` is above the component (in SvelteKit, if the page is rendered outside `<CookieYesRoot>`).
+- **Nothing renders and no error**: `<CookieYesRoot />` is not rendered anywhere, so `initCookieYes()` never ran (in TanStack Start, `<CookieYesRoot>` is missing from the root route's `component`). In Vue the composables throw instead if `app.use(CookieYes, config)` never ran, and in Svelte the hooks throw if no `<CookieYesProvider>` is above the component (in SvelteKit, if the page is rendered outside `<CookieYesRoot>`).
 - **An integration or callback set in `astro.config.mjs` does nothing** (Astro): the config reaches the browser as JSON, which drops functions. Move it to `src/cookieyes.client.ts`; the integration warns about this in development.
 - **An integration or callback set in `nuxt.config.ts` silently does nothing** (Nuxt): runtime config drops functions. Move it under `cookieyes` in `app/app.config.ts`; the module warns about this in development.
 - **"You're importing a component that needs use client"** (Next.js): the consent file lost its `"use client"` line, or `initCookieYes()` was called in the layout.
+- **The banner flashes for a returning visitor** (TanStack Start): the root route has no `loader: () => loadConsent(config)`, or `<CookieYesRoot>` gets no `state={consent}`.
 - **Set `regulation` to `"GDPR"` or `"CCPA"`**, or leave it out to behave as GDPR.
 - **`tsc` reports TS2882 for the `styles.css` import** in a fresh Next.js checkout: run `next dev` or `next build` once. It creates `next-env.d.ts`, which loads the Next.js types that declare CSS imports.
 

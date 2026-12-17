@@ -280,3 +280,26 @@ export function astroProjectPaths(cwd: string): AstroProjectPaths {
     layoutLabel: chosen === undefined ? null : `src/layouts/${chosen}`,
   };
 }
+
+export type TanstackstartProjectPaths = {
+  configPath: string;
+  configLabel: string;
+  /** The server route that serves the banner stylesheet, at the path its link points to. */
+  stylesRoutePath: string;
+  stylesRouteLabel: string;
+  rootPath: string;
+  rootLabel: string;
+};
+
+/** Start apps are TypeScript, so the files the CLI writes are too. */
+export function tanstackstartProjectPaths(cwd: string): TanstackstartProjectPaths {
+  const src = join(cwd, "src");
+  return {
+    configPath: join(src, "lib", "cookieyes.ts"),
+    configLabel: "src/lib/cookieyes.ts",
+    stylesRoutePath: join(src, "routes", "cookieyes", "styles[.]css.ts"),
+    stylesRouteLabel: "src/routes/cookieyes/styles[.]css.ts",
+    rootPath: join(src, "routes", "__root.tsx"),
+    rootLabel: "src/routes/__root.tsx",
+  };
+}

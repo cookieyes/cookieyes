@@ -1,0 +1,15 @@
+{
+  "title": "Components",
+  "pages": [
+    "index",
+    "cookie-banner",
+    "cookie-preferences",
+    "cookie-opt-out",
+    "recall-button",
+    "gated-script",
+    "gated-frame",
+    "reload-notice"
+  ],
+  "defaultOpen": true,
+  "collapsible": true
+}

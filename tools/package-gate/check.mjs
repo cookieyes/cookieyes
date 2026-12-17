@@ -70,6 +70,7 @@ const CSS_PREFIX = {
   "@cookieyes/sveltekit": ".cy-",
   "@cookieyes/nuxt": ".cy-",
   "@cookieyes/astro": ".cy-",
+  "@cookieyes/tanstackstart": ".cy-",
   "@cookieyes/nextjs": ".cy-",
   "@cookieyes/devtools": ".cyd-",
 };

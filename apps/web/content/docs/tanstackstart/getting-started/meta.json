@@ -1,0 +1,12 @@
+{
+  "title": "Getting Started",
+  "pages": [
+    "installation",
+    "quick-start",
+    "configuration",
+    "which-api",
+    "self-hosted"
+  ],
+  "defaultOpen": true,
+  "collapsible": false
+}

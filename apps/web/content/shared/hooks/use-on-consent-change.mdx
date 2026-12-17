@@ -1,12 +1,12 @@
 ---
 title: useOnConsentChange
 description: Run your own code when the visitor's consent changes.
-frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit]
+frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit, tanstackstart]
 ---
 
 ## What it does
 
-<Framework when="nextjs react">
+<Framework when="nextjs react tanstackstart">
 
 Calls your function whenever consent is saved, and once when the component mounts, with the current state. Use it to start something when a category is granted: initialise an analytics SDK, start a session recorder, sync the decision to your own backend. The subscription is removed when the component unmounts.
 
@@ -34,7 +34,7 @@ To load a `<script>` tag, use [`GatedScript`](/docs/components/gated-script) ins
 
 ## Example
 
-<Framework when="nextjs react">
+<Framework when="nextjs react tanstackstart">
 
 ```tsx title="app/analytics.tsx"
 "use client";
@@ -164,7 +164,7 @@ The first call happens when the component mounts, with `isInitial: true` and the
 
 `useOnConsentChange` lives and dies with a component. For a callback that must outlive any component, such as one in a plain module, call `getCookieYes().on(type, listener, options?)` from browser code instead. It takes the same `type`, `listener` and `options` as the hook, calls the listener once straight away with `isInitial: true`, and returns a function that unsubscribes. Nothing unsubscribes it for you, so call that function when you no longer need the callback. [Low-level hooks](/docs/hooks/low-level-hooks) covers `getCookieYes()` and when it is safe to call.
 
-<Framework when="nextjs react">
+<Framework when="nextjs react tanstackstart">
 
 ```ts title="src/lib/analytics-consent.ts"
 import { getCookieYes } from "@cookieyes/react";

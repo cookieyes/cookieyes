@@ -1,7 +1,7 @@
 ---
 title: Tailwind
 description: Use Tailwind utilities with the banner and dialogs, in the right order.
-frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit, astro, core]
+frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit, astro, tanstackstart, core]
 ---
 
 <Framework when="core">
@@ -52,6 +52,17 @@ Import the file in `src/routes/+layout.svelte`. The handle still writes the SDK'
 
 </Framework>
 
+<Framework when="tanstackstart">
+
+```css title="src/styles.css"
+@import "tailwindcss";
+@import "@cookieyes/tanstackstart/styles.css";
+```
+
+Link the file in the root route's shell after `<CookieYesStyles />`, as on [Custom CSS](/docs/styling/custom-css). `<CookieYesStyles />` still writes the SDK's critical CSS and its own stylesheet link. The copy imported here comes after Tailwind and after that link, which is the order that counts; both copies hold the same rules.
+
+</Framework>
+
 <Framework when="astro">
 
 ```css title="src/styles/global.css"
@@ -95,7 +106,7 @@ If you import the stylesheet in `src/main.ts` instead, remove that import and ke
 
 </Framework>
 
-<Framework when="nextjs react">
+<Framework when="nextjs react tanstackstart">
 
 ## Three ways to use utilities
 
@@ -263,7 +274,7 @@ import {
 
 **On a part, with `@apply`.** Best for anything systematic:
 
-<Framework when="nextjs react">
+<Framework when="nextjs react tanstackstart">
 
 ```css title="app/globals.css"
 @import "tailwindcss";
@@ -382,7 +393,7 @@ import {
 
 </Framework>
 
-<Framework when="nextjs react vue nuxt svelte sveltekit">
+<Framework when="nextjs react vue nuxt svelte sveltekit tanstackstart">
 
 **On primitives.** Build the banner from [primitives](/docs/headless/banner) and put utilities straight on your elements.
 
@@ -397,7 +408,7 @@ Astro has no primitives to put utilities on: the markup is the SDK's own, so use
 ## Good to know
 
 - A utility has the same strength as the SDK's own rule, so it wins only if your CSS comes after `styles.css`. Do not use the `!` modifier or `@layer components` for these rules; both hide the ordering problem instead of fixing it.
-<Framework when="nextjs react vue nuxt svelte sveltekit core">
+<Framework when="nextjs react vue nuxt svelte sveltekit tanstackstart core">
 
 - The components render into `<body>`, so `group-` and `peer-` variants from your tree do not reach them.
 
@@ -411,7 +422,7 @@ Astro has no primitives to put utilities on: the markup is the SDK's own, so use
 
 
 - The SDK does not read Tailwind's `dark` class. Set `colorScheme` to match your default scheme and switch the variables from `html.dark`: see [Color scheme](/docs/styling/color-scheme).
-<Framework when="nextjs react">
+<Framework when="nextjs react tanstackstart">
 
 - Arbitrary values set the SDK's variables: `<CookieBanner className="[--cy-primary:#7c3aed]" />`. This works only while `primaryColor` is not set in `theme`.
 
@@ -429,7 +440,7 @@ Astro has no primitives to put utilities on: the markup is the SDK's own, so use
 **The banner's buttons look like plain text.**
 Tailwind loaded after the SDK's stylesheet. Put the `@cookieyes` stylesheet import last.
 
-<Framework when="nextjs react">
+<Framework when="nextjs react tanstackstart">
 
 **A utility on `<CookieBanner>` does nothing.**
 Your CSS comes before `styles.css`, or the value is set in `theme`.

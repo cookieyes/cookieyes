@@ -1,7 +1,7 @@
 ---
 title: Google Analytics 4
 description: Load GA4 with one integration and let the SDK keep its Consent Mode signals up to date.
-frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit, astro, core]
+frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit, astro, tanstackstart, core]
 ---
 
 `ga4()` loads Google Analytics 4 and registers your measurement id. Consent reaches GA4 through Google Consent Mode: the SDK tells Google what the visitor allowed, on page load and on every change.
@@ -36,6 +36,11 @@ Then install the integrations package and add `ga4()` to the config you pass to 
 
 </Framework>
 <Framework when="sveltekit">
+
+Then install the integrations package and add `ga4()` to the config in `src/lib/cookieyes.ts`:
+
+</Framework>
+<Framework when="tanstackstart">
 
 Then install the integrations package and add `ga4()` to the config in `src/lib/cookieyes.ts`:
 
@@ -132,6 +137,22 @@ This is the `src/lib/cookieyes.ts` from [Installation](/docs/getting-started/ins
 
 ```ts title="src/lib/cookieyes.ts"
 import type { CookieYesConfig } from "@cookieyes/sveltekit";
+import { ga4 } from "@cookieyes/scripts";
+
+export const config: CookieYesConfig = {
+  mode: "cookie-only",
+  regulation: "GDPR",
+  integrations: [ga4({ measurementId: "G-XXXXXXX" })],
+};
+```
+
+This is the `src/lib/cookieyes.ts` from [Installation](/docs/getting-started/installation) with the integration added.
+
+</Framework>
+<Framework when="tanstackstart">
+
+```ts title="src/lib/cookieyes.ts"
+import type { CookieYesConfig } from "@cookieyes/tanstackstart";
 import { ga4 } from "@cookieyes/scripts";
 
 export const config: CookieYesConfig = {

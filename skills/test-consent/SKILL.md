@@ -20,7 +20,7 @@ It works with any test runner and imports none of them. `@cookieyes/core` is a p
 | Code under test | Use |
 | --- | --- |
 | Logic on `@cookieyes/core` | `createConsentTest()` from `@cookieyes/test` |
-| React components, or logic on `@cookieyes/react` or `@cookieyes/nextjs` | `createReactConsentTest()` from `@cookieyes/test/react` |
+| React components, or logic on `@cookieyes/react`, `@cookieyes/nextjs` or `@cookieyes/tanstackstart` | `createReactConsentTest()` from `@cookieyes/test/react` |
 
 Never mount both in one file. They are two engines that agree at the start and drift apart on the first change.
 
@@ -101,7 +101,7 @@ test("the notice follows the visitor's choice", () => {
 });
 ```
 
-In a Next.js project import `useConsent` from `@cookieyes/nextjs`. No provider wrapper is needed: the harness sets up the runtime the hooks read. Call Testing Library's `cleanup()` in `afterEach` as above; with Vitest globals off it does not unmount between tests on its own. Changes made through the harness are wrapped in `act()` already; do not wrap them again. The React harness also has `showPreferences()`, `hidePreferences()`, `showOptOut()`, `hideOptOut()` and `dismissReloadNotice()`.
+In a Next.js project import `useConsent` from `@cookieyes/nextjs`, and in a TanStack Start project from `@cookieyes/tanstackstart`: both re-export the `@cookieyes/react` hooks the harness drives. `@cookieyes/test/react` needs `@cookieyes/react` as a peer, so a Start project whose package manager does not hoist it (pnpm) adds `@cookieyes/react` as a dev dependency, at the version `@cookieyes/tanstackstart` depends on. Test a component on its own, not `CookieYesRoot` or the root route: `CookieYesRoot` starts a runtime of its own. No provider wrapper is needed: the harness sets up the runtime the hooks read. Call Testing Library's `cleanup()` in `afterEach` as above; with Vitest globals off it does not unmount between tests on its own. Changes made through the harness are wrapped in `act()` already; do not wrap them again. The React harness also has `showPreferences()`, `hidePreferences()`, `showOptOut()`, `hideOptOut()` and `dismissReloadNotice()`.
 
 ## What the harness can do
 

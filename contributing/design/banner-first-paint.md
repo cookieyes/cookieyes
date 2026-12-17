@@ -70,6 +70,7 @@ These checks run in a real browser, in the CI job `conformance` (`pnpm test:brow
 | A Nuxt production build: the banner in a first visit's HTML and none in a returning visitor's, the CCPA banner from the geo headers, the head opening with the Consent Mode default and `critical.css`, no hydration mismatch for any of them (with a control page proving a mismatch is caught), and the stylesheet switched on | `nuxt/src/__tests__/ssr.browser.test.ts` |
 | A SvelteKit production build: the banner in a first visit's HTML and none in a returning visitor's, the CCPA banner from the geo headers, the head opening with the Consent Mode default and `critical.css`, the nonce SvelteKit wrote copied onto the Consent Mode script, the critical CSS admitted by hash alone under a strict `style-src`, the banner markup after hydration equal to the server's (with a control page proving a difference is caught), a prerendered route that stays visitor-neutral, an `ssr = false` route that mounts live, and the stylesheet switched on | `sveltekit/src/__tests__/ssr.browser.test.ts` |
 | An Astro build: a static page shows a first visit the banner and a returning visitor none with only the head script running, the runtime takes the shell over marked `data-cy-entered`, an on-request page holds the CCPA banner from the geo headers and no banner for a returning visitor, and under `<ClientRouter />` the banner, an open dialog and the head script's verdict survive navigation while gated content on the new page follows consent | `astro/src/__tests__/ssr.browser.test.ts`, `astro/src/__tests__/router.browser.test.ts` |
+| A TanStack Start production build: the banner in a first visit's HTML and none in a returning visitor's, the CCPA banner from the Vercel headers and the fallback regulation's banner without a geo header, each of many concurrent requests holding only its own consent, response headers identical to the app without the package, the critical CSS inline with the deferred stylesheet linked and the router's nonce on the `<style>` and the Consent Mode script, the Consent Mode default ahead of a Google tag a route adds through `head()`, the banner in the first streamed chunk while a slow loader is pending, no hydration warning for any visitor (with a control page proving a mismatch is caught), and `ssr: false` and prerendered renders that stay visitor-neutral and still show a new visitor the banner with no request first | `tanstackstart/src/__tests__/ssr.browser.test.ts`, `tanstackstart/src/__tests__/first-paint.browser.test.ts`, `tanstackstart/src/__tests__/client.browser.test.ts` |
 
 ## Nuxt: head tags outside unhead
 
@@ -154,6 +155,42 @@ detector for the browser's runtime (`_withRequestRegion`). Under `<ClientRouter 
 is carried by `transition:persist`, the dialogs and reload notice, which vanilla appends to
 `<body>`, are moved into the incoming document on `astro:before-swap`, and the `data-cy-banner`
 attribute is copied, because Astro replaces the `<html>` attributes.
+
+## TanStack Start: the request state through the root loader
+
+`@cookieyes/tanstackstart` reads the request once, in the root route's `loader: () =>
+loadConsent(config)`. Its server half takes the headers from `getRequest()` and returns plain data
+(whether the request was read, the saved consent, the region and the dev-only forced region), so
+Start serialises it into the page and the first client render starts from what the server read.
+`Sec-GPC` stays on the server. When the loader runs again in the browser, on a client navigation,
+its client half returns an unread state without a request, and `<CookieYesRoot>` keeps the state it
+was first rendered with (`useState`), so a navigation never replaces the server's read.
+
+`<CookieYesRoot>` calls `initCookieYes(config)` once with the shared config only: on the server that
+runtime is one object for every request and holds no visitor data. The request reaches the banner
+through `CookieYesProvider` props (`initialConsent`, `forcedRegion`, and a region whose detector
+returns the server's region), rendered per request. In the browser the runtime starts with
+`_withRequestRegion(config, state)`, so the regulation the first client render resolves is the one
+the server rendered, as under Nuxt and SvelteKit.
+
+The head tags are React elements in the root route's `shellComponent`, not a stream transform:
+`<CookieYesStyles />` after `<HeadContent />` renders `critical.css` inline and the deferred
+`<link media="print" data-cy-full>`, and `<GoogleConsentMode />` before `<HeadContent />` renders
+the Consent Mode default ahead of any tag a route adds through `head()`. React leaves the link's
+`media` alone after hydration because the runtime switches it after mount and React does not
+re-render the shell. Both take the nonce set through `createRouter({ ssr: { nonce } })` and mark
+it `suppressHydrationWarning`, because browsers hide a nonce from the DOM once the page loads. The
+critical CSS is a build-time constant with a fixed hash, so a strict `style-src` admits it by hash
+when no nonce is set.
+
+A render Start builds once for every visitor (`ssr: false`, SPA mode, prerendering) reads no
+request: the server half returns an unread state when `router.isShell()` or
+`router.options.isPrerendering` is set. `<CookieYesRoot>` then renders the strictest regulation on
+the server and while hydrating, and the configured detector takes over after mount. A returning
+visitor may see the banner briefly before hydration removes it, as on a static Next.js route; no
+pre-paint script hides it, unlike Astro. The package never sets cache headers. The dev-only region
+override is read behind Vite's compile-time `import.meta.env.DEV`, not `process.env.NODE_ENV`,
+which a server build can keep as a runtime read, so a production build ignores the cookie.
 
 ## Without a server: `@cookieyes/vanilla`
 

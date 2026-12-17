@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Installs the packed tarballs into an empty project with one package manager, then
-// loads every package and starts the SDK (smoke.mjs). CI runs it once per package
-// manager, each in a fresh container.
+// loads every package and starts the SDK (smoke.mjs), then type-checks a TanStack Start
+// consumer with tsc. CI runs it once per package manager, each in a fresh container.
 //
 // Usage (after `pnpm package-gate`, which writes the tarballs):
 //   node tools/package-gate/install.mjs --pm <npm|pnpm|yarn|bun> [--tarballs <dir>] [--keep]
@@ -73,6 +73,9 @@ const peers = {
   "@sveltejs/kit": "2.70.4",
   // The same, for the `astro` devDependency of @cookieyes/astro.
   astro: "7.4.13",
+  // The same, for the TanStack devDependencies of @cookieyes/tanstackstart.
+  "@tanstack/react-router": "1.171.0",
+  "@tanstack/react-start": "1.170.1",
 };
 
 /** Reads one file out of a tarball without unpacking it. */
@@ -147,9 +150,77 @@ const manifest = {
 if (pm === "pnpm") manifest.pnpm = { overrides: ours };
 if (pm === "yarn") manifest.resolutions = ours;
 if (pm === "bun") manifest.overrides = ours;
+// A consumer source that uses @cookieyes/tanstackstart the way its README does, type-checked
+// with the installed declarations, so a broken `types` condition fails here and not in an app.
+const typecheck = Boolean(expected.packages["@cookieyes/tanstackstart"]);
+if (typecheck) {
+  manifest.devDependencies = {
+    typescript: "6.0.3",
+    "@types/react": "19.2.18",
+    "@types/react-dom": "19.2.4",
+  };
+}
 writeFileSync(join(work, "package.json"), `${JSON.stringify(manifest, null, 2)}\n`);
 writeFileSync(join(work, "gate-expected.json"), `${JSON.stringify(expected, null, 2)}\n`);
 copyFileSync(join(here, "smoke.mjs"), join(work, "smoke.mjs"));
+
+if (typecheck) {
+  writeFileSync(
+    join(work, "tsconfig.json"),
+    `${JSON.stringify(
+      {
+        compilerOptions: {
+          strict: true,
+          jsx: "react-jsx",
+          module: "ESNext",
+          moduleResolution: "Bundler",
+          target: "ES2022",
+          lib: ["ES2022", "DOM", "DOM.Iterable"],
+          types: [],
+          skipLibCheck: true,
+          noEmit: true,
+        },
+        files: ["consumer.tsx"],
+      },
+      null,
+      2,
+    )}\n`,
+  );
+  writeFileSync(
+    join(work, "consumer.tsx"),
+    [
+      'import { CookieYesRoot, CookieYesStyles, type CookieYesConfig, loadConsent } from "@cookieyes/tanstackstart";',
+      'import { getServerConsent, getServerRegion } from "@cookieyes/tanstackstart/server";',
+      'import { GET } from "@cookieyes/tanstackstart/styles-route";',
+      'import { createRootRoute, HeadContent, Outlet, Scripts } from "@tanstack/react-router";',
+      'import type { ReactNode } from "react";',
+      "",
+      'const config: CookieYesConfig = { mode: "cookie-only", regulation: "GDPR" };',
+      "",
+      "export const Route = createRootRoute({",
+      "  loader: () => loadConsent(config),",
+      "  shellComponent: ({ children }: { children: ReactNode }) => (",
+      '    <html lang="en">',
+      "      <head><HeadContent /><CookieYesStyles /></head>",
+      "      <body>{children}<Scripts /></body>",
+      "    </html>",
+      "  ),",
+      "  component: function Root() {",
+      "    const { consent } = Route.useLoaderData();",
+      "    return <CookieYesRoot config={config} state={consent}><Outlet /></CookieYesRoot>;",
+      "  },",
+      "});",
+      "",
+      "export async function read(request: Request): Promise<boolean> {",
+      '  const consent = await getServerConsent({ regulation: "GDPR" });',
+      "  const { region } = await getServerRegion();",
+      "  const response: Response = await GET(request);",
+      "  return Boolean(consent?.categories.analytics) && region !== undefined && response.ok;",
+      "}",
+      "",
+    ].join("\n"),
+  );
+}
 
 const env = {
   ...process.env,
@@ -211,6 +282,14 @@ try {
     if (pm === "yarn") sh(bin, [...pre, "node", "smoke.mjs"]);
     else sh("node", ["smoke.mjs"]);
   });
+  if (typecheck) {
+    timed("tsc", () => {
+      if (pm === "npm") sh(bin, ["exec", "--no", "--", "tsc", "-p", "."]);
+      if (pm === "pnpm") sh(bin, [...pre, "exec", "tsc", "-p", "."]);
+      if (pm === "yarn") sh(bin, [...pre, "tsc", "-p", "."]);
+      if (pm === "bun") sh(bin, ["x", "tsc", "-p", "."]);
+    });
+  }
   timed("cli", () => {
     for (const name of Object.values(expected.packages).flatMap((p) => p.bin)) {
       if (pm === "npm") sh(bin, ["exec", "--no", "--", name, "--help"]);

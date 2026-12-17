@@ -60,8 +60,9 @@ const NO_ASTRO_OR_CORE: readonly Framework[] = [
   "nuxt",
   "svelte",
   "sveltekit",
+  "tanstackstart",
 ];
-const REACT_ONLY: readonly Framework[] = ["nextjs", "react", "core"];
+const REACT_ONLY: readonly Framework[] = ["nextjs", "react", "tanstackstart", "core"];
 
 // biome-ignore format: one entry per line keeps the list scannable and its drift test simple
 export const INTEGRATIONS: readonly Integration[] = [

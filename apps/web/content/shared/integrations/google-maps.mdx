@@ -1,7 +1,7 @@
 ---
 title: Google Maps
 description: Embed a Google map that contacts Google only after the visitor allows it.
-frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit]
+frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit, tanstackstart]
 ---
 
 `GoogleMapsEmbed` shows a Google map only while the visitor allows its category. Until then it shows a placeholder that looks like a map, with a button that allows the category, and nothing is requested from Google. If the visitor withdraws consent, the map is removed again.
@@ -10,7 +10,7 @@ An embedded map contacts Google as soon as it loads, before the visitor touches 
 
 ## Set it up
 
-<Framework when="nextjs react">
+<Framework when="nextjs react tanstackstart">
 
 ```tsx title="app/office-map.tsx"
 "use client";
@@ -125,7 +125,7 @@ Write the address under the map, with a link to directions, as above. A visitor 
 
 If you would rather describe the map than paste an address, pass `map` with a Maps Embed API key from Google Cloud:
 
-<Framework when="nextjs react">
+<Framework when="nextjs react tanstackstart">
 
 ```tsx title="app/office-map.tsx"
 "use client";
@@ -227,7 +227,7 @@ The map fills the width of its container at 4:3. The placeholder and the map sha
 }
 ```
 
-<Framework when="nextjs react">
+<Framework when="nextjs react tanstackstart">
 
 Pass the class as `className`. Load your stylesheet after the SDK's, so that your class wins. Google does not support embedded maps smaller than 200 pixels in either direction.
 
@@ -253,7 +253,7 @@ Pass the class as `class`. Load your stylesheet after the SDK's, so that your cl
 | `category` | `"functional"` | The category the visitor must grant |
 | `poster` | none | The address of an image you host, shown behind the placeholder |
 
-<Framework when="nextjs react">
+<Framework when="nextjs react tanstackstart">
 
 `className` and `style` go to the box. Every other `<iframe>` attribute is passed to the iframe once it appears. The iframe already has the `allowFullScreen`, `referrerPolicy` and `loading="lazy"` values of Google's own embed code.
 
@@ -271,7 +271,7 @@ The placeholder text follows the visitor's language. To change the wording, set 
 
 If you already use a map library, such as Google's JavaScript library, keep it and render the map only while the category is granted:
 
-<Framework when="nextjs react">
+<Framework when="nextjs react tanstackstart">
 
 ```tsx title="app/own-map.tsx"
 "use client";
@@ -363,7 +363,7 @@ When the visitor withdraws consent, `allowed` turns false and your map is remove
 
 Load the library's script with [GatedScript](/docs/components/gated-script) in the same category, not with a plain script tag, so that nothing is downloaded before consent. For Google's own library that is the address Google gives you, with your key:
 
-<Framework when="nextjs react">
+<Framework when="nextjs react tanstackstart">
 
 ```tsx check="false"
 <GatedScript

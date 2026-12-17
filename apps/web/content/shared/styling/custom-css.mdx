@@ -1,7 +1,7 @@
 ---
 title: Custom CSS
 description: Change the width, spacing or any single element with a CSS rule on its part name.
-frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit, astro, core]
+frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit, astro, tanstackstart, core]
 ---
 
 <Framework when="core">
@@ -14,7 +14,7 @@ This page applies to the banner from [`@cookieyes/vanilla`](/docs/getting-starte
 
 Every element the SDK renders carries a `data-cy-part` attribute: `banner`, `accept-all`, `dialog`, `toggle` and so on. Target it in your own stylesheet to change anything `theme` does not cover: width, spacing, shadows, one button, the toggle.
 
-<Framework when="nextjs react core">
+<Framework when="nextjs react tanstackstart core">
 
 ```css title="app/consent.css"
 [data-cy-part="banner"] {
@@ -198,13 +198,30 @@ import "./consent.css";
 
 </Framework>
 
+<Framework when="tanstackstart">
+
+Link it in the root route's shell, after `<CookieYesStyles />`, so your rules win. A stylesheet listed in a route's `head()`, or imported from a component, is rendered by `<HeadContent />`, which comes before `<CookieYesStyles />`, so the SDK's rules would land after yours:
+
+```tsx title="src/routes/__root.tsx" check="false"
+import consentCss from "../consent.css?url";
+
+// In the shell component:
+<head>
+  <HeadContent />
+  <CookieYesStyles />
+  <link rel="stylesheet" href={consentCss} />
+</head>
+```
+
+</Framework>
+
 The full list of part names is on [Parts](/docs/styling/part-and-state-contract).
 
 ## The toggle
 
 The switch in the preferences dialog is the one element that needs a specific selector. Its colour is painted by a child, `.cy-toggle-track`, and the SDK's own rule for the checked state is stronger than a single part selector, so repeat the attribute once to outrank it:
 
-<Framework when="nextjs react core">
+<Framework when="nextjs react tanstackstart core">
 
 ```css title="app/consent.css"
 [data-cy-part="toggle"][data-cy-part][data-cy-state="on"] .cy-toggle-track {
@@ -256,7 +273,7 @@ The switch in the preferences dialog is the one element that needs a specific se
 
 ## Good to know
 
-<Framework when="nextjs react core">
+<Framework when="nextjs react tanstackstart core">
 
 **Global CSS only.** The banner, dialogs and recall button render into `<body>`, so a rule scoped to your app, such as `.app-shell [data-cy-part="banner"]`, matches nothing, and CSS Modules or styled-components classes do not reach them.
 
@@ -319,6 +336,13 @@ The stylesheet is not imported anywhere, or the selector is weaker than the SDK'
 
 **A rule does nothing.**
 The stylesheet is not imported anywhere, or the selector is weaker than the SDK's own rule. Import it in `src/routes/+layout.svelte`, or add the parent part to the selector.
+
+</Framework>
+
+<Framework when="tanstackstart">
+
+**A rule does nothing.**
+Your stylesheet comes before the SDK's: it is listed in `head()` or imported from a component, so `<HeadContent />` renders it ahead of `<CookieYesStyles />`. Link it after `<CookieYesStyles />`, or add the parent part to the selector.
 
 </Framework>
 
