@@ -100,6 +100,7 @@ const ENABLED_FILES = [
   "integrations/reddit-pixel.mdx",
   "integrations/x-pixel.mdx",
   "integrations/crisp.mdx",
+  "integrations/cloudflare-zaraz.mdx",
   "integrations/plausible-analytics.mdx",
   "integrations/linkedin-insight.mdx",
   "integrations/vercel-analytics.mdx",

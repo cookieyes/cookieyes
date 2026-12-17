@@ -39,8 +39,8 @@ const GLYPH_MASK: Record<string, string> = {
  * Drawn here because the logo folder has no single-colour mark for them: LinkedIn's file sits
  * on a white square, Reddit's on a white circle and YouTube's play button is white, which a
  * mask turns into a plain block.
- * Amplitude, the X Pixel and Crisp have no file, so they get the same plain mark as their cards
- * (see IntegrationLogo).
+ * Amplitude, the X Pixel, Crisp and Cloudflare Zaraz have no file, so they get the same plain
+ * mark as their cards (see IntegrationLogo).
  */
 const GLYPH_PATH: Record<string, ReactNode> = {
   "google-consent-mode": (
@@ -78,6 +78,15 @@ const GLYPH_PATH: Record<string, ReactNode> = {
   crisp: (
     <path
       d="M4 5h16v11H9l-5 4V5Z"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinejoin="round"
+    />
+  ),
+  "cloudflare-zaraz": (
+    <path
+      d="M7 18a4 4 0 0 1-.6-7.95A5.5 5.5 0 0 1 17.2 9 4.5 4.5 0 0 1 17 18H7Z"
       fill="none"
       stroke="currentColor"
       strokeWidth="2"

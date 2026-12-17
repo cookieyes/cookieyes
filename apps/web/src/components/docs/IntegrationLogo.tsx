@@ -4,9 +4,9 @@ import type { ReactNode } from "react";
  * Marks the logo folder has no usable file for, drawn here in the current colour: Google
  * Consent Mode takes its brand colour, and the custom integration and Amplitude take the ink
  * around it. Amplitude's brand rules ask to be
- * contacted before its logo goes on a website, so it shows a plain chart instead. X's and
- * Crisp's brand rules are not checked yet, so they show a plain target and a plain chat bubble
- * until they are.
+ * contacted before its logo goes on a website, so it shows a plain chart instead. The brand
+ * rules of X, Crisp and Cloudflare are not checked yet, so they show a plain target, chat
+ * bubble and cloud until they are.
  */
 const DRAWN: Record<string, ReactNode> = {
   "google-consent-mode": (
@@ -36,6 +36,15 @@ const DRAWN: Record<string, ReactNode> = {
   crisp: (
     <path
       d="M4 5h16v11H9l-5 4V5Z"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinejoin="round"
+    />
+  ),
+  "cloudflare-zaraz": (
+    <path
+      d="M7 18a4 4 0 0 1-.6-7.95A5.5 5.5 0 0 1 17.2 9 4.5 4.5 0 0 1 17 18H7Z"
       fill="none"
       stroke="currentColor"
       strokeWidth="2"

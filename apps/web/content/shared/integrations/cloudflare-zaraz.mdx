@@ -1,0 +1,288 @@
+---
+title: Cloudflare Zaraz
+description: Keep Zaraz's consent purposes in step with the visitor's CookieYes choice, so your banner is the only consent pop-up.
+frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit, astro, core]
+---
+
+`cloudflareZaraz()` connects your CookieYes banner to Cloudflare Zaraz. Each Zaraz purpose is on only while its CookieYes category is granted, and every change is passed to Zaraz at once, with no reload. It sets no cookie of its own, and adds no script unless you choose `loadMode: "after-consent"`.
+
+## Set it up
+
+### In Cloudflare
+
+1. On Zaraz's **Consent** page, turn on **Enable Consent Management**. Leave **Use IAB TCF compliant modal** unchecked.
+2. Under **Purposes**, add one purpose for each CookieYes category your tools belong to, for example Analytics and Advertising.
+3. In **Assign purpose to tools**, give every tool a purpose. Zaraz runs a tool without a purpose for every visitor, with or without consent.
+4. Turn off the automatic display of Zaraz's consent modal, so your CookieYes banner is the only consent pop-up.
+5. On Zaraz's **Settings** page, turn off **Automatic Pageview Tracking**. The bridge sends the page view instead, once it has set the purposes (`sendPageview` below). In a single-page app, check in debug mode that route changes still send page views.
+6. Open your site and run `zaraz.consent.purposes` in the browser console. It lists each purpose with its ID; the bridge needs the IDs, not the names.
+
+### In your app
+
+<Framework when="nextjs react core">
+
+Install the integrations package and add `cloudflareZaraz()` to the `initCookieYes()` call you already have. It returns one integration per category, so spread it into the list:
+
+</Framework>
+<Framework when="vue">
+
+Install the integrations package and add `cloudflareZaraz()` to the config you pass to `app.use(CookieYes, config)`. It returns one integration per category, so spread it into the list:
+
+</Framework>
+<Framework when="astro">
+
+Install the integrations package and add `cloudflareZaraz()` to `integrations` in `src/cookieyes.client.ts`. It returns one integration per category, so spread it into the list:
+
+</Framework>
+<Framework when="nuxt">
+
+Install the integrations package and add `cloudflareZaraz()` to `cookieyes.integrations` in `app/app.config.ts`. It returns one integration per category, so spread it into the list:
+
+</Framework>
+<Framework when="svelte">
+
+Install the integrations package and add `cloudflareZaraz()` to the config you pass to `<CookieYesProvider>`. It returns one integration per category, so spread it into the list:
+
+</Framework>
+<Framework when="sveltekit">
+
+Install the integrations package and add `cloudflareZaraz()` to the config in `src/lib/cookieyes.ts`. It returns one integration per category, so spread it into the list:
+
+</Framework>
+
+```npm
+npm install @cookieyes/scripts
+```
+
+<Framework when="nextjs react">
+
+```tsx title="app/consent-manager.tsx"
+"use client";
+
+import { initCookieYes } from "@cookieyes/react";
+import { cloudflareZaraz } from "@cookieyes/scripts";
+
+initCookieYes({
+  mode: "cookie-only",
+  regulation: "GDPR",
+  integrations: [
+    ...cloudflareZaraz({
+      purposes: { analytics: ["AbCd"], advertisement: ["EfGh"] },
+      sendPageview: true,
+    }),
+  ],
+});
+```
+
+</Framework>
+<Framework when="vue">
+
+```ts title="src/consent-manager.ts"
+import type { App } from "vue";
+import { CookieYes, type CookieYesConfig } from "@cookieyes/vue";
+import { cloudflareZaraz } from "@cookieyes/scripts";
+import "@cookieyes/vue/styles.css";
+
+const config: CookieYesConfig = {
+  mode: "cookie-only",
+  regulation: "GDPR",
+  integrations: [
+    ...cloudflareZaraz({
+      purposes: { analytics: ["AbCd"], advertisement: ["EfGh"] },
+      sendPageview: true,
+    }),
+  ],
+};
+
+export function setupConsent(app: App): void {
+  app.use(CookieYes, config);
+}
+```
+
+This is the `consent-manager.ts` from [Installation](/docs/getting-started/installation) with the integration added.
+
+</Framework>
+<Framework when="astro">
+
+```ts title="src/cookieyes.client.ts"
+import type { CookieYesConfig } from "@cookieyes/astro";
+import { cloudflareZaraz } from "@cookieyes/scripts";
+
+export default {
+  integrations: [
+    ...cloudflareZaraz({
+      purposes: { analytics: ["AbCd"], advertisement: ["EfGh"] },
+      sendPageview: true,
+    }),
+  ],
+} satisfies Partial<CookieYesConfig>;
+```
+
+`integrations` holds functions, so it goes in `src/cookieyes.client.ts`, not in the Astro config, which reaches the browser as JSON and drops functions. The integration merges the two, so `regulation` and the rest of your configuration stay in `astro.config.ts` from [Installation](/docs/getting-started/installation).
+
+</Framework>
+<Framework when="nuxt">
+
+```ts title="app/app.config.ts"
+import { cloudflareZaraz } from "@cookieyes/scripts";
+
+export default defineAppConfig({
+  cookieyes: {
+    integrations: [
+      ...cloudflareZaraz({
+        purposes: { analytics: ["AbCd"], advertisement: ["EfGh"] },
+        sendPageview: true,
+      }),
+    ],
+  },
+});
+```
+
+`integrations` holds functions, so it goes in `app.config.ts`, not `nuxt.config.ts`. The module merges it with the `cookieyes` key in `nuxt.config.ts` from [Installation](/docs/getting-started/installation), where `regulation` and the rest of your configuration stay.
+
+</Framework>
+<Framework when="svelte">
+
+```ts title="src/lib/cookieyes.ts"
+import type { CookieYesConfig } from "@cookieyes/svelte";
+import { cloudflareZaraz } from "@cookieyes/scripts";
+
+export const config: CookieYesConfig = {
+  mode: "cookie-only",
+  regulation: "GDPR",
+  integrations: [
+    ...cloudflareZaraz({
+      purposes: { analytics: ["AbCd"], advertisement: ["EfGh"] },
+      sendPageview: true,
+    }),
+  ],
+};
+```
+
+This is the `src/lib/cookieyes.ts` from [Installation](/docs/getting-started/installation) with the integration added.
+
+</Framework>
+<Framework when="sveltekit">
+
+```ts title="src/lib/cookieyes.ts"
+import type { CookieYesConfig } from "@cookieyes/sveltekit";
+import { cloudflareZaraz } from "@cookieyes/scripts";
+
+export const config: CookieYesConfig = {
+  mode: "cookie-only",
+  regulation: "GDPR",
+  integrations: [
+    ...cloudflareZaraz({
+      purposes: { analytics: ["AbCd"], advertisement: ["EfGh"] },
+      sendPageview: true,
+    }),
+  ],
+};
+```
+
+This is the `src/lib/cookieyes.ts` from [Installation](/docs/getting-started/installation) with the integration added.
+
+</Framework>
+<Framework when="core">
+
+```ts title="src/consent.ts"
+import { initCookieYes } from "@cookieyes/core";
+import { cloudflareZaraz } from "@cookieyes/scripts";
+
+initCookieYes({
+  mode: "cookie-only",
+  regulation: "GDPR",
+  integrations: [
+    ...cloudflareZaraz({
+      purposes: { analytics: ["AbCd"], advertisement: ["EfGh"] },
+      sendPageview: true,
+    }),
+  ],
+});
+```
+
+</Framework>
+
+A purpose that is not listed is always off. A category can list several purposes; list each purpose under one category only.
+
+### Load Zaraz only after consent
+
+By default Cloudflare adds Zaraz to every page, so Zaraz itself loads for every visitor. Whether Zaraz itself needs consent is your legal decision. With `loadMode: "after-consent"`, the bridge adds Zaraz's script once a listed category is granted, and a visitor who allows nothing never loads Zaraz. Turn off **Auto-inject script** on Zaraz's **Settings** page first. The site then gives up everything Zaraz does before a choice, including its tools without a purpose.
+
+```ts
+import { cloudflareZaraz } from "@cookieyes/scripts";
+
+cloudflareZaraz({ purposes: { analytics: ["AbCd"] }, loadMode: "after-consent", sendPageview: true });
+```
+
+If you changed Zaraz's script address under **Endpoints**, pass it as `scriptUrl`.
+
+### Google Consent Mode
+
+`googleConsentMode: true` sends Google's four consent signals to Zaraz's Google Analytics 4 and Google Ads tools on every change: the advertising signals follow `advertisement`, and `analytics_storage` follows `analytics`. For categories of your own, say which signals they set with `googleSignals`, for example `{ marketing: ["ad_storage"] }`. For a denied start, tick **Set Google Consent Mode v2 state** on Zaraz's **Settings** page.
+
+### Page views from before the choice
+
+Zaraz holds back the page views of a tool whose purpose is off. With `replayQueuedEvents: true`, the bridge asks Zaraz to send them when the visitor grants a category, so its tools also count the page where the visitor accepted. Cloudflare does not say whether page views of earlier pages are included.
+
+## Options
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `purposes` | required | The Zaraz purpose IDs each category allows, for example `{ analytics: ["AbCd"] }` |
+| `sendPageview` | `false` | Send the page view once the purposes are set. Needs **Automatic Pageview Tracking** off |
+| `loadMode` | `"cloudflare"` | `"after-consent"` adds Zaraz's script once a listed category is granted |
+| `scriptUrl` | `"/cdn-cgi/zaraz/i.js"` | Zaraz's script address, for `loadMode: "after-consent"` |
+| `replayQueuedEvents` | `false` | Send the page views Zaraz held back when a category is granted |
+| `googleConsentMode` | `false` | Send Google's consent signals through Zaraz |
+| `googleSignals` | the default categories' signals | The Google signals of your own categories |
+| `cookies` | none | Cookies to delete when a category is withdrawn, for example `{ analytics: ["_ga"] }` |
+| `reloadOnRevoke` | `false` | Reload the page when a category is withdrawn |
+| `onReady` | none | Called once, after the bridge first sets Zaraz's purposes on the page |
+| `onError` | logs to the console | Called when Zaraz refuses an update three times, or another script keeps changing its consent |
+
+## Good to know
+
+- **Zaraz keeps its own consent cookie** (`cf_consent` by default). When the CookieYes choice changes between visits, for example when it expires, Zaraz may hold the older choice until the bridge runs. `sendPageview` holds the page view until then; a click, form or timer trigger, or your own `zaraz.track()` call, in that first moment can still use the older choice, so send your page-load events from `onReady`.
+- **Withdrawal stops new sending.** It does not delete what tools already received. Custom HTML tools run in the page and keep running until the next page load; `reloadOnRevoke: true` stops them at once.
+- **Cookies from tools.** List them in `cookies` to delete them on withdrawal. A cookie marked HttpOnly cannot be deleted from the page.
+- **Changes outside CookieYes are put back.** If Zaraz's own modal or another script changes a purpose, the bridge restores the CookieYes choice, up to three times a page, then reports it through `onError`.
+- **Server-side tools** send from Cloudflare, so they do not show in the Network tab. Use Zaraz's debug mode: run `zaraz.debug("YOUR_DEBUG_KEY")` in the console, with the **Debug Key** from the **Settings** page.
+- **Google Tag Manager inside Zaraz.** Cloudflare says tags inside it cannot be restricted by Zaraz's privacy controls. Load the container with the [Google Tag Manager integration](/docs/integrations/google-tag-manager) instead.
+- **Cloudflare Web Analytics** adds its own beacon, outside Zaraz's consent and this bridge.
+
+## Check it works
+
+Open your site in a private window with the console open.
+
+1. Before a decision: `zaraz.consent.getAll()` shows every purpose as `false`.
+2. Accept only analytics: only the analytics purposes are `true`, with no reload.
+3. Withdraw consent in the preferences dialog: they are `false` again.
+4. In Zaraz's debug mode, a tool whose purpose is off receives nothing. With `googleConsentMode`, the debugger shows the `gcd` parameter on requests to Google Analytics and Google Ads.
+
+With `loadMode: "after-consent"`, the Network tab shows no request to `/cdn-cgi/zaraz/` before a category is granted.
+
+<Framework when="nextjs react">
+
+The [devtools panel](/docs/devtools) shows one `cloudflare-zaraz-<category>` row for each category: `active` while it is granted, `silenced` while it is not.
+
+</Framework>
+
+## Common mistakes
+
+**A tool runs before the visitor accepts.**
+It has no purpose in Zaraz. Give every tool a purpose.
+
+**Page views are counted twice.**
+`sendPageview: true` is set while **Automatic Pageview Tracking** is still on in Zaraz.
+
+**A development warning says an ID is not a Zaraz purpose.**
+The purpose's name was used instead of its ID. The warning lists Zaraz's purposes with their IDs.
+
+**`loadMode: "after-consent"` warns that Zaraz is already on the page.**
+**Auto-inject script** is still on, so Cloudflare added Zaraz before consent.
+
+## Next steps
+
+- [Google Consent Mode](/docs/integrations/google-consent-mode): how the SDK maps categories to Google's signals
+- [Overview](/docs/integrations): the other integrations
