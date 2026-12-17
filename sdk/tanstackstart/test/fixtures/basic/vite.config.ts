@@ -8,6 +8,9 @@ export default defineConfig({
   // panel would find no runtime. A workspace link is never pre-bundled, so here it only mirrors
   // the documented setup.
   optimizeDeps: { exclude: ["@cookieyes/devtools"] },
+  // The /server leak test builds a copy of this app in .leak/. Watched, the copy's tsconfig.json
+  // makes the dev server the other tests share reload, and a request during the reload gets a 404.
+  server: { watch: { ignored: ["**/.leak/**"] } },
   plugins: [
     tanstackStart({ pages: [{ path: "/prerendered", prerender: { enabled: true } }] }),
     viteReact(),
