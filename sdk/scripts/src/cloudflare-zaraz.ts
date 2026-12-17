@@ -41,7 +41,25 @@ export type CloudflareZarazConfig = {
    * the page, such as Custom HTML, keep running until the next page load.
    */
   reloadOnRevoke?: boolean | undefined;
-  /** Called when Zaraz refuses an update after three tries. */
+  /**
+   * Send Zaraz's page view (`zaraz.track("Pageview")`) right after the bridge has set
+   * the purposes, so no tool gets it on an older choice kept in Zaraz's cookie.
+   * Default `false`. Turn off "Automatic Pageview Tracking" in Zaraz's settings with
+   * it, or the page view is sent twice.
+   */
+  sendPageview?: boolean | undefined;
+  /**
+   * When a category is granted, send the page views Zaraz held back for its tools
+   * (`zaraz.consent.sendQueuedEvents()`). Default `false`. Cloudflare does not say
+   * whether page views of earlier pages are included.
+   */
+  replayQueuedEvents?: boolean | undefined;
+  /** Called once, after the bridge has first set Zaraz's purposes on this page. */
+  onReady?: (() => void) | undefined;
+  /**
+   * Called when Zaraz refuses an update after three tries, or when another script
+   * keeps changing Zaraz's consent.
+   */
   onError?: ((error: Error) => void) | undefined;
 };
 
@@ -105,6 +123,7 @@ const ZARAZ_SIGNALS: GoogleConsentSignal[] = [
   "analytics_storage",
 ];
 const MAX_TRIES = 3;
+const MAX_PUT_BACKS = 3;
 
 type ZarazPurpose = {
   id?: string | undefined;
@@ -116,10 +135,16 @@ type ZarazConsent = {
   purposes?: Record<string, ZarazPurpose> | undefined;
   modal?: boolean | undefined;
   set: (choices: Record<string, boolean>) => void;
+  getAll: () => Record<string, boolean>;
+  sendQueuedEvents?: (() => void) | undefined;
 };
 type WindowWithZaraz = Window &
   typeof globalThis & {
-    zaraz?: { consent?: ZarazConsent | undefined; set?: (key: string, value: unknown) => void };
+    zaraz?: {
+      consent?: ZarazConsent | undefined;
+      set?: (key: string, value: unknown) => void;
+      track?: (name: string) => unknown;
+    };
   };
 
 /** One bridge per page: the categories' consent, shared by their integrations. */
@@ -134,6 +159,11 @@ const bridge = {
   retrying: false,
   /** The last update Zaraz took, so the same update is not sent twice. */
   written: "",
+  /** The purposes in that update. */
+  choices: {} as Record<string, boolean>,
+  /** Zaraz took the first update on this page. */
+  ready: false,
+  putBacks: 0,
   warned: new Set<string>(),
 };
 
@@ -142,6 +172,9 @@ function start(): void {
   if (bridge.started || typeof document === "undefined") return;
   bridge.started = true;
   document.addEventListener("zarazConsentAPIReady", () => schedule());
+  // Checked on a microtask: if Zaraz fires this inside our own write, the write has
+  // finished by then, so it is not mistaken for an outside change.
+  document.addEventListener("zarazConsentChoicesUpdated", () => queueMicrotask(putBack));
   warnIfMissing();
 }
 
@@ -194,17 +227,48 @@ function sync(tries = 1): void {
       setTimeout(() => sync(tries + 1), 250 * tries);
       return;
     }
-    const failure = new Error(`Cloudflare Zaraz refused the consent update: ${String(error)}`);
-    if (config.onError) config.onError(failure);
-    else console.error(`[cookieyes] cloudflareZaraz: ${failure.message}`);
+    report(`Cloudflare Zaraz refused the consent update: ${String(error)}`);
     return;
   }
+  const turnedOn = known.some((id) => choices[id] && !bridge.choices[id]);
+  bridge.choices = choices;
   if (consent.modal) {
     // CookieYes is the visitor's one consent pop-up.
     consent.modal = false;
     warnOnce("modal", "Zaraz's own consent pop-up was set to show. Turn it off in Zaraz.");
   }
   checkMapping(config, purposes);
+  if (turnedOn && config.replayQueuedEvents) consent.sendQueuedEvents?.();
+  if (!bridge.ready) {
+    bridge.ready = true;
+    if (config.sendPageview) w.zaraz?.track?.("Pageview");
+    config.onReady?.();
+  }
+}
+
+/**
+ * Zaraz's own pop-up or another script changed a purpose, so CookieYes's choice is
+ * put back. At most three times a page: a script that keeps changing it would
+ * otherwise never stop the two.
+ */
+function putBack(): void {
+  const consent = (window as WindowWithZaraz).zaraz?.consent;
+  if (!bridge.ready || !consent || bridge.putBacks > MAX_PUT_BACKS) return;
+  const now = consent.getAll();
+  if (Object.keys(bridge.choices).every((id) => now[id] === bridge.choices[id])) return;
+  bridge.putBacks++;
+  if (bridge.putBacks > MAX_PUT_BACKS) {
+    report("Another script keeps changing Zaraz's consent, so the bridge stopped putting it back.");
+    return;
+  }
+  bridge.written = "";
+  schedule();
+}
+
+function report(message: string): void {
+  const error = new Error(message);
+  if (bridge.config?.onError) bridge.config.onError(error);
+  else console.error(`[cookieyes] cloudflareZaraz: ${message}`);
 }
 
 /**

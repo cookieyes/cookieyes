@@ -41,13 +41,20 @@ type FakeZaraz = {
     purposes: Record<string, { name: string }>;
     modal: boolean;
     set: (choices: Record<string, boolean>) => void;
+    getAll: () => Record<string, boolean>;
+    sendQueuedEvents: () => void;
   };
   set: (key: string, value: unknown) => void;
+  track: (name: string) => void;
 };
 const w = window as unknown as { zaraz?: FakeZaraz | undefined };
 
 let writes: Record<string, boolean>[];
 let googleWrites: unknown[];
+// Zaraz calls in order, to check what happens before what.
+let calls: string[];
+// What Zaraz holds, as `getAll()` returns it.
+let state: Record<string, boolean>;
 function fakeZaraz(ready = true): FakeZaraz {
   const zaraz: FakeZaraz = {
     consent: {
@@ -56,10 +63,19 @@ function fakeZaraz(ready = true): FakeZaraz {
       modal: false,
       set: (choices) => {
         writes.push({ ...choices });
+        calls.push("set");
+        Object.assign(state, choices);
+      },
+      getAll: () => ({ ...state }),
+      sendQueuedEvents: () => {
+        calls.push("sendQueuedEvents");
       },
     },
     set: (key, value) => {
       googleWrites.push([key, value]);
+    },
+    track: (name) => {
+      calls.push(`track:${name}`);
     },
   };
   w.zaraz = zaraz;
@@ -81,6 +97,8 @@ beforeEach(async () => {
   document.head.innerHTML = "";
   writes = [];
   googleWrites = [];
+  calls = [];
+  state = {};
   w.zaraz = undefined;
   document.cookie = "_ga=; max-age=0; path=/";
   document.cookie = "keep=; max-age=0; path=/";
@@ -349,6 +367,169 @@ describe("cloudflareZaraz() googleConsentMode", () => {
     runIntegrations(mod.cloudflareZaraz({ purposes: PURPOSES }), host);
     await flush();
     expect(googleWrites).toEqual([]);
+  });
+});
+
+describe("cloudflareZaraz() sendPageview", () => {
+  it("sends the page view once, only after the purposes are set", async () => {
+    fakeZaraz();
+    // Zaraz's cookie still holds an older grant; CookieYes has no consent.
+    state = { Ana1: true, Ads1: true, Oth1: true };
+    const { host, set } = makeHost();
+    runIntegrations(mod.cloudflareZaraz({ purposes: PURPOSES, sendPageview: true }), host);
+    await flush();
+    expect(calls).toEqual(["set", "track:Pageview"]);
+    expect(writes[0]).toEqual({ Ana1: false, Ads1: false, Oth1: false });
+
+    set("analytics", true);
+    await flush();
+    expect(calls.filter((c) => c === "track:Pageview")).toHaveLength(1);
+  });
+
+  it("waits for Zaraz's consent API before sending it", async () => {
+    const zaraz = fakeZaraz(false);
+    const { host } = makeHost();
+    runIntegrations(mod.cloudflareZaraz({ purposes: PURPOSES, sendPageview: true }), host);
+    await flush();
+    expect(calls).toEqual([]);
+    zaraz.consent.APIReady = true;
+    document.dispatchEvent(new Event("zarazConsentAPIReady"));
+    await flush();
+    expect(calls).toEqual(["set", "track:Pageview"]);
+  });
+
+  it("sends no page view by default", async () => {
+    fakeZaraz();
+    runIntegrations(mod.cloudflareZaraz({ purposes: PURPOSES }), makeHost().host);
+    await flush();
+    expect(calls).toEqual(["set"]);
+  });
+});
+
+describe("cloudflareZaraz() onReady", () => {
+  it("is called once, after the first update", async () => {
+    fakeZaraz();
+    const onReady = vi.fn(() => calls.push("ready"));
+    const { host, set } = makeHost();
+    runIntegrations(mod.cloudflareZaraz({ purposes: PURPOSES, onReady }), host);
+    await flush();
+    set("analytics", true);
+    await flush();
+    expect(calls).toEqual(["set", "ready", "set"]);
+  });
+
+  it("is not called when Zaraz refuses the update", async () => {
+    vi.useFakeTimers();
+    const zaraz = fakeZaraz();
+    zaraz.consent.set = () => {
+      throw new Error("not now");
+    };
+    const onReady = vi.fn();
+    runIntegrations(
+      mod.cloudflareZaraz({ purposes: PURPOSES, onReady, onError: () => {} }),
+      makeHost().host,
+    );
+    await vi.advanceTimersByTimeAsync(2000);
+    expect(onReady).not.toHaveBeenCalled();
+  });
+});
+
+describe("cloudflareZaraz() replayQueuedEvents", () => {
+  it("sends the held page views when a category is granted, not when one is withdrawn", async () => {
+    fakeZaraz();
+    const { host, set } = makeHost();
+    runIntegrations(mod.cloudflareZaraz({ purposes: PURPOSES, replayQueuedEvents: true }), host);
+    await flush();
+    expect(calls).toEqual(["set"]);
+
+    set("analytics", true);
+    await flush();
+    expect(calls).toEqual(["set", "set", "sendQueuedEvents"]);
+    set("analytics", false);
+    await flush();
+    expect(calls.filter((c) => c === "sendQueuedEvents")).toHaveLength(1);
+  });
+
+  it("sends them at start for a visitor who already granted a category", async () => {
+    fakeZaraz();
+    runIntegrations(
+      mod.cloudflareZaraz({ purposes: PURPOSES, replayQueuedEvents: true }),
+      makeHost({ analytics: true }).host,
+    );
+    await flush();
+    expect(calls).toEqual(["set", "sendQueuedEvents"]);
+  });
+
+  it("sends nothing held back by default", async () => {
+    fakeZaraz();
+    const { host, set } = makeHost();
+    runIntegrations(mod.cloudflareZaraz({ purposes: PURPOSES }), host);
+    await flush();
+    set("analytics", true);
+    await flush();
+    expect(calls).not.toContain("sendQueuedEvents");
+  });
+});
+
+describe("cloudflareZaraz() outside changes", () => {
+  const changed = () => document.dispatchEvent(new Event("zarazConsentChoicesUpdated"));
+
+  it("puts back a purpose changed outside CookieYes", async () => {
+    fakeZaraz();
+    runIntegrations(
+      mod.cloudflareZaraz({ purposes: PURPOSES }),
+      makeHost({ analytics: true }).host,
+    );
+    await flush();
+    state.Ads1 = true;
+    changed();
+    await flush();
+    expect(writes).toHaveLength(2);
+    expect(state).toEqual({ Ana1: true, Ads1: false, Oth1: false });
+  });
+
+  it("does not loop on, or count, the bridge's own updates when Zaraz reports them", async () => {
+    const zaraz = fakeZaraz();
+    const set = zaraz.consent.set;
+    zaraz.consent.set = (choices) => {
+      set(choices);
+      changed();
+    };
+    const onError = vi.fn();
+    const host = makeHost();
+    runIntegrations(mod.cloudflareZaraz({ purposes: PURPOSES, onError }), host.host);
+    await flush();
+    for (const value of [true, false, true, false]) {
+      host.set("analytics", value);
+      await flush();
+    }
+    expect(writes).toHaveLength(5);
+    expect(onError).not.toHaveBeenCalled();
+  });
+
+  it("stops after three put-backs on a page, and reports it once", async () => {
+    const zaraz = fakeZaraz();
+    // Another script grants everything again after each change.
+    zaraz.consent.getAll = () => ({ Ana1: true, Ads1: true, Oth1: true });
+    const onError = vi.fn();
+    runIntegrations(mod.cloudflareZaraz({ purposes: PURPOSES, onError }), makeHost().host);
+    await flush();
+    for (let i = 0; i < 6; i++) {
+      changed();
+      await flush();
+    }
+    expect(writes).toHaveLength(4);
+    expect(onError).toHaveBeenCalledTimes(1);
+    expect(String(onError.mock.calls[0]?.[0])).toContain("Another script");
+  });
+
+  it("ignores changes before the bridge's first update", async () => {
+    fakeZaraz(false);
+    runIntegrations(mod.cloudflareZaraz({ purposes: PURPOSES }), makeHost().host);
+    await flush();
+    changed();
+    await flush();
+    expect(writes).toEqual([]);
   });
 });
 
