@@ -61,6 +61,7 @@ already use.
 | `plausibleAnalytics(config)` / `plausibleEvent` | Plausible Analytics (cookie-free), consent-gated, from its script or its npm package, stopped on withdrawal without a reload. |
 | `xPixel(config)` / `xTrack` | X (Twitter) Pixel (conversion tracking), consent-gated; on withdrawal its calls stop and its cookies are deleted. |
 | `crisp(config)` / `crispOpen` and helpers | Crisp chat, consent-gated, or loaded on the first open; hidden and cleaned up on withdrawal. |
+| `cloudflareZaraz(config)` | Cloudflare Zaraz: keeps Zaraz's consent purposes in step with the visitor's choice, so the banner is the only consent pop-up. |
 | `customScript(config)` | Gate any third-party `<script>` that has no dedicated preset. |
 | `createQueue()` / `flushQueue()` | The queue/stub pattern most tracking scripts use, so early calls aren't lost. |
 
@@ -842,6 +843,42 @@ crisp({
   memory until Crisp is ready; call `crispReset()` on every logout. `crispEvent(name, data)`
   adds a timeline event only with consent.
 
+### `cloudflareZaraz(config)`
+
+Cloudflare Zaraz consent bridge. It switches Zaraz's own consent purposes on and off with the
+CookieYes categories, and adds no script unless `loadMode: "after-consent"` is set. It returns
+one integration per category, so spread it into `integrations`.
+
+```ts
+initCookieYes({
+  integrations: [
+    ...cloudflareZaraz({
+      purposes: { analytics: ["AbCd"], advertisement: ["EfGh"] }, // required: Zaraz purpose IDs per category
+      sendPageview: true,          // optional: send the page view once the purposes are set (default false)
+      loadMode: "cloudflare",      // optional: "after-consent" adds Zaraz's script once a listed category is granted
+      scriptUrl: "/cdn-cgi/zaraz/i.js", // optional: Zaraz's script address, for loadMode "after-consent"
+      replayQueuedEvents: false,   // optional: send page views Zaraz held back when a category is granted
+      googleConsentMode: false,    // optional: send Google's consent signals through Zaraz
+      googleSignals: { marketing: ["ad_storage"] }, // optional: the Google signals of your own categories
+      cookies: { analytics: ["_ga"] }, // optional: cookies to delete when a category is withdrawn
+      reloadOnRevoke: false,       // optional: reload on withdrawal (default false)
+      onReady: () => {},           // optional: called once after the first update
+      onError: (error) => {},      // optional: Zaraz refused an update, or another script keeps changing it
+    }),
+  ],
+});
+```
+
+- **In Cloudflare:** turn on Consent Management, give every tool a purpose (a tool without one
+  runs for every visitor), turn off the automatic display of Zaraz's consent modal, and with
+  `sendPageview` turn off "Automatic Pageview Tracking". Run `zaraz.consent.purposes` in the
+  console for the IDs.
+- **Consent:** a listed purpose is on only while its category is granted, and every other purpose
+  is off; each change is passed on at once, with no reload. A change made outside CookieYes, such
+  as in Zaraz's own modal, is put back, up to three times a page.
+- **Withdrawal** stops new sending to the category's tools. Custom HTML tools keep running until
+  the next page load; `reloadOnRevoke: true` reloads at once.
+
 ### `customScript(config)`
 
 Gate any one-off third-party script behind consent.
@@ -966,6 +1003,7 @@ Whether you must guard a vendor call depends on what the preset does on revoke:
 | **Amplitude** | `window.amplitude` | Use `amplitudeTrack()` and the other helpers. With the CDN, `amplitude` does not exist until consent; with `npm`, Amplitude holds calls made to your import before consent and sends them once it starts, so do not call it directly. After a withdrawal Amplitude drops direct `track()` calls, but `setUserId()`, `reset()` and similar calls write its cookie again; the helpers drop those. |
 | **Crisp** | `window.$crisp` | Use `crispOpen()` and the other helpers. `$crisp` does not exist until consent (in `"on-open"` mode, until the first `crispOpen()`). After a withdrawal it is an empty queue that drops every push. |
 | **X (Twitter) Pixel** | `window.twq` | Use `xTrack()`, or guard a direct call: `window.twq?.(…)`. `twq` does not exist until consent. After a withdrawal it is a function that drops every call, so a direct call sends nothing. |
+| **Cloudflare Zaraz** | `window.zaraz` | Call `zaraz.track(…)` directly: Zaraz runs each tool only while its purpose is on. With `loadMode: "after-consent"`, `zaraz` does not exist until a listed category is granted, so guard it: `window.zaraz?.track(…)`. Send events at page load from `onReady`, after the purposes are set. |
 
 ### Testing your integration
 

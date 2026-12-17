@@ -647,3 +647,47 @@ the tab. No `crisp-client` cookie or storage key may come back, and the chat mus
 `session:device` frames may still go over the open WebSocket. Then withdraw 50 ms after granting,
 before Crisp is ready: once it is ready, nothing may be left. If Crisp gains a documented way to
 close its connection, the withdrawal can use it and stop recommending `reloadOnRevoke`.
+
+## Cloudflare Zaraz (`sdk/scripts/src/cloudflare-zaraz.ts`)
+
+The bridge adds no script unless `loadMode: "after-consent"` is set, and calls only Zaraz's
+documented consent API. Unlike the other
+sections, the behaviour below comes from Cloudflare's developer docs, not from a live run: it has
+not been checked on a site with Zaraz.
+
+**What we rely on.** `zaraz.consent.APIReady` and the `zarazConsentAPIReady` event say when the API
+can be used; `zaraz.consent.purposes` lists the purposes with their ID and name;
+`zaraz.consent.set({ id: boolean })` sets them and `getAll()` reads them back. A tool with a purpose
+runs only while that purpose is granted, and a tool without one runs for every visitor. With
+"Automatic Pageview Tracking" off, Zaraz sends no page view on load until `zaraz.track("Pageview")`
+is called, which Cloudflare suggests for custom consent tools; `sendPageview` relies on this to
+send no page view before the bridge has set the purposes. `zaraz.consent.sendQueuedEvents()` sends
+page views held back for lack of consent. `zarazConsentChoicesUpdated` fires when the visitor
+changes their choice in Zaraz's own modal. `zaraz.set("google_consent_update", { ... })` passes
+Google's signals to the GA4 and Google Ads tools. With "Auto-inject script" off, Zaraz loads from
+`/cdn-cgi/zaraz/i.js` with `referrerpolicy="origin"`. Zaraz keeps consent in a first-party cookie
+(`cf_consent` unless renamed) that maps purpose IDs to `true`, `false` or nothing.
+
+**Not documented, so the bridge does not rely on it.** How the purpose list is keyed and whether a
+name is plain or per language (one public example reads `name.en`): the bridge takes the ID from
+each purpose when it has one and shows either name form. Whether `set()` writes the cookie at once,
+the cookie's domain and lifetime, and when Zaraz reads it on load: there is no cookie-fixing snippet
+before Zaraz, so on the first page load after the CookieYes choice changes, Zaraz may start from the
+older choice until the bridge runs. Whether the change event also fires for `set()` calls: the
+put-back compares Zaraz with the last update on a microtask, so its own writes are never counted,
+and it stops after three put-backs a page. Whether held page views include earlier pages:
+`replayQueuedEvents` is off by default. Whether route-change page views of a single-page app still
+fire with "Automatic Pageview Tracking" off, and what Zaraz itself sends or stores before any
+purpose is granted.
+
+**Last checked:** December 2026, against Cloudflare's Zaraz developer docs (Consent management,
+Consent API, Settings, Google Consent Mode, Load Zaraz manually). Not checked on a live site.
+
+**How to re-check.** On a test site with Zaraz, Consent Management on and one test tool per purpose
+that sends to an address you control, run the bridge and check: what Zaraz sends on load when its
+cookie still grants a purpose that CookieYes does not; whether `set()` updates the cookie at once;
+the cookie's name, domain and lifetime; whether held page views survive a page change and whether
+`sendQueuedEvents()` sends them once; whether `zarazConsentChoicesUpdated` fires for `set()`;
+whether route changes still send page views with "Automatic Pageview Tracking" off; which cookies
+the tools set and whether page code can delete them; and what Zaraz sends before any purpose is
+granted. If held page views turn out to be per page, `replayQueuedEvents` can default to on.
