@@ -1,12 +1,12 @@
 ---
 title: Low-level hooks
 description: Direct access to the runtime from plain code, and reading a returning visitor's consent on the server.
-frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit]
+frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit, tanstackstart]
 ---
 
 ## What this page covers
 
-<Framework when="nextjs react">
+<Framework when="nextjs react tanstackstart">
 
 Two things the regular hooks do not do: reaching the runtime from code that is not a component, and reading a visitor's saved consent on the server so the banner is right on the first paint. Most apps need neither. If you want to read or change consent in a component, use [`useConsent()`](/docs/hooks/use-consent) and [`useConsentActions()`](/docs/hooks/use-consent-actions).
 
@@ -54,6 +54,27 @@ export function logCurrentConsent() {
 The runtime gives you `getSnapshot()`, `subscribe(listener)`, `on(type, listener, options?)`, `manager` (every action) and `getIntegrations()` for a debug panel.
 
 **Both throw** if no runtime is registered yet, with `[cookieyes] No runtime is registered`. Every other hook returns a safe default instead. So call them only from code that runs in the browser after `initCookieYes()`, never during server rendering.
+
+`resetCookieYes()` clears the registry. Use it between tests.
+
+</Framework>
+
+<Framework when="tanstackstart">
+
+`<CookieYesRoot>` registers one runtime for the page when it first renders. `getCookieYes()` returns it from any code, and `useConsentRuntime()` returns the same object inside a component.
+
+```ts title="src/consent-log.ts"
+import { getCookieYes } from "@cookieyes/tanstackstart";
+
+export function logCurrentConsent() {
+  const snapshot = getCookieYes().getSnapshot();
+  console.log(snapshot.committedCategories);
+}
+```
+
+The runtime gives you `getSnapshot()`, `subscribe(listener)`, `on(type, listener, options?)`, `manager` (every action) and `getIntegrations()` for a debug panel.
+
+Call them from browser code, after `<CookieYesRoot>` has rendered. On the server the runtime is one object shared by every request and holds no visitor's choice; read a visitor's consent there with `getServerConsent()`, below.
 
 `resetCookieYes()` clears the registry. Use it between tests.
 
@@ -196,6 +217,53 @@ A prerendered page reads nothing from the request: it is built once for every vi
 
 </Framework>
 
+<Framework when="tanstackstart">
+
+`loadConsent` does this for you; there is nothing to call. During server rendering it reads the consent cookie and the visitor's region from the Vercel (`x-vercel-ip-country`, `x-vercel-ip-country-region`) or Cloudflare (`cf-ipcountry`) headers, Start sends the result to the browser with the page, and `<CookieYesRoot state={consent}>` gives it to the provider it renders. Those headers are then the only region source, in the browser too. If your app is not behind Vercel or Cloudflare, a visitor can send these headers and pick a lighter regulation for their own page: have your proxy set or strip them. A returning visitor gets no banner and no flash, and a visitor whose region maps to `"CCPA"` gets the CCPA banner from the server. Pages built once for every visitor read nothing from the request; see [Rendering](/docs/rendering#rendering-modes).
+
+Your own server code can read the same request with `@cookieyes/tanstackstart/server`. `getServerConsent()` returns the saved decision, or `null` for a visitor who has not chosen yet, and `getServerRegion()` returns the region, the header that gave it and whether the request sent `Sec-GPC`. This server function sends an analytics call only when the visitor allowed analytics:
+
+```ts title="src/lib/track.ts"
+import { getServerConsent } from "@cookieyes/tanstackstart/server";
+import { createServerFn } from "@tanstack/react-start";
+
+// Your own call to your analytics provider.
+declare function sendAnalytics(event: string): Promise<void>;
+
+export const trackSignup = createServerFn().handler(async () => {
+  const consent = await getServerConsent({ regulation: "GDPR" });
+  // null means the visitor has not chosen yet: under GDPR, that is a no.
+  if (!consent?.categories.analytics) return { sent: false };
+  await sendAnalytics("signup");
+  return { sent: true };
+});
+```
+
+The entry is server-only: importing it into code that reaches the browser fails the build. Call it from a server function, a server route or request middleware. Loaders and `beforeLoad` run in the browser too, on client navigation, so call it there through a server function, as above, or wrap code that only ever runs on the server in `createServerOnlyFn`:
+
+```ts title="src/lib/consent.ts"
+import { getServerConsent } from "@cookieyes/tanstackstart/server";
+import { createServerOnlyFn } from "@tanstack/react-start";
+
+export const analyticsAllowed = createServerOnlyFn(async () => {
+  const consent = await getServerConsent({ regulation: "GDPR" });
+  return consent?.categories.analytics === true;
+});
+```
+
+## Common mistakes
+
+**`<CookieYesRoot> needs a state prop`, or the banner flashes for a returning visitor.**
+The root route has no `loader: () => loadConsent(config)`, or `<CookieYesRoot>` gets no `state={consent}`. Add both. On a page built once for every visitor the flash is expected: see [Rendering](/docs/rendering#rendering-modes).
+
+**Importing `@cookieyes/tanstackstart/server` fails the build.**
+Browser code imports it, directly or through a loader. Move the call into a server function or `createServerOnlyFn`.
+
+**One visitor's consent appears for another in production.**
+A page rendered per request is cached and served to other visitors. The package never sets cache headers; keep those pages out of any shared cache.
+
+</Framework>
+
 <Framework when="nextjs">
 
 ```tsx title="app/layout.tsx"
@@ -227,7 +295,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 
 <Framework when="react">
 
-If your React framework renders on the server (Remix, TanStack Start, a custom server), read the request's `Cookie` header in your loader with `readServerConsent()` and pass the result to `CookieYesProvider`:
+If your React framework renders on the server (Remix, a custom server), read the request's `Cookie` header in your loader with `readServerConsent()` and pass the result to `CookieYesProvider`:
 
 ```ts title="src/server/consent.ts"
 import { readServerConsent } from "@cookieyes/core";
@@ -238,7 +306,7 @@ export function getInitialConsent(request: Request) {
 }
 ```
 
-A client-only app (Vite, Create React App) has no server render, so it needs none of this.
+A client-only app (Vite, Create React App) has no server render, so it needs none of this. On TanStack Start, use `@cookieyes/tanstackstart`, which does this for you.
 
 </Framework>
 

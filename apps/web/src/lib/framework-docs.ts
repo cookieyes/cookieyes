@@ -3,8 +3,8 @@
  * the sidebar switcher, the header, search and the raw-Markdown route.
  *
  * The docs are written once in content/shared and published under `/docs/nextjs`,
- * `/docs/react`, `/docs/vue`, `/docs/nuxt`, `/docs/svelte`, `/docs/sveltekit`, `/docs/astro` and
- * `/docs/core`
+ * `/docs/react`, `/docs/vue`, `/docs/nuxt`, `/docs/svelte`, `/docs/sveltekit`, `/docs/astro`,
+ * `/docs/tanstackstart` and `/docs/core`
  * (scripts/generate-framework-docs.mjs). A page's framework
  * is therefore the first path segment, and nothing else: no stored preference decides
  * what a URL shows, which is what makes a docs link mean the same thing for everyone who
@@ -19,6 +19,7 @@ export const FRAMEWORKS = [
   "svelte",
   "sveltekit",
   "astro",
+  "tanstackstart",
   "core",
 ] as const;
 
@@ -36,6 +37,7 @@ export const FRAMEWORK_LABEL: Record<Framework, string> = {
   svelte: "Svelte",
   sveltekit: "SvelteKit",
   astro: "Astro",
+  tanstackstart: "TanStack Start",
   core: "JavaScript",
 };
 
@@ -58,7 +60,10 @@ export function frameworkOf(slugsOrPath: readonly string[] | string): Framework 
  * `index.mdx`, which is why this works from the file path and not from the URL.
  */
 export function sharedPath(wrapperPath: string): string {
-  return wrapperPath.replace(/^(nextjs|react|vue|nuxt|svelte|sveltekit|astro|core)\//, "");
+  return wrapperPath.replace(
+    /^(nextjs|react|vue|nuxt|svelte|sveltekit|astro|tanstackstart|core)\//,
+    "",
+  );
 }
 
 /**
@@ -96,6 +101,7 @@ export function resolveDocsHref(
       "svelte",
       "sveltekit",
       "astro",
+      "tanstackstart",
       "core",
     ]),
   ];
@@ -147,6 +153,15 @@ const SVELTEKIT_FORBIDDEN =
  */
 const ASTRO_FORBIDDEN =
   /@cookieyes\/(react|nextjs|vue|nuxt|svelte|sveltekit)(?![\w-])|"use client"|useSyncExternalStore/;
+/**
+ * What must never reach a TanStack Start page's code. Start pages take the shared React
+ * examples, with `@cookieyes/react` and `@cookieyes/nextjs` rewritten to
+ * `@cookieyes/tanstackstart`, so the guard rejects what no rewrite can fix: an import of a
+ * non-React adapter, of a Next.js-only entry (`@cookieyes/nextjs/server`, `/styles-route`) or
+ * of Next.js itself. `vue`, `svelte` and `astro` fences are rejected by language.
+ */
+const TANSTACKSTART_FORBIDDEN =
+  /@cookieyes\/(vue|nuxt|svelte|sveltekit|astro)(?![\w-])|@cookieyes\/nextjs\/(server|styles-route)|from "next[/"]/;
 /** An innermost block: one whose body opens no further <Framework>. Resolved repeatedly. */
 const BLOCK = /<Framework when="([^"]*)">\s*\n((?:(?!<Framework)[\s\S])*?)\n\s*<\/Framework>\n?/g;
 const FENCE = /^(```[^\n]*)\n([\s\S]*?)^```[ \t]*$/gm;
@@ -175,7 +190,21 @@ export function composeMarkdown(body: string, framework: Framework): string {
       framework === "sveltekit" ||
       framework === "astro";
     const lang = /^```(\w*)/.exec(opener)?.[1];
-    if (framework === "astro") {
+    if (framework === "tanstackstart") {
+      if (
+        lang === "vue" ||
+        lang === "svelte" ||
+        lang === "astro" ||
+        TANSTACKSTART_FORBIDDEN.test(code)
+      ) {
+        throw new Error(
+          "A TanStack Start page has a fence for another framework (vue, svelte, astro, an import " +
+            "of @cookieyes/vue, @cookieyes/nuxt, @cookieyes/svelte, @cookieyes/sveltekit, " +
+            "@cookieyes/astro, a @cookieyes/nextjs subpath or next). " +
+            'Wrap it in <Framework when="...">.',
+        );
+      }
+    } else if (framework === "astro") {
       if (lang === "tsx" || lang === "vue" || lang === "svelte" || ASTRO_FORBIDDEN.test(code)) {
         throw new Error(
           "An Astro page has a fence for another framework (tsx, vue, svelte, an import of " +

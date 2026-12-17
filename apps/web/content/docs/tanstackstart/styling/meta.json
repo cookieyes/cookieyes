@@ -1,0 +1,16 @@
+{
+  "title": "Styling",
+  "pages": [
+    "overview",
+    "theme-tokens",
+    "part-and-state-contract",
+    "custom-css",
+    "tailwind",
+    "color-scheme",
+    "csp",
+    "critical-css",
+    "css-variables"
+  ],
+  "defaultOpen": true,
+  "collapsible": true
+}

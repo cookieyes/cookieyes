@@ -1,7 +1,7 @@
 ---
 title: Hotjar
 description: Load Hotjar only after analytics consent, and delete its cookies when consent is withdrawn.
-frameworks: [nextjs, react, core]
+frameworks: [nextjs, react, tanstackstart, core]
 ---
 
 `hotjar()` loads Hotjar after the visitor grants the analytics category. Before that, nothing is loaded and nothing is stored, not even in memory. When consent is withdrawn, it deletes Hotjar's cookies, storage and widgets, and Hotjar stops on the next page load.
@@ -18,6 +18,12 @@ Install the integrations package and add `hotjar()` to the `initCookieYes()` cal
 <Framework when="vue">
 
 Install the integrations package and add `hotjar()` to the config you pass to `app.use(CookieYes, config)`. The site ID is the `hjid` value in the snippet Hotjar gives you:
+
+</Framework>
+
+<Framework when="tanstackstart">
+
+Install the integrations package and add `hotjar()` to the config in `src/lib/cookieyes.ts`. The site ID is the `hjid` value in the snippet Hotjar gives you:
 
 </Framework>
 
@@ -38,6 +44,21 @@ initCookieYes({
   regulation: "GDPR",
   integrations: [hotjar({ siteId: 1234567, reloadOnRevoke: true })],
 });
+```
+
+</Framework>
+
+<Framework when="tanstackstart">
+
+```ts title="src/lib/cookieyes.ts"
+import type { CookieYesConfig } from "@cookieyes/tanstackstart";
+import { hotjar } from "@cookieyes/scripts";
+
+export const config: CookieYesConfig = {
+  mode: "cookie-only",
+  regulation: "GDPR",
+  integrations: [hotjar({ siteId: 1234567, reloadOnRevoke: true })],
+};
 ```
 
 </Framework>
@@ -68,6 +89,27 @@ To let the visitor choose when to reload instead, mark Hotjar as needing a reloa
 <Framework when="vue">
 
 To let the visitor choose when to reload instead, mark Hotjar as needing a reload **before** `app.use(CookieYes, config)` runs. The SDK reads this list once, when it starts, so a line placed after it misses returning visitors:
+
+</Framework>
+
+<Framework when="tanstackstart">
+
+To let the visitor choose when to reload instead, mark Hotjar as needing a reload **before** `<CookieYesRoot>` starts the runtime. The SDK reads this list once, when it starts, so a line placed after it misses returning visitors. Module scope in `src/lib/cookieyes.ts` is early enough:
+
+```ts title="src/lib/cookieyes.ts"
+import { type CookieYesConfig, registerStopHandler } from "@cookieyes/tanstackstart";
+import { hotjar } from "@cookieyes/scripts";
+
+registerStopHandler({ id: "hotjar", category: "analytics", needsReload: true });
+
+export const config: CookieYesConfig = {
+  mode: "cookie-only",
+  regulation: "GDPR",
+  integrations: [hotjar({ siteId: 1234567 })],
+};
+```
+
+Then pass [`<ReloadNotice />`](/docs/components/reload-notice) to `<CookieYesRoot>` in `ui`, next to the other components. It appears when a visitor withdraws analytics after Hotjar ran.
 
 </Framework>
 
@@ -178,7 +220,7 @@ Open your site in a private window and watch the Network tab and the cookies:
 3. Withdraw consent in the preferences dialog: the `_hj` cookies are gone. With `reloadOnRevoke: true`, the page reloads.
 4. After a reload: no request to `hotjar.com`.
 
-<Framework when="nextjs react">
+<Framework when="nextjs react tanstackstart">
 
 The [devtools panel](/docs/devtools) shows the integration as `active`, and `removed` after a withdrawal.
 

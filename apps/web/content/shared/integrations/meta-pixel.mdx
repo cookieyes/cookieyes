@@ -1,7 +1,7 @@
 ---
 title: Meta Pixel
 description: Load the Meta Pixel only after advertising consent, and pause it when consent is withdrawn.
-frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit, astro, core]
+frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit, astro, tanstackstart, core]
 ---
 
 `metaPixel()` loads the Meta Pixel after the visitor grants the advertising category. When consent is withdrawn, it tells Meta to stop with Meta's own consent call and clears the `_fbp` and `_fbc` cookies. When consent is granted again, tracking resumes without loading the script a second time.
@@ -34,6 +34,11 @@ Install the integrations package and add `metaPixel()` to the config you pass to
 
 </Framework>
 <Framework when="sveltekit">
+
+Install the integrations package and add `metaPixel()` to the config in `src/lib/cookieyes.ts`:
+
+</Framework>
+<Framework when="tanstackstart">
 
 Install the integrations package and add `metaPixel()` to the config in `src/lib/cookieyes.ts`:
 
@@ -130,6 +135,22 @@ This is the `src/lib/cookieyes.ts` from [Installation](/docs/getting-started/ins
 
 ```ts title="src/lib/cookieyes.ts"
 import type { CookieYesConfig } from "@cookieyes/sveltekit";
+import { metaPixel } from "@cookieyes/scripts";
+
+export const config: CookieYesConfig = {
+  mode: "cookie-only",
+  regulation: "GDPR",
+  integrations: [metaPixel({ pixelId: "123456789012345" })],
+};
+```
+
+This is the `src/lib/cookieyes.ts` from [Installation](/docs/getting-started/installation) with the integration added.
+
+</Framework>
+<Framework when="tanstackstart">
+
+```ts title="src/lib/cookieyes.ts"
+import type { CookieYesConfig } from "@cookieyes/tanstackstart";
 import { metaPixel } from "@cookieyes/scripts";
 
 export const config: CookieYesConfig = {

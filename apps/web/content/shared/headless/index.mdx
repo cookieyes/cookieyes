@@ -1,7 +1,7 @@
 ---
 title: "Overview (asChild, part contract)"
 description: "How the Banner, Preferences and OptOut pieces work: what they do for you, the part contract they keep, and how asChild hands a piece to your own element."
-frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit]
+frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit, tanstackstart]
 ---
 
 ## What headless means here
@@ -34,7 +34,7 @@ Because the names match, CSS and tests written for one work for the other. The f
 
 ## Your own markup with asChild
 
-<Framework when="nextjs react">
+<Framework when="nextjs react tanstackstart">
 
 Every button piece renders a `<button>`. Add `asChild` and pass exactly one element, and the piece puts its behaviour on that element instead. Your `className` and `style` are merged with the piece's, your own `onClick` runs first, and the ref reaches your element. If your handler calls `event.preventDefault()`, the consent action does not run. A child that is not a single React element throws.
 

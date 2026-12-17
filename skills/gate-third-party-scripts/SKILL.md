@@ -26,7 +26,20 @@ initCookieYes({
 });
 ```
 
-Remove any vendor snippet that was pasted into the HTML by hand. The integration adds the script itself.
+In TanStack Start there is no `initCookieYes()` call: add `integrations` to the shared config in `src/lib/cookieyes.ts`, which `loadConsent` and `<CookieYesRoot>` both read:
+
+```ts title="src/lib/cookieyes.ts"
+import type { CookieYesConfig } from "@cookieyes/tanstackstart";
+import { ga4 } from "@cookieyes/scripts";
+
+export const config: CookieYesConfig = {
+  mode: "cookie-only",
+  regulation: "GDPR",
+  integrations: [ga4({ measurementId: "G-XXXXXXX" })],
+};
+```
+
+Remove any vendor snippet that was pasted into the HTML by hand. The integration adds the script itself. In TanStack Start, never load a vendor from a route's `head()`: `<HeadContent />` renders those scripts as they are, and the SDK does not gate them. Use an integration, or `<GatedScript>` from `@cookieyes/tanstackstart`.
 
 | Tool | Integration | Required option | Default category |
 | --- | --- | --- | --- |
@@ -86,6 +99,18 @@ import { GoogleConsentMode } from "@cookieyes/nextjs/server";
   <CookieYesRoot />
   {children}
 </body>
+```
+
+TanStack Start, in the root route's shell, inside `<head>` and before `<HeadContent />`, so it runs before any tag a route adds:
+
+```tsx check="false"
+import { GoogleConsentMode } from "@cookieyes/tanstackstart";
+// ...
+<head>
+  <GoogleConsentMode />
+  <HeadContent />
+  <CookieYesStyles />
+</head>
 ```
 
 React or plain JavaScript, in the same file as `initCookieYes()`, before the call:

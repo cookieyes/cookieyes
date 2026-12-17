@@ -1,7 +1,7 @@
 ---
 title: CSP
 description: The SDK works under a strict Content-Security-Policy without unsafe-inline or a nonce.
-frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit, astro, core]
+frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit, astro, tanstackstart, core]
 ---
 
 <Framework when="core">
@@ -33,6 +33,12 @@ The full stylesheet is a normal file served from your own origin, and theme colo
 <Framework when="sveltekit">
 
 The full stylesheet is a normal file served from your own origin by the stylesheet route, and theme colours are applied as CSS variables on the elements. The one inline block is `critical.css`, which `cookieyesHandle` writes into every page's `<head>`, so `style-src` needs `'self'` plus that block's hash. See [Critical CSS](#critical-css) below. No `'unsafe-inline'` and no nonce for styles.
+
+</Framework>
+
+<Framework when="tanstackstart">
+
+The full stylesheet is a normal file served from your own origin by the stylesheet route, and theme colours are applied as CSS variables on the elements. The one inline block is `critical.css`, which `<CookieYesStyles />` writes into every page's `<head>`, so `style-src` needs `'self'` plus that block's hash or a nonce. See [Critical CSS](#critical-css) below. No `'unsafe-inline'`.
 
 </Framework>
 
@@ -133,6 +139,25 @@ The handle never rewrites a CSP header and puts no nonce on its `<style>`: Svelt
 
 </Framework>
 
+<Framework when="tanstackstart">
+
+## Critical CSS
+
+`<CookieYesStyles />` always inlines `critical.css`, so admit that block by its hash or by a nonce. The hash is exported ready to paste:
+
+```ts title="src/lib/csp.ts"
+import { CRITICAL_CSS_HASH } from "@cookieyes/tanstackstart";
+
+// Append to style-src: "style-src 'self' 'sha256-…'"
+export const styleSrc = `'self' ${CRITICAL_CSS_HASH}`;
+```
+
+If you already use nonces, set yours on the router with `createRouter({ ssr: { nonce } })`, the nonce Start puts on its own tags. `<CookieYesStyles />` and `<GoogleConsentMode />` put it on their inline tags without a prop; pass `nonce` to either to override it. The package never sets or rewrites a CSP header.
+
+`<GoogleConsentMode />`, if you render it, is an inline `<script>`: admit it with the router's nonce, or with the hash of the snippet as your page serves it.
+
+</Framework>
+
 <Framework when="astro">
 
 ## Hashes and nonces
@@ -218,6 +243,12 @@ The integration inlines two `<style>` blocks, the SDK's `critical.css` byte for 
 <Framework when="sveltekit">
 
 `cookieyesHandle` inlines one `<style>` block, the SDK's `critical.css` byte for byte, whose hash `@cookieyes/sveltekit` exports as `CRITICAL_CSS_HASH`. The full stylesheet loads as a normal file from your own origin, and theme colours are applied as CSS custom properties directly on the elements. `style-src` therefore needs `'self'` and that hash, never `'unsafe-inline'`. The SDK's code is part of your SvelteKit bundle. With `googleConsentMode` set, the handle adds one inline `<script>`: Google's Consent Mode default, carrying SvelteKit's nonce when the page has one.
+
+</Framework>
+
+<Framework when="tanstackstart">
+
+`<CookieYesStyles />` inlines one `<style>` block, the SDK's `critical.css` byte for byte, whose hash `@cookieyes/tanstackstart` exports as `CRITICAL_CSS_HASH`; it carries the router's nonce when one is set. The full stylesheet loads as a normal file from your own origin, and theme colours are applied as CSS custom properties directly on the elements. `style-src` therefore needs `'self'` and that hash or the nonce, never `'unsafe-inline'`. The SDK's code is part of your Start bundle. `<GoogleConsentMode />`, when rendered, adds one inline `<script>`: Google's Consent Mode default, carrying the router's nonce.
 
 </Framework>
 

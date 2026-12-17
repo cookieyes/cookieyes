@@ -42,6 +42,8 @@ const PACKAGES = [
   { name: "@cookieyes/sveltekit", dir: join(repoRoot, "sdk", "sveltekit") },
   // The Astro legs' example app (matrix/example-app-astro) installs it.
   { name: "@cookieyes/astro", dir: join(repoRoot, "sdk", "astro") },
+  // The TanStack Start legs' example app (matrix/example-app-tanstackstart) installs it.
+  { name: "@cookieyes/tanstackstart", dir: join(repoRoot, "sdk", "tanstackstart") },
   // A runtime dependency of @cookieyes/astro, so it is pinned like @cookieyes/scripts below;
   // tools/size's with-vanilla fixture installs it from a tarball too.
   { name: "@cookieyes/vanilla", dir: join(repoRoot, "sdk", "vanilla") },
@@ -52,7 +54,7 @@ const PACKAGES = [
   { name: "@cookieyes/scripts", dir: join(repoRoot, "sdk", "scripts") },
   // Packed so tools/size's with-nextjs-devtools fixture (AD-5 / A2) can install
   // it from a tarball like every other fixture — not used by the matrix's own
-  // example app otherwise.
+  // example app otherwise, except the TanStack Start one, which mounts the panel in dev.
   { name: "@cookieyes/devtools", dir: join(repoRoot, "sdk", "devtools") },
 ];
 

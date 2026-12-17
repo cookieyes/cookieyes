@@ -1,7 +1,7 @@
 ---
 title: Devtools
 description: A panel for your dev server that shows what the SDK is doing and lets you test consent, regions, languages and third-party scripts. Production builds leave it out.
-frameworks: [react, nextjs]
+frameworks: [react, nextjs, tanstackstart]
 ---
 
 ## What it does
@@ -18,6 +18,8 @@ Install it as a dev dependency:
 npm install --save-dev @cookieyes/devtools
 ```
 
+<Framework when="nextjs react">
+
 Create a small client component for it:
 
 ```tsx title="app/devtools-root.tsx"
@@ -29,6 +31,57 @@ export function DevtoolsRoot() {
   return <CookieYesDevtools />;
 }
 ```
+
+</Framework>
+
+<Framework when="tanstackstart">
+
+Create a small component for it. It mounts after hydration, because the panel reads the browser's runtime, which the server render never sees, and renders nothing in a production build:
+
+```tsx title="src/devtools.tsx"
+import { CookieYesDevtools } from "@cookieyes/devtools";
+import devtoolsStyles from "@cookieyes/devtools/styles.css?url";
+import { useEffect, useState } from "react";
+
+export function DevtoolsRoot() {
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  if (!import.meta.env.DEV || !mounted) return null;
+  return (
+    <>
+      <link rel="stylesheet" href={devtoolsStyles} />
+      <CookieYesDevtools />
+    </>
+  );
+}
+```
+
+Render `<DevtoolsRoot />` once, inside `<CookieYesRoot>` in the root route's component, so it stays mounted for the whole visit:
+
+```tsx title="src/routes/__root.tsx" check="false"
+function RootComponent() {
+  const { consent } = Route.useLoaderData();
+  return (
+    <CookieYesRoot config={config} state={consent}>
+      <Outlet />
+      <DevtoolsRoot />
+    </CookieYesRoot>
+  );
+}
+```
+
+Then keep Vite from pre-bundling the panel. Start leaves `@cookieyes/tanstackstart` out of Vite's dependency pre-bundling, so a pre-bundled panel would carry a second copy of the consent runtime and find no consent state:
+
+```ts title="vite.config.ts" check="false"
+export default defineConfig({
+  optimizeDeps: { exclude: ["@cookieyes/devtools"] },
+  plugins: [tanstackStart(), viteReact()],
+});
+```
+
+The region you pick in the panel reaches the server through a cookie that `loadConsent` reads in development only, so the server-rendered banner follows it. A production build ignores the cookie.
+
+</Framework>
 
 <Framework when="nextjs">
 

@@ -1,7 +1,7 @@
 ---
 title: Retention
 description: Delete consent records after a period you choose, from a cron job, a scheduled function or the command line.
-frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit, astro, core]
+frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit, astro, tanstackstart, core]
 ---
 
 Keeping consent records forever is its own compliance problem. The backend deletes records older than `retentionMonths` whenever you run `prune`, and logs how many it removed.
@@ -41,11 +41,44 @@ Vercel Cron calls a `GET` route with your `CRON_SECRET`. Add one that prunes:
 import { backend } from "@/lib/consent-backend";
 
 export async function GET(request: Request) {
-  if (request.headers.get("authorization") !== `Bearer ${process.env.CRON_SECRET}`) {
+  const secret = process.env.CRON_SECRET;
+  if (!secret || request.headers.get("authorization") !== `Bearer ${secret}`) {
     return new Response(null, { status: 401 });
   }
   return Response.json({ deleted: await backend.prune() });
 }
+```
+
+```json title="vercel.json"
+{ "crons": [{ "path": "/api/cron/prune", "schedule": "0 3 * * *" }] }
+```
+
+</Framework>
+
+<Framework when="tanstackstart">
+
+### Vercel
+
+Vercel Cron calls a `GET` route with your `CRON_SECRET`. Add a server route that prunes:
+
+```ts title="src/routes/api/cron/prune.ts"
+import { createFileRoute } from "@tanstack/react-router";
+import { backend } from "@/lib/consent-backend";
+
+export const Route = createFileRoute("/api/cron/prune")({
+  server: {
+    handlers: {
+      GET: async ({ request }) => {
+        const secret = process.env.CRON_SECRET;
+        // Without a secret, refuse every call, or "Bearer undefined" would pass.
+        if (!secret || request.headers.get("authorization") !== `Bearer ${secret}`) {
+          return new Response(null, { status: 401 });
+        }
+        return Response.json({ deleted: await backend.prune() });
+      },
+    },
+  },
+});
 ```
 
 ```json title="vercel.json"

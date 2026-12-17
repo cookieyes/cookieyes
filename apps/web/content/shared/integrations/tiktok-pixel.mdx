@@ -1,7 +1,7 @@
 ---
 title: TikTok Pixel
 description: Load the TikTok Pixel only after advertising consent, send TikTok its consent signal, and stop it with its cookies deleted when consent is withdrawn.
-frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit, astro, core]
+frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit, astro, tanstackstart, core]
 ---
 
 `tiktokPixel()` loads the TikTok Pixel after the visitor grants the advertising category and sends TikTok its own consent signal. When consent is withdrawn, the pixel is told to stop and its cookies are deleted at once, with no page reload. Nothing is loaded, queued or stored before consent.
@@ -34,6 +34,11 @@ Install the integrations package and add `tiktokPixel()` to the config you pass 
 
 </Framework>
 <Framework when="sveltekit">
+
+Install the integrations package and add `tiktokPixel()` to the config in `src/lib/cookieyes.ts`. `pixelId` is the value in `ttq.load("…")` in the base code TikTok Events Manager gives you:
+
+</Framework>
+<Framework when="tanstackstart">
 
 Install the integrations package and add `tiktokPixel()` to the config in `src/lib/cookieyes.ts`. `pixelId` is the value in `ttq.load("…")` in the base code TikTok Events Manager gives you:
 
@@ -142,6 +147,22 @@ export const config: CookieYesConfig = {
 This is the `src/lib/cookieyes.ts` from [Installation](/docs/getting-started/installation) with the integration added.
 
 </Framework>
+<Framework when="tanstackstart">
+
+```ts title="src/lib/cookieyes.ts"
+import type { CookieYesConfig } from "@cookieyes/tanstackstart";
+import { tiktokPixel } from "@cookieyes/scripts";
+
+export const config: CookieYesConfig = {
+  mode: "cookie-only",
+  regulation: "GDPR",
+  integrations: [tiktokPixel({ pixelId: "C1234567890ABCDEFGHI" })],
+};
+```
+
+This is the `src/lib/cookieyes.ts` from [Installation](/docs/getting-started/installation) with the integration added.
+
+</Framework>
 <Framework when="core">
 
 ```ts title="src/consent.ts"
@@ -161,9 +182,9 @@ Remove TikTok's base code from your page, and any TikTok Pixel tag in a tag mana
 
 ### Single-page apps
 
-<Framework when="nextjs react core">
+<Framework when="nextjs react tanstackstart core">
 
-The pixel counts route changes by itself, so there is nothing to add for Next.js or React Router. If your server also sends page views through the Events API, set `trackHistoryChanges: false` so each page is counted once.
+The pixel counts route changes by itself, so there is nothing to add for Next.js, React Router or TanStack Router. If your server also sends page views through the Events API, set `trackHistoryChanges: false` so each page is counted once.
 
 </Framework>
 <Framework when="vue">
@@ -249,7 +270,7 @@ Open your site in a private window, filter the Network tab to `tiktok` (the pixe
 4. Reload the page: nothing loads.
 5. Accept again: requests resume, with no second `events.js`.
 
-<Framework when="nextjs react">
+<Framework when="nextjs react tanstackstart">
 
 The [devtools panel](/docs/devtools) shows the integration as `active`, or `silenced` while consent is withdrawn.
 

@@ -1,7 +1,7 @@
 ---
 title: Self-hosted mode
 description: Send each consent decision to your own server as a record, and keep it as proof.
-frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit, astro, core]
+frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit, astro, tanstackstart, core]
 ---
 
 In `mode: "self-hosted"`, every decision a visitor makes is also sent to your server as a consent record, so you can keep proof of it. The choice is still kept in the browser cookie too.
@@ -66,6 +66,18 @@ export const config: CookieYesConfig = {
 
 ```ts title="src/lib/cookieyes.ts"
 import type { CookieYesConfig } from "@cookieyes/sveltekit";
+
+export const config: CookieYesConfig = {
+  mode: "self-hosted",
+  apiUrl: "https://example.com/api/consent", // your server's endpoint
+};
+```
+
+</Framework>
+<Framework when="tanstackstart">
+
+```ts title="src/lib/cookieyes.ts"
+import type { CookieYesConfig } from "@cookieyes/tanstackstart";
 
 export const config: CookieYesConfig = {
   mode: "self-hosted",
@@ -156,6 +168,32 @@ export const POST: APIRoute = async ({ request }) => {
   if (!records.has(record.recordId)) records.set(record.recordId, record);
   return new Response(null, { status: 204 });
 };
+```
+
+</Framework>
+
+<Framework when="tanstackstart">
+
+For example, a Start server route at `/api/consent`, the path in `apiUrl` above. It is a stand-in: when you [mount the self-hosted backend](/docs/self-host/mounting#tanstack-start) at `src/routes/api/consent/$.ts`, delete this file, so the two routes do not overlap:
+
+```ts title="src/routes/api/consent.ts"
+import { createFileRoute } from "@tanstack/react-router";
+
+// A stand-in for your database.
+const records = new Map<string, unknown>();
+
+export const Route = createFileRoute("/api/consent")({
+  server: {
+    handlers: {
+      POST: async ({ request }) => {
+        const record = await request.json();
+        // A record can arrive twice, with the same recordId. Keep the first.
+        if (!records.has(record.recordId)) records.set(record.recordId, record);
+        return new Response(null, { status: 204 });
+      },
+    },
+  },
+});
 ```
 
 </Framework>
@@ -359,6 +397,23 @@ export const config: CookieYesConfig = {
 ```
 
 </Framework>
+<Framework when="tanstackstart">
+
+```ts title="src/lib/cookieyes.ts"
+import type { CookieYesConfig } from "@cookieyes/tanstackstart";
+
+export const config: CookieYesConfig = {
+  mode: "self-hosted",
+  backend: {
+    async persist(record) {
+      const res = await fetch("/api/consent", { method: "POST", body: JSON.stringify(record) });
+      if (!res.ok) throw new Error(`Consent record not stored: HTTP ${res.status}`);
+    },
+  },
+};
+```
+
+</Framework>
 
 ## Common mistakes
 
@@ -422,8 +477,15 @@ Add your `apiUrl` origin to `connect-src`.
 - [Content Security Policy](/docs/styling/csp): every directive CookieYes needs
 
 </Framework>
+<Framework when="tanstackstart">
 
-<Framework when="nextjs react">
+- [Store consent records on your server](/docs/self-host/quickstart) with `@cookieyes/backend`
+- [Configuration](/docs/getting-started/configuration): every other option of `src/lib/cookieyes.ts`
+- [Content Security Policy](/docs/styling/csp): every directive CookieYes needs
+
+</Framework>
+
+<Framework when="nextjs react tanstackstart">
 
 - [Content Security Policy](/docs/styling/csp): every directive CookieYes needs
 

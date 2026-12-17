@@ -1,7 +1,7 @@
 ---
 title: Sentry
 description: Send Sentry error reports, tracing and Session Replay only with the visitor's consent, and stop them when consent is withdrawn.
-frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit, astro, core]
+frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit, astro, tanstackstart, core]
 ---
 
 `sentryOptions()`, `sentry()` and `sentryReplay()` make your own Sentry setup follow the visitor's consent. Error reports and tracing are gated on the performance category, Session Replay on performance and analytics. Withdrawal stops them at once, with no reload. You can also choose to send stripped error reports without consent.
@@ -34,6 +34,11 @@ Install the integrations package and add `sentry()` and `sentryReplay()` to the 
 
 </Framework>
 <Framework when="sveltekit">
+
+Install the integrations package and add `sentry()` and `sentryReplay()` to the config in `src/lib/cookieyes.ts`:
+
+</Framework>
+<Framework when="tanstackstart">
 
 Install the integrations package and add `sentry()` and `sentryReplay()` to the config in `src/lib/cookieyes.ts`:
 
@@ -142,6 +147,22 @@ export const config: CookieYesConfig = {
 This is the `src/lib/cookieyes.ts` from [Installation](/docs/getting-started/installation) with the integration added.
 
 </Framework>
+<Framework when="tanstackstart">
+
+```ts title="src/lib/cookieyes.ts"
+import type { CookieYesConfig } from "@cookieyes/tanstackstart";
+import { sentry, sentryReplay } from "@cookieyes/scripts";
+
+export const config: CookieYesConfig = {
+  mode: "cookie-only",
+  regulation: "GDPR",
+  integrations: [sentry(), sentryReplay()],
+};
+```
+
+This is the `src/lib/cookieyes.ts` from [Installation](/docs/getting-started/installation) with the integration added.
+
+</Framework>
 <Framework when="core">
 
 ```ts title="src/consent.ts"
@@ -205,6 +226,31 @@ Sentry.init(
   ),
 );
 ```
+
+</Framework>
+<Framework when="tanstackstart">
+
+In `src/instrument.client.ts`, where Sentry starts in the browser, imported first in your client entry `src/client.tsx`, pass your options through `sentryOptions()`:
+
+```ts title="src/instrument.client.ts"
+import { sentryOptions } from "@cookieyes/scripts";
+import * as Sentry from "@sentry/tanstackstart-react";
+
+Sentry.init(
+  sentryOptions(
+    {
+      dsn: "https://examplePublicKey@o0.ingest.sentry.io/0",
+      integrations: [Sentry.replayIntegration()],
+      tracesSampleRate: 0.2,
+      replaysSessionSampleRate: 0.1,
+      replaysOnErrorSampleRate: 1.0,
+    },
+    { onReject: "stop" },
+  ),
+);
+```
+
+Sentry's TanStack Router tracing, added in `src/router.tsx` with `Sentry.addIntegration()`, follows consent too: `sentryOptions()` decides whether each trace is sent.
 
 </Framework>
 <Framework when="vue">
@@ -382,7 +428,7 @@ To change a category, give the same value to `sentry({ category })` or `sentryRe
 - **Accepting in the middle of a page.** With `"minimal"`, Sentry keeps its minimal settings until the next page. The first replay upload can include the page address, load timings and web vitals measured before consent.
 - **Storage.** Session Replay keeps `sentryReplaySession` in sessionStorage while it records, and deletes it on withdrawal. With Sentry's default options, nothing else is stored.
 - **The feedback form.** Sentry's feedback widget sends a report when the visitor submits it, with or without consent.
-<Framework when="nextjs nuxt sveltekit astro">
+<Framework when="nextjs nuxt sveltekit astro tanstackstart">
 - **The server.** This setup covers the browser. In Sentry's server config, set `dataCollection` to collect only what you need.
 </Framework>
 
@@ -395,7 +441,7 @@ Open your site in a private window and filter the Network tab to `envelope`. Whi
 3. Withdraw consent in the preferences dialog: no new request with `"stop"`.
 4. Accept again: requests start again, with a new replay.
 
-<Framework when="nextjs react">
+<Framework when="nextjs react tanstackstart">
 
 The [devtools panel](/docs/devtools) shows the two integrations as `active`, or `silenced` while consent is withdrawn.
 

@@ -1,7 +1,7 @@
 ---
 title: Matomo
 description: Load Matomo only after analytics consent, or count visits without cookies until the visitor decides, and stop at once when consent is withdrawn.
-frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit, astro, core]
+frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit, astro, tanstackstart, core]
 ---
 
 `matomoAnalytics()` loads Matomo after the visitor grants the analytics category. When consent is withdrawn, Matomo stops sending and its cookies are deleted at once, with no page reload. A second mode counts visits without cookies until the visitor decides; see [Consent modes](#consent-modes).
@@ -34,6 +34,11 @@ Install the integrations package and add `matomoAnalytics()` to the config you p
 
 </Framework>
 <Framework when="sveltekit">
+
+Install the integrations package and add `matomoAnalytics()` to the config in `src/lib/cookieyes.ts`. `matomoUrl` is the `u` value in the snippet Matomo gives you, and `siteId` the `setSiteId` value:
+
+</Framework>
+<Framework when="tanstackstart">
 
 Install the integrations package and add `matomoAnalytics()` to the config in `src/lib/cookieyes.ts`. `matomoUrl` is the `u` value in the snippet Matomo gives you, and `siteId` the `setSiteId` value:
 
@@ -142,6 +147,22 @@ export const config: CookieYesConfig = {
 This is the `src/lib/cookieyes.ts` from [Installation](/docs/getting-started/installation) with the integration added.
 
 </Framework>
+<Framework when="tanstackstart">
+
+```ts title="src/lib/cookieyes.ts"
+import type { CookieYesConfig } from "@cookieyes/tanstackstart";
+import { matomoAnalytics } from "@cookieyes/scripts";
+
+export const config: CookieYesConfig = {
+  mode: "cookie-only",
+  regulation: "GDPR",
+  integrations: [matomoAnalytics({ matomoUrl: "https://example.matomo.cloud", siteId: 1 })],
+};
+```
+
+This is the `src/lib/cookieyes.ts` from [Installation](/docs/getting-started/installation) with the integration added.
+
+</Framework>
 <Framework when="core">
 
 ```ts title="src/consent.ts"
@@ -211,6 +232,33 @@ export function MatomoPageViews() {
 ```
 
 Render `<MatomoPageViews />` once inside your router.
+
+</Framework>
+
+<Framework when="tanstackstart">
+
+With TanStack Router:
+
+```tsx title="src/matomo-page-views.tsx"
+import { matomoPageView } from "@cookieyes/scripts";
+import { useLocation } from "@tanstack/react-router";
+import { useEffect, useRef } from "react";
+
+export function MatomoPageViews() {
+  const pathname = useLocation({ select: (location) => location.pathname });
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) {
+      first.current = false; // the integration counts the first page
+      return;
+    }
+    matomoPageView();
+  }, [pathname]);
+  return null;
+}
+```
+
+Render `<MatomoPageViews />` once in the root route's component, next to `<Outlet />`.
 
 </Framework>
 <Framework when="vue">
@@ -361,7 +409,7 @@ Open your site in a private window and watch the Network tab and the cookies:
 3. Withdraw consent in the preferences dialog: the `_pk_` cookies are gone. Click around: no new request to `matomo.php`. In `"cookieless-first"` mode, requests continue and no `_pk_` cookie comes back.
 4. Accept again: requests start again, with no reload.
 
-<Framework when="nextjs react">
+<Framework when="nextjs react tanstackstart">
 
 The [devtools panel](/docs/devtools) shows the integration as `active`, or `silenced` while consent is withdrawn.
 

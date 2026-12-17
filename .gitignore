@@ -51,6 +51,13 @@ sdk/sveltekit/test/fixtures/*/build
 .astro/
 sdk/astro/test/fixtures/*/dist-*/
 
+# The TanStack Start router plugin regenerates the route tree on every build and dev start
+# (sdk/tanstackstart test fixtures and the TanStack Start size fixtures)
+sdk/tanstackstart/test/fixtures/*/src/routeTree.gen.ts
+tools/size/fixtures/*-tanstackstart/src/routeTree.gen.ts
+# A throwaway copy of the fixture that the server-only build test makes and removes
+sdk/tanstackstart/test/fixtures/*/.leak/
+
 # Fumadocs generated content index (apps/web)
 .source/
 *.tsbuildinfo

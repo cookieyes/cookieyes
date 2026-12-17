@@ -1,7 +1,7 @@
 ---
 title: Microsoft Clarity
 description: Load Microsoft Clarity only after analytics consent, and switch it to cookie-free mode when consent is withdrawn.
-frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit, astro, core]
+frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit, astro, tanstackstart, core]
 ---
 
 `clarity()` loads Microsoft Clarity after the visitor grants the analytics category and tells Clarity that cookies are allowed. When consent is withdrawn, it tells Clarity that consent is denied: Clarity then deletes its `_clck` and `_clsk` cookies and keeps running without cookies.
@@ -36,6 +36,11 @@ Then install the integrations package and add `clarity()` to the config you pass
 
 </Framework>
 <Framework when="sveltekit">
+
+Then install the integrations package and add `clarity()` to the config in `src/lib/cookieyes.ts`:
+
+</Framework>
+<Framework when="tanstackstart">
 
 Then install the integrations package and add `clarity()` to the config in `src/lib/cookieyes.ts`:
 
@@ -132,6 +137,22 @@ This is the `src/lib/cookieyes.ts` from [Installation](/docs/getting-started/ins
 
 ```ts title="src/lib/cookieyes.ts"
 import type { CookieYesConfig } from "@cookieyes/sveltekit";
+import { clarity } from "@cookieyes/scripts";
+
+export const config: CookieYesConfig = {
+  mode: "cookie-only",
+  regulation: "GDPR",
+  integrations: [clarity({ projectId: "abcd123xyz" })],
+};
+```
+
+This is the `src/lib/cookieyes.ts` from [Installation](/docs/getting-started/installation) with the integration added.
+
+</Framework>
+<Framework when="tanstackstart">
+
+```ts title="src/lib/cookieyes.ts"
+import type { CookieYesConfig } from "@cookieyes/tanstackstart";
 import { clarity } from "@cookieyes/scripts";
 
 export const config: CookieYesConfig = {

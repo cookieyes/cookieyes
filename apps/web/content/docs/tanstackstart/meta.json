@@ -1,0 +1,21 @@
+{
+  "title": "TanStack Start",
+  "root": true,
+  "pages": [
+    "getting-started",
+    "self-host",
+    "components",
+    "headless",
+    "hooks",
+    "styling",
+    "translations",
+    "accessibility",
+    "rendering",
+    "embeds",
+    "network-blocking",
+    "devtools",
+    "migration",
+    "troubleshooting",
+    "ai-agents"
+  ]
+}

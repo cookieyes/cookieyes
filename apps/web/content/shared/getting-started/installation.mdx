@@ -1,7 +1,7 @@
 ---
 title: Installation
 description: Install the CookieYes SDK and get a working banner in three steps.
-frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit, astro, core]
+frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit, astro, tanstackstart, core]
 ---
 
 <Framework when="nextjs react">
@@ -31,6 +31,12 @@ Three steps, about five minutes: install the package, write the configuration, a
 <Framework when="sveltekit">
 
 Three steps, about five minutes: install the package, add the handle and the layout files, and render `<CookieYesRoot>` once around your pages. If you would rather have the files written for you, run `npx @cookieyes/cli init`. See [Quick start](/docs/getting-started/quick-start).
+
+</Framework>
+
+<Framework when="tanstackstart">
+
+Three steps, about five minutes: install the package, add the config module and the stylesheet route, and wrap your pages in `<CookieYesRoot>` in the root route. If you would rather have the files written for you, run `npx @cookieyes/cli init`: it writes the same files and edits `src/routes/__root.tsx`. See [Quick start](/docs/getting-started/quick-start).
 
 </Framework>
 
@@ -111,6 +117,19 @@ The components are written in runes mode and ship as `.svelte` source, so your S
 | Node.js | 20 |
 | SvelteKit | 2.62 (SvelteKit 3 is supported) |
 | Svelte | 5.20 |
+
+</Framework>
+
+<Framework when="tanstackstart">
+
+| Requirement | Minimum |
+| --- | --- |
+| Node.js | 22.12 |
+| TanStack Start (`@tanstack/react-start`) | 1.169, below 2 |
+| TanStack Router (`@tanstack/react-router`) | 1.169, below 2 |
+| React | 18 (React 19 is supported) |
+
+The package is for TanStack Start on React and Vite. It runs as ES modules, as Start does: the published CommonJS entries resolve, but `require()` cannot load them because Start is ESM only. Solid Start is not supported.
 
 </Framework>
 
@@ -197,6 +216,16 @@ npm install @cookieyes/sveltekit
 ```
 
 This is the only package you install. `@sveltejs/kit` and `svelte` are peer dependencies, so the copies your app already has are the ones used. The components and hooks of `@cookieyes/svelte` are exported from `@cookieyes/sveltekit` too: import everything from there.
+
+</Framework>
+
+<Framework when="tanstackstart">
+
+```npm
+npm install @cookieyes/tanstackstart
+```
+
+This is the only package you install. `@tanstack/react-start`, `@tanstack/react-router`, `react` and `react-dom` are peer dependencies, so the copies your app already has are the ones used. The components and hooks of `@cookieyes/react` are exported from `@cookieyes/tanstackstart` too: import everything from there.
 
 </Framework>
 
@@ -574,6 +603,84 @@ Done. Reload the page and the banner appears. It is already in the server HTML, 
 
 </Framework>
 
+<Framework when="tanstackstart">
+
+## 2. Add the config and the stylesheet route
+
+Put the configuration in a module of its own. The server and the browser both import it, so they run the same options:
+
+```ts title="src/lib/cookieyes.ts" group="setup"
+import type { CookieYesConfig } from "@cookieyes/tanstackstart";
+
+export const config: CookieYesConfig = {
+  mode: "cookie-only", // no backend needed
+  regulation: "GDPR", // "GDPR" | "CCPA"
+};
+```
+
+`loadConsent` and `<CookieYesRoot>` take the same configuration as `initCookieYes()` in the other packages, so a configuration copies across unchanged.
+
+Serve the stylesheet that `<CookieYesStyles />` links to, as a server route. The `[.]` in the file name keeps the dot in the URL, `/cookieyes/styles.css`:
+
+```ts title="src/routes/cookieyes/styles[.]css.ts" group="setup"
+import { GET } from "@cookieyes/tanstackstart/styles-route";
+import { createFileRoute } from "@tanstack/react-router";
+
+export const Route = createFileRoute("/cookieyes/styles.css")({
+  server: { handlers: { GET: ({ request }) => GET(request) } },
+});
+```
+
+There is no stylesheet to import. `<CookieYesStyles />` writes the banner's critical CSS into the head of every page and loads the full stylesheet from the route above.
+
+## 3. Render it once
+
+The whole root route, with the three CookieYes lines added to what the Start template gives you: the loader reads the request, `<CookieYesStyles />` goes after `<HeadContent />`, and the page renders inside `<CookieYesRoot>`:
+
+```tsx title="src/routes/__root.tsx" group="setup"
+import { CookieYesRoot, CookieYesStyles, loadConsent } from "@cookieyes/tanstackstart";
+import { createRootRoute, HeadContent, Outlet, Scripts } from "@tanstack/react-router";
+import type { ReactNode } from "react";
+import { config } from "../lib/cookieyes";
+
+export const Route = createRootRoute({
+  head: () => ({ meta: [{ charSet: "utf-8" }] }),
+  loader: () => loadConsent(config),
+  shellComponent: RootDocument,
+  component: RootComponent,
+});
+
+function RootDocument({ children }: { children: ReactNode }) {
+  return (
+    <html lang="en">
+      <head>
+        <HeadContent />
+        <CookieYesStyles />
+      </head>
+      <body>
+        {children}
+        <Scripts />
+      </body>
+    </html>
+  );
+}
+
+function RootComponent() {
+  const { consent } = Route.useLoaderData();
+  return (
+    <CookieYesRoot config={config} state={consent}>
+      <Outlet />
+    </CookieYesRoot>
+  );
+}
+```
+
+During server rendering `loadConsent` reads the consent cookie and the geo headers of the request, and Start sends the result to the browser with the page. `<CookieYesRoot>` renders the banner, the preferences dialog and the recall button, plus the opt-out dialog when a CCPA regulation can apply, and then your page, inside the same provider, so the hooks work in every route. The root route stays mounted across navigation, and a client-side navigation makes no extra request.
+
+Done. Reload the page and the banner appears. It is already in the server HTML, and a visitor who has chosen before gets no banner at all. If it does not appear, see [Common mistakes](#common-mistakes).
+
+</Framework>
+
 <Framework when="astro">
 
 ## 2. Add the integration
@@ -712,6 +819,22 @@ The component is outside `<CookieYesRoot>`. Render the page through `{@render ch
 
 </Framework>
 
+<Framework when="tanstackstart">
+
+**`<CookieYesRoot> needs a state prop` in the console, or the banner flashes for a returning visitor.**
+The root route has no `loader: () => loadConsent(config)`, or `state={consent}` is missing. Add both, as in step 3.
+
+**`<CookieYesRoot> needs a config prop`.**
+Pass the object from `src/lib/cookieyes.ts`: `<CookieYesRoot config={config} state={consent}>`, as in step 3.
+
+**The banner renders as unstyled text.**
+`<CookieYesStyles />` is missing from the shell's `<head>`, or the stylesheet route is not at `/cookieyes/styles.css`. Add both, as in steps 2 and 3, or pass `href` to `<CookieYesStyles />` with the path you mounted it at.
+
+**Hooks return defaults and the actions do nothing.**
+The component renders outside `<CookieYesRoot>`, for example in the shell component. Render it from a route, which renders inside `<Outlet />`.
+
+</Framework>
+
 <Framework when="astro">
 
 **`[cookieyes] Add cookieyes() to integrations in astro.config.mjs.` in the server log.**
@@ -748,7 +871,7 @@ The module that calls it is imported from two places under a bundler that duplic
 
 </Framework>
 
-<Framework when="nextjs react vue nuxt svelte sveltekit astro core">
+<Framework when="nextjs react vue nuxt svelte sveltekit astro tanstackstart core">
 
 ## Next steps
 
@@ -791,6 +914,14 @@ The module that calls it is imported from two places under a bundler that duplic
 - [Configuration](/docs/getting-started/configuration): every option of `src/lib/cookieyes.ts`, including CCPA and languages
 - [Integrations](/docs/integrations): load Google Analytics, Meta Pixel and other tags only after consent
 - [Styling](/docs/styling/overview): match the banner to your brand
+
+</Framework>
+
+<Framework when="tanstackstart">
+
+- [Configuration](/docs/getting-started/configuration): every option of `src/lib/cookieyes.ts`, including CCPA and languages
+- [Rendering](/docs/rendering): what the server HTML holds in each Start rendering mode
+- [Integrations](/docs/integrations): load Google Analytics, Meta Pixel and other tags only after consent
 
 </Framework>
 

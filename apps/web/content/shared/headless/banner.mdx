@@ -1,7 +1,7 @@
 ---
 title: Banner
 description: Build the consent banner with your own markup and classes, keeping CookieYes behaviour for showing, accepting, rejecting and translated text.
-frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit]
+frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit, tanstackstart]
 ---
 
 ## What it does
@@ -12,7 +12,7 @@ Use it only when `CookieBanner` cannot produce the markup your design needs. For
 
 ## Build a banner
 
-<Framework when="nextjs react vue svelte">
+<Framework when="nextjs react vue svelte tanstackstart">
 
 Render this in place of `<CookieBanner />`. `Banner.Root` decides when the banner shows and hides, so keep it as the outer element.
 
@@ -30,7 +30,7 @@ Write the banner as a component, then render it in place of `<CookieBanner />` i
 
 </Framework>
 
-<Framework when="nextjs react">
+<Framework when="nextjs react tanstackstart">
 
 ```tsx title="app/consent-banner.tsx"
 "use client";
@@ -221,7 +221,7 @@ Inside `<CookieYesRoot>` your banner gets the consent the handle read from the r
 
 </Framework>
 
-<Framework when="nextjs react">
+<Framework when="nextjs react tanstackstart">
 
 Each piece renders with the translated text for the active language. Pass `children` to replace it with your own text.
 
@@ -254,7 +254,7 @@ Each piece renders with the translated text for the active language. Put your ow
 | `Banner.Close` | `<button>` | Hides the banner for this page view. Saves nothing; the banner returns on the next page load |
 | `Banner.Branding` | `<a>` | The "Powered by" link |
 
-<Framework when="nextjs react">
+<Framework when="nextjs react tanstackstart">
 
 Every piece takes `className`, `style` and the other props of the element it renders. The part names for CSS are the same as on [`CookieBanner`](/docs/components/cookie-banner#restyle-it).
 
@@ -268,7 +268,7 @@ Every piece takes `class`, `style` and the other attributes of the element it re
 
 ## Use your own button component
 
-<Framework when="nextjs react">
+<Framework when="nextjs react tanstackstart">
 
 Add `asChild` to a button piece and pass one element. The piece puts its behaviour on your element instead of rendering its own `<button>`:
 
@@ -337,7 +337,7 @@ Your own click handler, passed as `onclick`, runs first; call `event.preventDefa
 **The banner shows for visitors who already chose.**
 `Banner.Root` is missing, or something else wraps the pieces. It must be the outer element.
 
-<Framework when="nextjs react">
+<Framework when="nextjs react tanstackstart">
 
 **A button renders inside another button.**
 Your component already renders a `<button>`. Add `asChild`.

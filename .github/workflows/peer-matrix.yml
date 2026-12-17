@@ -21,6 +21,7 @@ on:
       - "sdk/svelte/**"
       - "sdk/sveltekit/**"
       - "sdk/astro/**"
+      - "sdk/tanstackstart/**"
       - "sdk/core/**"
       - "matrix/**"
   schedule:

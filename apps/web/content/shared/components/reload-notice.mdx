@@ -1,14 +1,14 @@
 ---
 title: ReloadNotice
 description: Ask the visitor to reload when a withdrawn tool cannot be stopped otherwise.
-frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit, astro]
+frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit, astro, tanstackstart]
 ---
 
 ## What it does
 
 Some third-party tools cannot be switched off once they are running. When a visitor withdraws consent for such a tool, this notice appears with a **Reload** and a **Dismiss** button. It never reloads on its own; the visitor decides.
 
-<Framework when="nextjs react vue svelte sveltekit">
+<Framework when="nextjs react vue svelte sveltekit tanstackstart">
 
 You need it only if you register a tool as "needs a reload" (below). The ready-made [integrations](/docs/integrations) stop their tools themselves. Hotjar and the LinkedIn Insight Tag are the exceptions; their pages say when you need it, and the steps below show how to register them.
 
@@ -157,6 +157,60 @@ export const config: CookieYesConfig = { mode: "cookie-only", regulation: "GDPR"
 
 </Framework>
 
+<Framework when="tanstackstart">
+
+`<CookieYesRoot>` does not render it. Pass `ui` to `<CookieYesRoot>` and add it there; `ui` replaces the stock banner, dialogs and recall button, so keep the others:
+
+```tsx title="src/routes/__root.tsx" group="reload"
+import {
+  CookieBanner,
+  CookiePreferences,
+  CookieYesRoot,
+  loadConsent,
+  RecallButton,
+  ReloadNotice,
+} from "@cookieyes/tanstackstart";
+import { createRootRoute, Outlet } from "@tanstack/react-router";
+import { config } from "../lib/cookieyes";
+
+export const Route = createRootRoute({
+  loader: () => loadConsent(config),
+  component: RootComponent,
+});
+
+function RootComponent() {
+  const { consent } = Route.useLoaderData();
+  return (
+    <CookieYesRoot
+      config={config}
+      state={consent}
+      ui={
+        <>
+          <CookieBanner />
+          <CookiePreferences />
+          <RecallButton />
+          <ReloadNotice />
+        </>
+      }
+    >
+      <Outlet />
+    </CookieYesRoot>
+  );
+}
+```
+
+Then mark the tool that cannot be stopped, once, **before** `<CookieYesRoot>` starts the runtime. The SDK reads this list once, when it starts, so a line placed after it misses returning visitors. Module scope in `src/lib/cookieyes.ts` is early enough, since the root route imports it:
+
+```ts title="src/lib/cookieyes.ts" group="reload"
+import { type CookieYesConfig, registerStopHandler } from "@cookieyes/tanstackstart";
+
+registerStopHandler({ id: "legacy-pixel", category: "advertisement", needsReload: true });
+
+export const config: CookieYesConfig = { mode: "cookie-only", regulation: "GDPR" };
+```
+
+</Framework>
+
 <Framework when="nextjs react">
 
 Then mark the tool that cannot be stopped, once, **before** `initCookieYes()`. The SDK reads this list once, when it starts, so a line placed after it misses returning visitors:
@@ -212,7 +266,7 @@ The notice shows only when a category that was granted is turned off and a tool 
 
 It has no props. The text comes from the `reloadNotice.message`, `reloadNotice.reloadButton` and `reloadNotice.dismissButton` keys in `i18n`; see [Translations](/docs/translations).
 
-<Framework when="nextjs react vue nuxt svelte sveltekit">
+<Framework when="nextjs react vue nuxt svelte sveltekit tanstackstart">
 
 For your own markup, read the same state with `useReloadNotice()`, which returns `required` and `dismiss`.
 

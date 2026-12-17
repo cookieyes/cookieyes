@@ -1,7 +1,7 @@
 ---
 title: Components
 description: The ready-made components, what each one is for, and which to reach for first.
-frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit, astro]
+frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit, astro, tanstackstart]
 ---
 
 ## What the components are
@@ -194,6 +194,57 @@ Without a `ui` snippet, `<CookieYesRoot>` renders the same components. The handl
 
 </Framework>
 
+<Framework when="tanstackstart">
+
+```ts title="src/lib/cookieyes.ts"
+import type { CookieYesConfig } from "@cookieyes/tanstackstart";
+
+export const config: CookieYesConfig = {
+  mode: "cookie-only", // no backend needed
+  regulation: "GDPR", // "GDPR" | "CCPA"
+};
+```
+
+```tsx title="src/routes/__root.tsx"
+import {
+  CookieBanner,
+  CookiePreferences,
+  CookieYesRoot,
+  loadConsent,
+  RecallButton,
+} from "@cookieyes/tanstackstart";
+import { createRootRoute, Outlet } from "@tanstack/react-router";
+import { config } from "../lib/cookieyes";
+
+export const Route = createRootRoute({
+  loader: () => loadConsent(config),
+  component: RootComponent,
+});
+
+function RootComponent() {
+  const { consent } = Route.useLoaderData();
+  return (
+    <CookieYesRoot
+      config={config}
+      state={consent}
+      ui={
+        <>
+          <CookieBanner />
+          <CookiePreferences />
+          <RecallButton />
+        </>
+      }
+    >
+      <Outlet />
+    </CookieYesRoot>
+  );
+}
+```
+
+Without `ui`, `<CookieYesRoot>` renders the same components. The shell with `<CookieYesStyles />` and the stylesheet route it relies on are on [Installation](/docs/getting-started/installation).
+
+</Framework>
+
 <Framework when="astro">
 
 ```ts title="astro.config.ts"
@@ -381,6 +432,21 @@ export const config: CookieYesConfig = {
 
 </Framework>
 
+<Framework when="tanstackstart">
+
+Set the regulation. `<CookieYesRoot>` then renders `CookieOptOut` for you; if you pass your own `ui`, add `<CookieOptOut />` there.
+
+```ts title="src/lib/cookieyes.ts"
+import type { CookieYesConfig } from "@cookieyes/tanstackstart";
+
+export const config: CookieYesConfig = {
+  mode: "cookie-only",
+  regulation: "CCPA",
+};
+```
+
+</Framework>
+
 <Framework when="astro">
 
 Set the regulation. `<CookieYesRoot />` then renders `CookieOptOut` for you; if you put the components in its slot yourself, add `<CookieOptOut />` there.
@@ -417,7 +483,7 @@ Its tooltip opens to the right of the button, so keep it near the left edge. Mor
 
 ## Which one do I need
 
-<Framework when="nextjs react vue nuxt svelte sveltekit">
+<Framework when="nextjs react vue nuxt svelte sveltekit tanstackstart">
 
 - **Showing the consent choice:** `CookieBanner` and `CookiePreferences`. Add `CookieOptOut` if you serve visitors under CCPA.
 - **Letting visitors change their mind:** `RecallButton`, or your own link that opens the dialog from [`useConsentActions()`](/docs/hooks/use-consent-actions).
@@ -437,7 +503,7 @@ Its tooltip opens to the right of the button, so keep it near the left edge. Mor
 
 The components cover colours, spacing, fonts, text and language through props, configuration and CSS. See [Styling overview](/docs/styling/overview).
 
-<Framework when="nextjs react vue nuxt svelte sveltekit">
+<Framework when="nextjs react vue nuxt svelte sveltekit tanstackstart">
 
 <Callout type="tip" title="Need different markup?">
 Build it from the [headless pieces](/docs/headless), which keep the same behaviour and the same `data-cy-part` names. To read or change consent from your own code, use the [hooks](/docs/hooks).

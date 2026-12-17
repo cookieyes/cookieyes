@@ -1,7 +1,7 @@
 ---
 title: Testing
 description: Unit-test code that depends on consent with @cookieyes/test, a pretend visitor that runs the real consent engine, with no browser, no cookies and no network.
-frameworks: [nextjs, react, core]
+frameworks: [nextjs, react, tanstackstart, core]
 ---
 
 If your app does something like "only load analytics once the visitor agreed", that branch is worth a test. `@cookieyes/test` gives you a pretend visitor whose consent behaves like a real one, in a plain Node test.
@@ -72,7 +72,7 @@ test("analytics stops when the visitor changes their mind", () => {
 
 </Framework>
 
-<Framework when="nextjs react">
+<Framework when="nextjs react tanstackstart">
 
 ## Test logic and components
 

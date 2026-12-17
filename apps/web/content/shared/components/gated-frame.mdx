@@ -1,7 +1,7 @@
 ---
 title: GatedFrame
 description: Show a third-party iframe only after the visitor consents, with a placeholder until then.
-frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit, astro]
+frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit, astro, tanstackstart]
 ---
 
 ## What it does
@@ -10,7 +10,7 @@ Renders a placeholder instead of the iframe until its category is granted. The p
 
 Use it for embeds that set cookies: Vimeo, Spotify, social posts, Calendly.
 
-<Framework when="nextjs react vue nuxt svelte sveltekit">
+<Framework when="nextjs react vue nuxt svelte sveltekit tanstackstart">
 
 For a YouTube video or a Google map, use [YouTubeEmbed](/docs/integrations/youtube) or [GoogleMapsEmbed](/docs/integrations/google-maps), which are built on this component. For iframes in HTML you do not render yourself, such as CMS or Markdown content, use [Block embeds](/docs/embeds).
 
@@ -24,7 +24,7 @@ For iframes in HTML you do not render yourself, such as CMS or Markdown content,
 
 ## Add it
 
-<Framework when="nextjs react">
+<Framework when="nextjs react tanstackstart">
 
 ```tsx title="app/booking-calendar.tsx"
 "use client";
@@ -159,7 +159,7 @@ Fill the `placeholder` slot with your own content. It is rendered inside the pla
 
 </Framework>
 
-<Framework when="nextjs react">
+<Framework when="nextjs react tanstackstart">
 
 Pass your own element as `placeholder`:
 
@@ -177,7 +177,7 @@ Pass a `placeholder` snippet with your own content. It is rendered inside the pl
 
 </Framework>
 
-<Framework when="nextjs react">
+<Framework when="nextjs react tanstackstart">
 
 ```tsx title="app/booking-calendar.tsx"
 "use client";

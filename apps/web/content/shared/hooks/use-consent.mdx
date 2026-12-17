@@ -1,12 +1,12 @@
 ---
 title: useConsent
 description: Read the visitor's current consent state in a component, re-rendering whenever it changes, for settings pages and status displays.
-frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit]
+frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit, tanstackstart]
 ---
 
 ## What it does
 
-<Framework when="nextjs react">
+<Framework when="nextjs react tanstackstart">
 
 Returns the visitor's current consent as a plain object and re-renders your component whenever it changes. Use it to show state: a settings page, a "your choices" panel, a status line. To change consent, use [`useConsentActions()`](/docs/hooks/use-consent-actions).
 
@@ -32,7 +32,7 @@ Returns the visitor's current consent as a reactive object and updates your comp
 
 ## Example
 
-<Framework when="nextjs react">
+<Framework when="nextjs react tanstackstart">
 
 ```tsx title="app/consent-status.tsx"
 "use client";
@@ -181,7 +181,7 @@ Two fields look alike:
 - **Saved values: `committedCategories`.** They change only when the visitor accepts, rejects, saves or resets.
 - **Live values: `categories`.** They change on every switch the visitor flips in the dialog, before Save.
 
-<Framework when="nextjs react">
+<Framework when="nextjs react tanstackstart">
 
 Load anything from the saved values, `committedCategories`: scripts, embeds, trackers. Or use [`useConsentCategory(id)`](/docs/hooks/focused-hooks), which reads the saved value for one category and re-renders less. Use the live values, `categories`, only to drive the checkboxes of your own dialog.
 
@@ -195,11 +195,17 @@ Load anything from the saved values, `committedCategories`: scripts, embeds, tra
 
 ## Good to know
 
-<Framework when="nextjs react">
+<Framework when="nextjs react tanstackstart">
 
 It re-renders on every consent change, including a dialog opening or closing. Call it in the component that shows the state, not at the top of your app.
 
 Before the runtime is ready, on the server and on the very first paint, it returns a fresh-visitor snapshot instead of throwing: `hasActed: false`, only required categories granted.
+
+</Framework>
+
+<Framework when="tanstackstart">
+
+Inside `<CookieYesRoot>`, on a page the server rendered per request, the server render and the hydrating render already carry the visitor's saved choice: `loadConsent` passes it to `<CookieYesRoot>` as `state={consent}`. On a page built once for every visitor they return a fresh-visitor snapshot, and switch to the live state once the root has mounted.
 
 </Framework>
 
@@ -252,6 +258,16 @@ You read `categories`. Read `committedCategories`, or use `useConsentCategory()`
 
 **Everything is default and there is no error.**
 `initCookieYes()` did not run before this component rendered. See [Installation → Common mistakes](/docs/getting-started/installation#common-mistakes).
+
+</Framework>
+
+<Framework when="tanstackstart">
+
+**A tracker loads the moment someone flips a switch.**
+You read `categories`. Read `committedCategories`, or use `useConsentCategory()`.
+
+**Everything is default and there is no error.**
+The component renders outside `<CookieYesRoot>`, for example in the root route's shell component. Render it from a route, inside `<Outlet />`. See [Installation → Common mistakes](/docs/getting-started/installation#common-mistakes).
 
 </Framework>
 

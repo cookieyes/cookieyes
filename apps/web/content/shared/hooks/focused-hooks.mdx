@@ -1,12 +1,12 @@
 ---
 title: Focused hooks
 description: "Ten small hooks that each answer one question: is this category granted, which law applies, is the banner showing, and more."
-frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit]
+frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit, tanstackstart]
 ---
 
 ## What they are
 
-<Framework when="nextjs react">
+<Framework when="nextjs react tanstackstart">
 
 [`useConsent()`](/docs/hooks/use-consent) gives you everything and re-renders on every change. The hooks on this page each answer one question and re-render only when that answer changes. None of them throws: before the runtime is ready they return a safe default.
 
@@ -50,7 +50,7 @@ frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit]
 
 ## Show something only with consent
 
-<Framework when="nextjs react">
+<Framework when="nextjs react tanstackstart">
 
 ```tsx title="app/analytics-widget.tsx"
 "use client";
@@ -154,7 +154,7 @@ The category can also be a getter, such as `useConsentCategory(() => category)` 
 
 ## Build your own category list
 
-<Framework when="nextjs react">
+<Framework when="nextjs react tanstackstart">
 
 `useCategories()` returns your configured categories in order (`list`), their ids, the ids that are always on (`requiredIds`), and `isDefault`, which is `true` when the built-in five are in effect. Render from `list` rather than writing the five names by hand, so custom categories appear automatically. The list is fixed when the runtime starts, so this hook never re-renders.
 
@@ -180,7 +180,7 @@ The category can also be a getter, such as `useConsentCategory(() => category)` 
 
 ## Language and text
 
-<Framework when="nextjs react">
+<Framework when="nextjs react tanstackstart">
 
 `useTranslations()` returns the text for the active language, the same strings the components show, and re-renders when the language changes. `useLanguage()` returns the active `language`, its `direction` for right-to-left layouts, the loaded `languages`, and `setLanguage(tag)`. [Translations](/docs/translations) has a picker built on it.
 

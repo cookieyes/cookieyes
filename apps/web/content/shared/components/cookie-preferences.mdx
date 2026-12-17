@@ -1,7 +1,7 @@
 ---
 title: CookiePreferences
 description: The dialog where a visitor turns each cookie category on or off.
-frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit, astro]
+frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit, astro, tanstackstart]
 ---
 
 ## What it does
@@ -10,7 +10,7 @@ Opens when a visitor clicks **Customise** on the banner, or the recall button. I
 
 You already render it if you followed [Installation](/docs/getting-started/installation). Without it, Customise does nothing.
 
-<Framework when="nextjs react">
+<Framework when="nextjs react tanstackstart">
 
 ```tsx check="false"
 <CookieBanner />
@@ -146,6 +146,11 @@ Nothing on the dialog is set through props. Everything comes from the `config` y
 Nothing on the dialog is set through props. Everything comes from the config in `src/lib/cookieyes.ts`:
 
 </Framework>
+<Framework when="tanstackstart">
+
+Nothing on the dialog is set through props. Everything comes from the config in `src/lib/cookieyes.ts`:
+
+</Framework>
 
 <Framework when="astro">
 
@@ -163,7 +168,7 @@ Nothing on the dialog is set through props. Everything comes from `cookieyes()` 
 
 A "Cookie settings" link in your footer is the usual place:
 
-<Framework when="nextjs react">
+<Framework when="nextjs react tanstackstart">
 
 ```tsx title="app/cookie-settings-link.tsx"
 "use client";
@@ -264,7 +269,7 @@ Render it in any page or layout inside `<CookieYesRoot>`: `useConsentActions` ru
 
 ## Restyle it
 
-<Framework when="nextjs react">
+<Framework when="nextjs react tanstackstart">
 
 It accepts `className` and `style` like any element; they are added to the dialog's own styling. For one part, use its `data-cy-part` in your CSS:
 
@@ -290,7 +295,7 @@ It accepts `class` and `style` like any element; they land on the dialog card an
 
 The parts are `overlay`, `dialog`, `title`, `close`, `intro`, `category`, `category-label`, `category-description`, `toggle`, `accept-all`, `reject-all`, `save` and `branding`.
 
-<Framework when="nextjs react vue nuxt svelte sveltekit">
+<Framework when="nextjs react vue nuxt svelte sveltekit tanstackstart">
 
 For your own markup, use the [Preferences primitives](/docs/headless/preferences).
 
@@ -321,7 +326,7 @@ Correct. It is `required: true`, and required cookies need no consent.
 
 - [CookieOptOut](/docs/components/cookie-opt-out): the dialog for CCPA
 - [RecallButton](/docs/components/recall-button): a ready-made floating button that reopens this dialog
-<Framework when="nextjs react vue nuxt svelte sveltekit">
+<Framework when="nextjs react vue nuxt svelte sveltekit tanstackstart">
 
 - [Preferences primitives](/docs/headless/preferences): the same dialog with your own markup
 
