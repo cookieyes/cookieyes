@@ -1,7 +1,7 @@
 ---
 title: Crisp
 description: Load the Crisp chat widget only after functional consent, open it from your own button, and stop it when consent is withdrawn.
-frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit, astro, core]
+frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit, astro, tanstackstart, core]
 ---
 
 `crisp()` loads the Crisp chat widget only after the visitor grants the functional category. When consent is withdrawn, the chat is hidden, calls no longer reach Crisp and its cookies are deleted, with no reload.
@@ -34,6 +34,11 @@ Install the integrations package and add `crisp()` to the config you pass to `<C
 
 </Framework>
 <Framework when="sveltekit">
+
+Install the integrations package and add `crisp()` to the config in `src/lib/cookieyes.ts`. `websiteId` is the `CRISP_WEBSITE_ID` value in the chatbox code from Crisp's settings:
+
+</Framework>
+<Framework when="tanstackstart">
 
 Install the integrations package and add `crisp()` to the config in `src/lib/cookieyes.ts`. `websiteId` is the `CRISP_WEBSITE_ID` value in the chatbox code from Crisp's settings:
 
@@ -142,6 +147,22 @@ export const config: CookieYesConfig = {
 This is the `src/lib/cookieyes.ts` from [Installation](/docs/getting-started/installation) with the integration added.
 
 </Framework>
+<Framework when="tanstackstart">
+
+```ts title="src/lib/cookieyes.ts"
+import type { CookieYesConfig } from "@cookieyes/tanstackstart";
+import { crisp } from "@cookieyes/scripts";
+
+export const config: CookieYesConfig = {
+  mode: "cookie-only",
+  regulation: "GDPR",
+  integrations: [crisp({ websiteId: "1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d", reloadOnRevoke: true })],
+};
+```
+
+This is the `src/lib/cookieyes.ts` from [Installation](/docs/getting-started/installation) with the integration added.
+
+</Framework>
 <Framework when="core">
 
 ```ts title="src/consent.ts"
@@ -165,7 +186,7 @@ Without it, Crisp's connection stays open after a withdrawal and reports each pa
 
 A visitor who refused functional cookies sees no chat. Give them a button: `crispOpen()` opens the chat when they have allowed it, and returns `false` otherwise, so the button can open the preferences dialog, where they can allow it.
 
-<Framework when="nextjs react">
+<Framework when="nextjs react tanstackstart">
 
 ```tsx title="app/chat-button.tsx"
 "use client";
@@ -347,7 +368,7 @@ Open your site in a private window, filter the Network tab to `crisp` and watch 
 3. Withdraw consent in the preferences dialog: the chat is hidden and the `crisp-client` cookies are gone.
 4. Accept again: the same chat comes back, with no second `l.js`.
 
-<Framework when="nextjs react">
+<Framework when="nextjs react tanstackstart">
 
 The [devtools panel](/docs/devtools) shows the integration as `active`, or `silenced` while consent is withdrawn.
 
@@ -368,7 +389,7 @@ That is intended: calls outside consent are dropped. Use the helpers; `crispOpen
 
 - [Overview](/docs/integrations): the other integrations
 
-<Framework when="nextjs react vue nuxt svelte sveltekit">
+<Framework when="nextjs react vue nuxt svelte sveltekit tanstackstart">
 
 - [useConsentActions](/docs/hooks/use-consent-actions): the actions behind your own buttons
 

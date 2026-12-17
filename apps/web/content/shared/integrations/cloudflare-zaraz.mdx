@@ -1,7 +1,7 @@
 ---
 title: Cloudflare Zaraz
 description: Keep Zaraz's consent purposes in step with the visitor's CookieYes choice, so your banner is the only consent pop-up.
-frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit, astro, core]
+frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit, astro, tanstackstart, core]
 ---
 
 `cloudflareZaraz()` connects your CookieYes banner to Cloudflare Zaraz. Each Zaraz purpose is on only while its CookieYes category is granted, and every change is passed to Zaraz at once, with no reload. It sets no cookie of its own, and adds no script unless you choose `loadMode: "after-consent"`.
@@ -45,6 +45,11 @@ Install the integrations package and add `cloudflareZaraz()` to the config you p
 
 </Framework>
 <Framework when="sveltekit">
+
+Install the integrations package and add `cloudflareZaraz()` to the config in `src/lib/cookieyes.ts`. It returns one integration per category, so spread it into the list:
+
+</Framework>
+<Framework when="tanstackstart">
 
 Install the integrations package and add `cloudflareZaraz()` to the config in `src/lib/cookieyes.ts`. It returns one integration per category, so spread it into the list:
 
@@ -183,6 +188,27 @@ export const config: CookieYesConfig = {
 This is the `src/lib/cookieyes.ts` from [Installation](/docs/getting-started/installation) with the integration added.
 
 </Framework>
+<Framework when="tanstackstart">
+
+```ts title="src/lib/cookieyes.ts"
+import type { CookieYesConfig } from "@cookieyes/tanstackstart";
+import { cloudflareZaraz } from "@cookieyes/scripts";
+
+export const config: CookieYesConfig = {
+  mode: "cookie-only",
+  regulation: "GDPR",
+  integrations: [
+    ...cloudflareZaraz({
+      purposes: { analytics: ["AbCd"], advertisement: ["EfGh"] },
+      sendPageview: true,
+    }),
+  ],
+};
+```
+
+This is the `src/lib/cookieyes.ts` from [Installation](/docs/getting-started/installation) with the integration added.
+
+</Framework>
 <Framework when="core">
 
 ```ts title="src/consent.ts"
@@ -262,7 +288,7 @@ Open your site in a private window with the console open.
 
 With `loadMode: "after-consent"`, the Network tab shows no request to `/cdn-cgi/zaraz/` before a category is granted.
 
-<Framework when="nextjs react">
+<Framework when="nextjs react tanstackstart">
 
 The [devtools panel](/docs/devtools) shows one `cloudflare-zaraz-<category>` row for each category: `active` while it is granted, `silenced` while it is not.
 

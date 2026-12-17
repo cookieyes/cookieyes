@@ -1,7 +1,7 @@
 ---
 title: X (Twitter) Pixel
 description: Load the X (Twitter) Pixel only after advertising consent, send conversions only with consent, and stop it when consent is withdrawn.
-frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit, astro, core]
+frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit, astro, tanstackstart, core]
 ---
 
 `xPixel()` loads the X Pixel, formerly the Twitter Pixel, only after the visitor grants the advertising category. When consent is withdrawn, calls no longer reach X and its cookies are deleted, with no reload.
@@ -34,6 +34,11 @@ Install the integrations package and add `xPixel()` to the config you pass to `<
 
 </Framework>
 <Framework when="sveltekit">
+
+Install the integrations package and add `xPixel()` to the config in `src/lib/cookieyes.ts`. `pixelId` is the value in `twq("config", "…")` in the base code from X's Events Manager:
+
+</Framework>
+<Framework when="tanstackstart">
 
 Install the integrations package and add `xPixel()` to the config in `src/lib/cookieyes.ts`. `pixelId` is the value in `twq("config", "…")` in the base code from X's Events Manager:
 
@@ -130,6 +135,22 @@ This is the `src/lib/cookieyes.ts` from [Installation](/docs/getting-started/ins
 
 ```ts title="src/lib/cookieyes.ts"
 import type { CookieYesConfig } from "@cookieyes/sveltekit";
+import { xPixel } from "@cookieyes/scripts";
+
+export const config: CookieYesConfig = {
+  mode: "cookie-only",
+  regulation: "GDPR",
+  integrations: [xPixel({ pixelId: "o1abc", reloadOnRevoke: true })],
+};
+```
+
+This is the `src/lib/cookieyes.ts` from [Installation](/docs/getting-started/installation) with the integration added.
+
+</Framework>
+<Framework when="tanstackstart">
+
+```ts title="src/lib/cookieyes.ts"
+import type { CookieYesConfig } from "@cookieyes/tanstackstart";
 import { xPixel } from "@cookieyes/scripts";
 
 export const config: CookieYesConfig = {
@@ -324,6 +345,34 @@ With SvelteKit's router:
 Render `<XPageViews />` once in `src/routes/+layout.svelte`, inside `<CookieYesRoot>`.
 
 </Framework>
+<Framework when="tanstackstart">
+
+With TanStack Router:
+
+```tsx title="src/x-page-views.tsx"
+import { xTrack } from "@cookieyes/scripts";
+import { useLocation } from "@tanstack/react-router";
+import { useEffect, useRef } from "react";
+
+// The ID of your page view event in X's Events Manager.
+const PAGE_VIEW = "tw-o1abc-od4xm";
+
+export function XPageViews() {
+  const pathname = useLocation({ select: (location) => location.pathname });
+  // Starts at the first page, which X counts by itself.
+  const last = useRef(pathname);
+  useEffect(() => {
+    if (last.current === pathname) return;
+    last.current = pathname;
+    xTrack(PAGE_VIEW);
+  }, [pathname]);
+  return null;
+}
+```
+
+Render `<XPageViews />` once in the root route's component, next to `<Outlet />`.
+
+</Framework>
 <Framework when="core">
 
 ```ts
@@ -386,7 +435,7 @@ Open your site in a private window, filter the Network tab to `twitter`, and wat
 3. Withdraw consent in the preferences dialog: the `_tw` cookies are gone, and `xTrack()` sends nothing.
 4. Accept again: events are sent again, with no second `uwt.js`.
 
-<Framework when="nextjs react">
+<Framework when="nextjs react tanstackstart">
 
 The [devtools panel](/docs/devtools) shows the integration as `active`, or `silenced` while consent is withdrawn.
 
