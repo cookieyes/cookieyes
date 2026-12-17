@@ -111,6 +111,9 @@ importers:
       '@cookieyes/sveltekit':
         specifier: workspace:*
         version: link:../../sdk/sveltekit
+      '@cookieyes/tanstackstart':
+        specifier: workspace:*
+        version: link:../../sdk/tanstackstart
       '@cookieyes/test':
         specifier: workspace:*
         version: link:../../sdk/test
