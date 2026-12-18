@@ -798,6 +798,25 @@ input::placeholder {
     opacity: 1;
   }
 }
+/* "One consent layer for your stack": a card's content fading out before it swaps and back
+   in after (StackCards.tsx owns the timing, so keep the 220ms in step with its FADE_MS). */
+.cc-swap {
+  transition:
+    opacity 0.22s ease,
+    transform 0.22s ease;
+}
+.cc-swap[data-fading] {
+  opacity: 0;
+  transform: translateY(4px);
+}
+/* The header menu's vendor marks, in the card's colour rather than the menu's muted rest. */
+.cc-tool-glyph {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+.cc-tool-glyph .cy-nav-icon {
+  color: var(--brand);
+}
 ::-webkit-scrollbar {
   width: 10px;
   height: 10px;
