@@ -51,6 +51,7 @@ function entries() {
       name: field("name"),
       group: field("group"),
       kind: field("kind"),
+      category: /category: null/.test(body) ? null : field("category"),
       exports: [...exportsMatch[1].matchAll(/"([^"]+)"/g)].map((m) => m[1]),
       frameworks: constants[frameworksMatch[1]],
     };
@@ -68,6 +69,19 @@ function scriptsExports() {
     }
   }
   return names;
+}
+
+/** The scripts module each value export comes from: `ga4` → `google.ts`. */
+function scriptsModules() {
+  const source = read(join(repoRoot, "sdk/scripts/src/index.ts"));
+  const modules = {};
+  for (const block of source.matchAll(/export \{([^}]*)\} from "\.\/([\w-]+)\.js"/g)) {
+    for (const item of block[1].split(",")) {
+      const name = item.trim();
+      if (name && !name.startsWith("type ")) modules[name] = `${block[2]}.ts`;
+    }
+  }
+  return modules;
 }
 
 function frontMatter(file) {
@@ -142,6 +156,26 @@ describe("integrations catalog", () => {
     );
     assert.ok(pagesInOrder.includes("google-consent-mode"));
     assert.ok(pagesInOrder.includes("custom-integration"));
+  });
+
+  it("gives every script integration the default category its scripts module applies", () => {
+    const modules = scriptsModules();
+    for (const entry of list) {
+      if (
+        entry.kind === "embed" ||
+        ["google-consent-mode", "cloudflare-zaraz"].includes(entry.slug)
+      ) {
+        assert.equal(entry.category, null, `${entry.slug} should have no category`);
+        continue;
+      }
+      assert.ok(entry.category, `${entry.slug} has no category`);
+      const module = modules[entry.exports[0]];
+      assert.ok(module, `no scripts module for ${entry.exports[0]}`);
+      assert.ok(
+        read(join(repoRoot, "sdk/scripts/src", module)).includes(`?? "${entry.category}"`),
+        `${entry.slug}: ${module} has no "${entry.category}" default`,
+      );
+    }
   });
 
   it("counts every entry the menu lists, embeds included", () => {
