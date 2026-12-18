@@ -1,5 +1,21 @@
 # @cookieyes/devtools
 
+## 0.6.0
+
+### Minor Changes
+
+- e072efd: The Scanner now suggests the ready-made integration for Amplitude.
+
+  **What changed.** When the Scanner finds Amplitude loading outside the SDK, the suggested fix is now `amplitudeAnalytics({ apiKey })` from `@cookieyes/scripts`, instead of a generic `customScript()`.
+
+- eb043f7: The Scanner now suggests the ready-made integration for Plausible Analytics.
+
+  **What changed.** When the Scanner finds Plausible loading outside the SDK, the suggested fix is now `plausibleAnalytics({ scriptId })` from `@cookieyes/scripts`. Plausible is no longer marked cookie-free, so a Plausible request before consent is now flagged, as the integration waits for consent.
+
+- 0241388: The Scanner now suggests the ready-made integration for the Reddit Pixel.
+
+  **What changed.** When the Scanner finds the Reddit Pixel loading outside the SDK, the suggested fix is now `redditPixel({ pixelId })` from `@cookieyes/scripts`, instead of a generic `customScript()`. The `_rdt_cid`, `_rdt_em` and `_rdt_pn` cookies, the `_rdt_cfg` storage key and the `pixel-config.reddit.com` host are recognised as Reddit's too.
+
 ## 0.5.0
 
 ### Minor Changes
