@@ -93,3 +93,30 @@ describe("docs package picker", () => {
     }
   });
 });
+
+describe("header Frameworks menu layout", () => {
+  const menu = read("src/app/sections/FrameworksMenu.tsx");
+  const css = read("src/app/landing.css");
+  const rule = (selector) => {
+    const start = css.search(new RegExp(`^${selector.replace(/\./g, "\\.")}\\s*\\{`, "m"));
+    assert.ok(start >= 0, `no ${selector} rule`);
+    return css.slice(start, css.indexOf("}", start));
+  };
+
+  it("is wide enough for the longest install command", () => {
+    // 30 chars at 7.2px plus 78px of item chrome, two columns, 4px gap, 24px padding, 1px border, the 220px aside, 2px of borders.
+    const width = Number(rule(".cy-nav-panel-fw").match(/(?:^|[\s;])width:\s*(\d+)px/)?.[1]);
+    assert.ok(width >= 840, `panel is ${width}px wide, needs at least 840px`);
+  });
+
+  it("opens from the header bar's left gutter, like the Integrations menu", () => {
+    assert.match(rule(".cy-nav-panel-fw"), /left:\s*var\(--cy-space-gutter\)/);
+    assert.match(menu, /className="cy-nav-dd-wide"/);
+  });
+
+  it("opens at the same height below the bar as the Integrations menu", () => {
+    const top = (selector) => rule(selector).match(/(?:^|[\s;])top:\s*([^;]+);/)?.[1];
+    assert.ok(top(".cy-nav-panel-int"), "the Integrations panel sets no top");
+    assert.equal(top(".cy-nav-panel-fw"), top(".cy-nav-panel-int"));
+  });
+});

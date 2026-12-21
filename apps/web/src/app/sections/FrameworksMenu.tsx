@@ -79,7 +79,11 @@ function Arrow({ className }: { className?: string }) {
 /** The header's Frameworks menu: each framework's installation page, and the chooser at `/docs`. */
 export function FrameworksMenu() {
   return (
-    <NavDropdown label="Frameworks" panelClassName="cy-nav-panel cy-nav-panel-fw">
+    <NavDropdown
+      label="Frameworks"
+      className="cy-nav-dd-wide"
+      panelClassName="cy-nav-panel cy-nav-panel-fw"
+    >
       <div className="cy-nav-aside">
         <span className="cy-nav-eyebrow">Frameworks</span>
         <span className="cy-nav-title">One core, a package per framework.</span>
