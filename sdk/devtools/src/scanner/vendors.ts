@@ -340,7 +340,8 @@ export const VENDORS: readonly Vendor[] = [
     name: "X (Twitter) Ads",
     category: AD,
     hosts: ["ads-twitter.com", "analytics.twitter.com", "t.co"],
-    cookies: ["muc_ads", "personalization_id"],
+    cookies: ["_twpid", "_twsid", "_twclid", "muc_ads", "personalization_id"],
+    preset: 'xPixel({ pixelId: "…", reloadOnRevoke: true })',
   },
   {
     id: "pinterest",
@@ -419,7 +420,14 @@ export const VENDORS: readonly Vendor[] = [
   },
   { id: "zendesk", name: "Zendesk", category: F, hosts: ["zdassets.com", "zendesk.com"] },
   { id: "drift", name: "Drift", category: F, hosts: ["driftt.com", "drift.com"] },
-  { id: "crisp", name: "Crisp", category: F, hosts: ["crisp.chat"], cookies: ["crisp-client*"] },
+  {
+    id: "crisp",
+    name: "Crisp",
+    category: F,
+    hosts: ["crisp.chat"],
+    cookies: ["crisp-client*"],
+    preset: 'crisp({ websiteId: "…", reloadOnRevoke: true })',
+  },
   {
     id: "tawk",
     name: "Tawk.to",

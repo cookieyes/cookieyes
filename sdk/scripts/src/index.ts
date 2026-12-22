@@ -8,6 +8,19 @@ export {
   amplitudeTrack,
 } from "./amplitude.js";
 export { type ClarityConfig, clarity } from "./clarity.js";
+export { type CloudflareZarazConfig, cloudflareZaraz } from "./cloudflare-zaraz.js";
+export {
+  type CrispConfig,
+  type CrispUser,
+  crisp,
+  crispClose,
+  crispEvent,
+  crispHide,
+  crispIdentify,
+  crispOpen,
+  crispReset,
+  crispShow,
+} from "./crisp.js";
 export { type CustomScriptConfig, customScript } from "./custom-script.js";
 export {
   bootstrapGoogleConsentMode,
@@ -117,3 +130,10 @@ export {
   type VercelSpeedInsightsConfig,
   vercelSpeedInsights,
 } from "./vercel-speed-insights.js";
+export {
+  type XContent,
+  type XEventParams,
+  type XPixelConfig,
+  xPixel,
+  xTrack,
+} from "./x-pixel.js";

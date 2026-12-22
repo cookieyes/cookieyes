@@ -28,7 +28,7 @@ export const INTEGRATION_GROUPS: readonly IntegrationGroup[] = [
 ];
 
 /** The default categories the scripts package gates its integrations on. */
-export type ConsentCategory = "analytics" | "advertisement" | "performance";
+export type ConsentCategory = "analytics" | "advertisement" | "performance" | "functional";
 
 export type Integration = {
   /** The page's slug under `integrations/`. */
@@ -41,8 +41,9 @@ export type Integration = {
   readonly kind: "integration" | "embed";
   /**
    * The consent category the script waits for when the site names none: its default in
-   * `@cookieyes/scripts`. Null for embeds and for Google Consent Mode, which is a signal to
-   * Google's tags rather than a script of its own.
+   * `@cookieyes/scripts`. Null for embeds, for Google Consent Mode, which is a signal to
+   * Google's tags rather than a script of its own, and for Cloudflare Zaraz, which follows
+   * every category the site maps to a Zaraz purpose.
    */
   readonly category: ConsentCategory | null;
   /** The vendor's brand colour, which its glyph in the menu takes on hover. */
@@ -71,6 +72,7 @@ export const INTEGRATIONS: readonly Integration[] = [
   { slug: "google-ads", name: "Google Ads", blurb: "Load conversion tracking and keep its Consent Mode signals up to date.", group: "Google", kind: "integration", category: "advertisement", brand: "#4285F4", exports: ["googleAds"], frameworks: ALL },
   { slug: "google-consent-mode", name: "Google Consent Mode v2", blurb: "Tell Google tags what the visitor allowed, with one default snippet.", group: "Google", kind: "integration", category: null, brand: "#34A853", exports: ["bootstrapGoogleConsentMode", "googleConsentModeSnippet"], frameworks: ALL },
   { slug: "ahrefs-analytics", name: "Ahrefs Web Analytics", blurb: "Load Ahrefs only after analytics consent.", group: "Site analytics", kind: "integration", category: "analytics", brand: "#FF7A00", exports: ["ahrefsAnalytics"], frameworks: ALL },
+  { slug: "cloudflare-zaraz", name: "Cloudflare Zaraz", blurb: "Keep Zaraz's consent purposes in step with the visitor's choice, so your banner is the only consent pop-up.", group: "Site analytics", kind: "integration", category: null, brand: "#F38020", exports: ["cloudflareZaraz"], frameworks: ALL },
   { slug: "matomo", name: "Matomo", blurb: "Load Matomo only after analytics consent, or count visits cookie-free until then.", group: "Site analytics", kind: "integration", category: "analytics", brand: "#3152A0", exports: ["matomoAnalytics", "matomoEvent", "matomoPageView"], frameworks: ALL },
   { slug: "plausible-analytics", name: "Plausible Analytics", blurb: "Load Plausible only after analytics consent, and stop it sending after a withdrawal.", group: "Site analytics", kind: "integration", category: "analytics", brand: "#5850EC", exports: ["plausibleAnalytics", "plausibleEvent"], frameworks: ALL },
   { slug: "vercel-analytics", name: "Vercel Web Analytics", blurb: "Start Vercel's own package only after analytics consent, and drop everything after a withdrawal.", group: "Site analytics", kind: "integration", category: "analytics", brand: "var(--cy-fg)", exports: ["vercelAnalytics", "vercelBeforeSend"], frameworks: ALL },
@@ -87,6 +89,8 @@ export const INTEGRATIONS: readonly Integration[] = [
   { slug: "tiktok-pixel", name: "TikTok Pixel", blurb: "Load the pixel only after advertising consent, with TikTok's consent signal.", group: "Advertising pixels", kind: "integration", category: "advertisement", brand: "#FE2C55", exports: ["tiktokIdentify", "tiktokPage", "tiktokPixel", "tiktokTrack"], frameworks: ALL },
   { slug: "microsoft-uet", name: "Microsoft Advertising", blurb: "Load the UET tag only after advertising consent, with Microsoft's consent signal.", group: "Advertising pixels", kind: "integration", category: "advertisement", brand: "#00A4EF", exports: ["microsoftUet", "uetEvent", "uetPageLoad"], frameworks: ALL },
   { slug: "reddit-pixel", name: "Reddit Pixel", blurb: "Load the pixel only after advertising consent, and stop it after a withdrawal.", group: "Advertising pixels", kind: "integration", category: "advertisement", brand: "#FF4500", exports: ["redditPixel", "redditTrack"], frameworks: ALL },
+  { slug: "x-pixel", name: "X (Twitter) Pixel", blurb: "Load the pixel only after advertising consent, and stop its calls and cookies after a withdrawal.", group: "Advertising pixels", kind: "integration", category: "advertisement", brand: "var(--cy-fg)", exports: ["xPixel", "xTrack"], frameworks: ALL },
+  { slug: "crisp", name: "Crisp", blurb: "Load the chat only after functional consent, or when the visitor opens it, and hide it after a withdrawal.", group: "Chat & embeds", kind: "integration", category: "functional", brand: "#1972F5", exports: ["crisp", "crispClose", "crispEvent", "crispHide", "crispIdentify", "crispOpen", "crispReset", "crispShow"], frameworks: ALL },
   { slug: "youtube", name: "YouTube", blurb: "Embed a video that contacts YouTube only after the visitor allows it.", group: "Chat & embeds", kind: "embed", category: null, brand: "#FF0000", exports: [], frameworks: NO_ASTRO_OR_CORE },
   { slug: "google-maps", name: "Google Maps", blurb: "Embed a map that contacts Google only after the visitor allows it.", group: "Chat & embeds", kind: "embed", category: null, brand: "#34A853", exports: [], frameworks: NO_ASTRO_OR_CORE },
 ];
