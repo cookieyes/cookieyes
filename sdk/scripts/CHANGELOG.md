@@ -1,5 +1,49 @@
 # @cookieyes/scripts
 
+## 0.7.0
+
+### Minor Changes
+
+- d80916b: New integration: Amplitude Analytics, which loads nothing and sets no cookie until the visitor grants analytics consent.
+
+  **What changed.** Add `amplitudeAnalytics({ apiKey })` to `integrations`. On grant it loads Amplitude's Browser SDK 2.52.0 from Amplitude's CDN with an integrity check, or your own `@amplitude/analytics-browser` through `npm: () => import("@amplitude/analytics-browser")`, and calls `init` for you. `region: "eu"` sends to Amplitude's EU data center, `serverUrl` to a proxy, and `initOptions` passes Amplitude's own settings. Add Session Replay or other Amplitude plugins with `plugins`. Send calls with `amplitudeTrack()`, `amplitudeIdentify()`, `amplitudeSetUserId()` and `amplitudeReset()`; they do nothing without consent. Remove Amplitude's own snippet and `init()` call from your pages first: two copies count every event twice.
+
+  **Withdrawal stops Amplitude without a reload.** Amplitude is opted out, its automatic tracking and your plugins are removed, and its `AMP_` cookies, local and session storage and IndexedDB data are deleted. Events Amplitude had already queued are still sent. Accepting again on the same page starts a new anonymous identity without loading Amplitude twice; its automatic tracking returns on the next page load. `reloadOnRevoke: true` reloads the page instead.
+
+  **Stale data is not reused.** Unless Amplitude's record in the browser shows a visitor tracked with consent, everything Amplitude left there, its unsent events and device ID included, is deleted before it starts.
+
+- d883f7d: New integration: Plausible Analytics, which loads nothing and sends nothing until the visitor grants analytics consent.
+
+  **What changed.** Add `plausibleAnalytics({ scriptId })` to `integrations`, with the `pa-…` id from your Plausible snippet. To use Plausible's npm package instead, pass `npm: () => import("@plausible-analytics/tracker")` and your site's `domain`: the package is then downloaded only after consent, and the integration calls its `init` once. `scriptUrl` and `endpoint` cover a proxy or self-hosted Plausible, and Plausible's own `init` options are passed through; your own `transformRequest` runs after the consent check. Send custom events with `plausibleEvent("Signup", { props: { plan: "pro" } })`; it does nothing without consent. If Plausible's own snippet is still on the page, the integration does not start and says so in the console. `@cookieyes/scripts` gets no new dependency.
+
+  **Withdrawal stops Plausible without a reload, time on page included.** Every event is dropped, and Plausible's scroll-depth and time-on-page reporting ends for the page after one last event for the time before the withdrawal. Accepting again on the same page counts the next page view.
+
+- 4405b55: New integration: Reddit Pixel, which loads nothing and sets no cookie until the visitor grants advertising consent.
+
+  **What changed.** Add `redditPixel({ pixelId })` to `integrations`. On grant it loads Reddit's `pixel.js` and counts the first page visit; `autoPageVisit: false` turns that off. Send events with `redditTrack("Purchase", { value, currency })`; it does nothing without consent. Reddit does not count route changes by itself, so in a single-page app call `redditTrack("PageVisit")` on each one. Limited Data Use is on for CCPA visitors, with the country and state when the region is known; `limitedDataUse` forces it on or off. Remove Reddit's own base code from your pages first: two copies count every page visit twice.
+
+  **Withdrawal stops Reddit without a reload.** Reddit has no consent switch, so the integration turns Reddit's cookies off, replaces `window.rdt` with an empty function, and deletes the pixel's cookies and session storage. Reddit's leftover code can log errors in the console until the next page load; `reloadOnRevoke: true` reloads the page instead. Accepting again on the same page puts the pixel back without loading it twice.
+
+- 977ae94: New integration: Sentry, which sends error reports, tracing and Session Replay only with the visitor's consent.
+
+  **What changed.** You keep your own `Sentry.init` and pass its options through `sentryOptions(options, { onReject })`, then add `sentry()` and `sentryReplay()` to `integrations`. Error reports, breadcrumbs, logs, metrics, tracing with its request headers, and sessions (Release Health) wait for the performance category. Session Replay waits for performance and analytics, then starts the `replayIntegration()` from your options with your sample rates. A visitor who consented on an earlier page is read from the consent cookie, so errors from the first moment of the page are kept. It works with Sentry 10.67 and later, including 11, and the docs show the start file for each framework. `@cookieyes/scripts` gets no new dependency.
+
+  **`onReject` is required.** `"stop"` sends nothing without consent. `"minimal"` sends error reports without the user, IP address, cookies, headers, query string and breadcrumbs; Sentry keeps these minimal settings for the rest of a page where the visitor accepts. A missing value warns and acts as `"stop"`.
+
+  **Withdrawal stops Sentry without a reload.** Everything stops at once, and Session Replay stops without sending what it has not uploaded; accepting again starts a new replay. With `"minimal"`, stripped error reports go on, except on a page that started with consent, where reports stop until the next page.
+
+  **Custom categories.** Give `sentryOptions()` the same `categories` as CookieYes, and the same `category` and `replayCategory` as `sentry()` and `sentryReplay()`. In development the console warns when the two sides differ.
+
+- 40ae1a1: New integration: Vercel Speed Insights, which sends nothing until the visitor grants performance consent.
+
+  **What changed.** You keep Vercel's own `@vercel/speed-insights` package and start it only after consent. Add `vercelSpeedInsights()` to `integrations` and pass `speedInsightsBeforeSend` as Vercel's `beforeSend`. It returns each report while the visitor has granted the performance category and `null` otherwise, so Vercel drops it. Pass `category` to use another category. `@cookieyes/scripts` gets no new dependency.
+
+  **After a withdrawal, nothing more is sent from that page.** Vercel's script cannot be unloaded and keeps what it measured while consent was off, so `speedInsightsBeforeSend` drops every report until the next full page load, even if the visitor accepts again.
+
+  **The page where the visitor accepts is reported too.** Vercel measures from the start of the page, so it also reports how fast that page loaded and how quickly it answered the first and slow clicks or key presses made before accepting. It never sends what was typed.
+
+  **Wait for `integrationsReady` before starting Vercel.** Without it, a returning visitor's first reports can be dropped. The docs show the code for each framework, and how to keep your own `beforeSend`: `(data) => speedInsightsBeforeSend(data) && redact(data)`.
+
 ## 0.6.0
 
 ### Minor Changes

@@ -1,5 +1,16 @@
 # @cookieyes/astro
 
+## 0.1.2
+
+### Patch Changes
+
+- Updated dependencies [d80916b]
+- Updated dependencies [d883f7d]
+- Updated dependencies [4405b55]
+- Updated dependencies [977ae94]
+- Updated dependencies [40ae1a1]
+  - @cookieyes/scripts@0.7.0
+
 ## 0.1.1
 
 ### Patch Changes
