@@ -1,5 +1,17 @@
 # @cookieyes/devtools
 
+## 0.7.0
+
+### Minor Changes
+
+- a1f4b31: The Scanner now suggests the ready-made integration for Crisp.
+
+  **What changed.** When the Scanner finds the Crisp chat widget loading outside the SDK, the suggested fix is now `crisp({ websiteId, reloadOnRevoke: true })` from `@cookieyes/scripts`, instead of a generic `customScript()`.
+
+- ea455a9: The Scanner now suggests the ready-made integration for the X (Twitter) Pixel.
+
+  **What changed.** When the Scanner finds the X Pixel loading outside the SDK, the suggested fix is now `xPixel({ pixelId, reloadOnRevoke: true })` from `@cookieyes/scripts`, instead of a generic `customScript()`. The pixel's own `_twpid`, `_twsid` and `_twclid` cookies are recognised as X's too.
+
 ## 0.6.0
 
 ### Minor Changes

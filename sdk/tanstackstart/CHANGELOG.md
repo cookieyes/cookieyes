@@ -1,5 +1,14 @@
 # @cookieyes/tanstackstart
 
+## 0.1.1
+
+### Patch Changes
+
+- Updated dependencies [9824586]
+- Updated dependencies [72b6302]
+- Updated dependencies [c7afc72]
+  - @cookieyes/scripts@0.8.0
+
 ## 0.1.0
 
 ### Minor Changes
