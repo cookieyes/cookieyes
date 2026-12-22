@@ -98,7 +98,9 @@ describe("header Frameworks menu layout", () => {
   const menu = read("src/app/sections/FrameworksMenu.tsx");
   const css = read("src/app/landing.css");
   const rule = (selector) => {
-    const start = css.search(new RegExp(`^${selector.replace(/\./g, "\\.")}\\s*\\{`, "m"));
+    const start = css.search(
+      new RegExp(`^${selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*\\{`, "m"),
+    );
     assert.ok(start >= 0, `no ${selector} rule`);
     return css.slice(start, css.indexOf("}", start));
   };
