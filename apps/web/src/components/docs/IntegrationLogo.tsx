@@ -5,8 +5,8 @@ import type { ReactNode } from "react";
  * Consent Mode takes its brand colour, and the custom integration and Amplitude take the ink
  * around it. Amplitude's brand rules ask to be
  * contacted before its logo goes on a website, so it shows a plain chart instead. The brand
- * rules of X, Crisp and Cloudflare are not checked yet, so they show a plain target, chat
- * bubble and cloud until they are.
+ * rules of X and Cloudflare are not checked yet, so they show a plain target and cloud until
+ * they are.
  */
 const DRAWN: Record<string, ReactNode> = {
   "google-consent-mode": (
@@ -31,15 +31,6 @@ const DRAWN: Record<string, ReactNode> = {
       fill="none"
       stroke="currentColor"
       strokeWidth="2"
-    />
-  ),
-  crisp: (
-    <path
-      d="M4 5h16v11H9l-5 4V5Z"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinejoin="round"
     />
   ),
   "cloudflare-zaraz": (

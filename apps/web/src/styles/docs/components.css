@@ -805,12 +805,12 @@
      - plain background image  : ga4, google-tag-manager, google-ads, microsoft-clarity,
                                  matomo, microsoft-uet, linkedin-insight, reddit-pixel
                                  (multi-colour marks), plausible-analytics, youtube,
-                                 google-maps
+                                 google-maps, crisp
      - one image per theme     : ahrefs-analytics, tiktok-pixel, mixpanel, vercel-analytics,
                                  vercel-speed-insights, sentry, posthog
      - inline SVG in the brand colour: google-consent-mode; the custom-integration,
-                                 amplitude, x-pixel, crisp and cloudflare-zaraz marks take the
-                                 surrounding ink
+                                 amplitude, x-pixel and cloudflare-zaraz marks take the surrounding
+                                 ink
 
    Brand hexes are fixed in both themes, never a --cy-doc-* token: a brand mark that flips
    with the colour scheme stops being the brand mark. */
@@ -870,6 +870,10 @@
 
 .cy-int-logo[data-cy-logo="microsoft-clarity"] {
   background-image: url(/figma-logos/clarity-color.png);
+}
+
+.cy-int-logo[data-cy-logo="crisp"] {
+  background-image: url(/figma-logos/crisp.png);
 }
 
 .cy-int-logo[data-cy-logo="matomo"] {
