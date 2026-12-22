@@ -19,6 +19,7 @@ const TEST_FILES = [
   "src/lib/__tests__/announcement-gate.test.mjs",
   "src/lib/__tests__/announcement-wrap.test.mjs",
   "src/lib/__tests__/framework-sync.test.mjs",
+  "src/lib/__tests__/framework-marks.test.mjs",
   "src/lib/__tests__/integrations-catalog.test.mjs",
   "src/lib/__tests__/github-stars.test.mjs",
   "src/lib/__tests__/agent-install-prompt.test.mjs",
