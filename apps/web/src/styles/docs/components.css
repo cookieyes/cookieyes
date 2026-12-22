@@ -808,9 +808,9 @@
                                  google-maps, crisp
      - one image per theme     : ahrefs-analytics, tiktok-pixel, mixpanel, vercel-analytics,
                                  vercel-speed-insights, sentry, posthog
-     - inline SVG in the brand colour: google-consent-mode; the custom-integration,
-                                 amplitude, x-pixel and cloudflare-zaraz marks take the surrounding
-                                 ink
+     - inline SVG in the brand colour: google-consent-mode, cloudflare-zaraz, amplitude
+                                 (white in the dark theme); the custom-integration and
+                                 x-pixel marks take the surrounding ink
 
    Brand hexes are fixed in both themes, never a --cy-doc-* token: a brand mark that flips
    with the colour scheme stops being the brand mark. */
@@ -874,6 +874,14 @@
 
 .cy-int-logo[data-cy-logo="crisp"] {
   background-image: url(/figma-logos/crisp.png);
+}
+
+.cy-int-logo[data-cy-logo="amplitude"] {
+  color: #10069f;
+}
+
+.dark .cy-int-logo[data-cy-logo="amplitude"] {
+  color: #fff;
 }
 
 .cy-int-logo[data-cy-logo="matomo"] {
