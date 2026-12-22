@@ -1,5 +1,25 @@
 # @cookieyes/scripts
 
+## 0.8.0
+
+### Minor Changes
+
+- 9824586: New integration: a Cloudflare Zaraz consent bridge, so the CookieYes banner is the one place visitors choose and Zaraz follows it.
+
+  **What changed.** Add `...cloudflareZaraz({ purposes })` to `integrations`, with the Zaraz purpose IDs each category allows, for example `{ analytics: ["AbCd"] }`. It returns one integration per category, so spread it into the list. It sets no cookie of its own, and adds no script unless `loadMode: "after-consent"` is set. When Zaraz's consent API is ready, a listed purpose is on only while its category is granted and every other purpose is off; every consent change updates them, with no reload. `loadMode: "after-consent"` keeps Zaraz off the page until a listed category is granted. `googleConsentMode: true` sends Google's consent signals through Zaraz. With Zaraz's "Automatic Pageview Tracking" off, `sendPageview: true` sends the page view right after the purposes are set, so no tool gets it on an older choice kept in Zaraz's cookie. `replayQueuedEvents: true` sends the page views Zaraz held back when a category is granted. `onReady` runs after the first update. A purpose changed outside CookieYes, such as in Zaraz's own pop-up, is put back. In development, it warns about IDs that are not Zaraz purposes, purposes in no category, a missing Zaraz and Zaraz's own consent pop-up, which it hides. Switch on Consent Management in Zaraz and give every tool a purpose: Zaraz runs a tool without one regardless of consent.
+
+- 72b6302: New integration: Crisp chat, which loads nothing and sets no cookie until the visitor grants the functional category.
+
+  **What changed.** Add `crisp({ websiteId })` to `integrations`. With `loadMode: "on-open"`, Crisp loads only on the first `crispOpen()` call, so a visitor who never opens the chat sends nothing to Crisp. `crispOpen()` returns `false` without consent, so your own "Chat with us" button can open the preferences dialog instead. `crispIdentify({ email, nickname, tokenId })` passes who the visitor is, keeping the details in memory until Crisp is ready, and `crispReset()` clears them on logout. `crispEvent()`, `crispShow()`, `crispHide()` and `crispClose()` do nothing without consent. Options cover the language, the cookie's domain and lifetime, session merge, safe mode and the full-view settings. Remove Crisp's own chatbox code from your pages first.
+
+  **Withdrawal and Crisp's widget.** Crisp cannot be unloaded. On withdrawal the integration closes and hides the chat, replaces `window.$crisp` with an empty queue and deletes Crisp's cookies and storage. Crisp's connection stays open and reports page changes until the next page load; `reloadOnRevoke: true` reloads the page at once. Accepting again on the same page shows the same chat, without loading it twice.
+
+- c7afc72: New integration: X (Twitter) Pixel, which loads nothing and sets no cookie until the visitor grants advertising consent.
+
+  **What changed.** Add `xPixel({ pixelId })` to `integrations`, or pass an array of ids for several pixels. On grant it loads X's `uwt.js`, which records the first site visit. Send events with `xTrack("tw-o1abc-od4xm", { value, currency, conversion_id })`; it does nothing without consent, and it lowercases an email before X hashes it. X does not count route changes by itself, so in a single-page app send a page view event with `xTrack` on each one. Restricted Data Use is on for CCPA visitors; `limitedDataUse` forces it on or off. `hidePageLocation: true` sends no page address. Remove X's own base code and older Twitter tags from your pages first: two copies count every visit twice.
+
+  **Withdrawal and X's script.** X has no consent switch and its script cannot be unloaded. On withdrawal the integration replaces `window.twq` with an empty function and deletes the pixel's cookies, then deletes them again whenever the page is hidden or left, because the script writes them again. Until the next page load the script can still send its own page-leave and dataLayer events, with hashes of contact details typed into forms unless Restricted Data Use is on; `reloadOnRevoke: true` reloads the page at once. Accepting again on the same page puts the pixel back without loading it twice.
+
 ## 0.7.0
 
 ### Minor Changes
