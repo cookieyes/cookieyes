@@ -2046,7 +2046,7 @@ a[data-screen-label="Top banner"]:hover .cy-banner-arrow {
   position: relative;
   display: flex;
 }
-/* The Integrations panel spans the whole bar, so it is placed against the bar, not its trigger. */
+/* The Integrations and Frameworks panels are placed against the bar, not their triggers, so a panel wider than its trigger's offset never runs past the window. */
 .cy-nav-bar {
   position: relative;
 }
@@ -2099,7 +2099,10 @@ a[data-screen-label="Top banner"]:hover .cy-banner-arrow {
   display: none;
 }
 .cy-nav-panel-fw {
-  width: 720px;
+  width: 848px;
+  /* Anchored to the bar, not the trigger, so the base offset would leave a gap below the bar. */
+  top: calc(100% + 8px);
+  left: var(--cy-space-gutter);
   grid-template-columns: 220px minmax(0, 1fr);
 }
 .cy-nav-panel-int {
