@@ -1,0 +1,455 @@
+---
+title: X (Twitter) Pixel
+description: Load the X (Twitter) Pixel only after advertising consent, send conversions only with consent, and stop it when consent is withdrawn.
+frameworks: [nextjs, react, vue, nuxt, svelte, sveltekit, astro, tanstackstart, core]
+---
+
+`xPixel()` loads the X Pixel, formerly the Twitter Pixel, only after the visitor grants the advertising category. When consent is withdrawn, calls no longer reach X and its cookies are deleted, with no reload.
+
+## Set it up
+
+<Framework when="nextjs react core">
+
+Install the integrations package and add `xPixel()` to the `initCookieYes()` call you already have. `pixelId` is the value in `twq("config", "…")` in the base code from X's Events Manager:
+
+</Framework>
+<Framework when="vue">
+
+Install the integrations package and add `xPixel()` to the config you pass to `app.use(CookieYes, config)`. `pixelId` is the value in `twq("config", "…")` in the base code from X's Events Manager:
+
+</Framework>
+<Framework when="astro">
+
+Install the integrations package and add `xPixel()` to `integrations` in `src/cookieyes.client.ts`. `pixelId` is the value in `twq("config", "…")` in the base code from X's Events Manager:
+
+</Framework>
+<Framework when="nuxt">
+
+Install the integrations package and add `xPixel()` to `cookieyes.integrations` in `app/app.config.ts`. `pixelId` is the value in `twq("config", "…")` in the base code from X's Events Manager:
+
+</Framework>
+<Framework when="svelte">
+
+Install the integrations package and add `xPixel()` to the config you pass to `<CookieYesProvider>`. `pixelId` is the value in `twq("config", "…")` in the base code from X's Events Manager:
+
+</Framework>
+<Framework when="sveltekit">
+
+Install the integrations package and add `xPixel()` to the config in `src/lib/cookieyes.ts`. `pixelId` is the value in `twq("config", "…")` in the base code from X's Events Manager:
+
+</Framework>
+<Framework when="tanstackstart">
+
+Install the integrations package and add `xPixel()` to the config in `src/lib/cookieyes.ts`. `pixelId` is the value in `twq("config", "…")` in the base code from X's Events Manager:
+
+</Framework>
+
+```npm
+npm install @cookieyes/scripts
+```
+
+<Framework when="nextjs react">
+
+```tsx title="app/consent-manager.tsx"
+"use client";
+
+import { initCookieYes } from "@cookieyes/react";
+import { xPixel } from "@cookieyes/scripts";
+
+initCookieYes({
+  mode: "cookie-only",
+  regulation: "GDPR",
+  integrations: [xPixel({ pixelId: "o1abc", reloadOnRevoke: true })],
+});
+```
+
+</Framework>
+<Framework when="vue">
+
+```ts title="src/consent-manager.ts"
+import type { App } from "vue";
+import { CookieYes, type CookieYesConfig } from "@cookieyes/vue";
+import { xPixel } from "@cookieyes/scripts";
+import "@cookieyes/vue/styles.css";
+
+const config: CookieYesConfig = {
+  mode: "cookie-only",
+  regulation: "GDPR",
+  integrations: [xPixel({ pixelId: "o1abc", reloadOnRevoke: true })],
+};
+
+export function setupConsent(app: App): void {
+  app.use(CookieYes, config);
+}
+```
+
+This is the `consent-manager.ts` from [Installation](/docs/getting-started/installation) with the integration added.
+
+</Framework>
+<Framework when="astro">
+
+```ts title="src/cookieyes.client.ts"
+import type { CookieYesConfig } from "@cookieyes/astro";
+import { xPixel } from "@cookieyes/scripts";
+
+export default {
+  integrations: [xPixel({ pixelId: "o1abc", reloadOnRevoke: true })],
+} satisfies Partial<CookieYesConfig>;
+```
+
+`integrations` holds functions, so it goes in `src/cookieyes.client.ts`, not in the Astro config, which reaches the browser as JSON and drops functions. The integration merges the two, so `regulation` and the rest of your configuration stay in `astro.config.ts` from [Installation](/docs/getting-started/installation).
+
+</Framework>
+<Framework when="nuxt">
+
+```ts title="app/app.config.ts"
+import { xPixel } from "@cookieyes/scripts";
+
+export default defineAppConfig({
+  cookieyes: {
+    integrations: [xPixel({ pixelId: "o1abc", reloadOnRevoke: true })],
+  },
+});
+```
+
+`integrations` holds functions, so it goes in `app.config.ts`, not `nuxt.config.ts`. The module merges it with the `cookieyes` key in `nuxt.config.ts` from [Installation](/docs/getting-started/installation), where `regulation` and the rest of your configuration stay.
+
+</Framework>
+<Framework when="svelte">
+
+```ts title="src/lib/cookieyes.ts"
+import type { CookieYesConfig } from "@cookieyes/svelte";
+import { xPixel } from "@cookieyes/scripts";
+
+export const config: CookieYesConfig = {
+  mode: "cookie-only",
+  regulation: "GDPR",
+  integrations: [xPixel({ pixelId: "o1abc", reloadOnRevoke: true })],
+};
+```
+
+This is the `src/lib/cookieyes.ts` from [Installation](/docs/getting-started/installation) with the integration added.
+
+</Framework>
+<Framework when="sveltekit">
+
+```ts title="src/lib/cookieyes.ts"
+import type { CookieYesConfig } from "@cookieyes/sveltekit";
+import { xPixel } from "@cookieyes/scripts";
+
+export const config: CookieYesConfig = {
+  mode: "cookie-only",
+  regulation: "GDPR",
+  integrations: [xPixel({ pixelId: "o1abc", reloadOnRevoke: true })],
+};
+```
+
+This is the `src/lib/cookieyes.ts` from [Installation](/docs/getting-started/installation) with the integration added.
+
+</Framework>
+<Framework when="tanstackstart">
+
+```ts title="src/lib/cookieyes.ts"
+import type { CookieYesConfig } from "@cookieyes/tanstackstart";
+import { xPixel } from "@cookieyes/scripts";
+
+export const config: CookieYesConfig = {
+  mode: "cookie-only",
+  regulation: "GDPR",
+  integrations: [xPixel({ pixelId: "o1abc", reloadOnRevoke: true })],
+};
+```
+
+This is the `src/lib/cookieyes.ts` from [Installation](/docs/getting-started/installation) with the integration added.
+
+</Framework>
+<Framework when="core">
+
+```ts title="src/consent.ts"
+import { initCookieYes } from "@cookieyes/core";
+import { xPixel } from "@cookieyes/scripts";
+
+initCookieYes({
+  mode: "cookie-only",
+  regulation: "GDPR",
+  integrations: [xPixel({ pixelId: "o1abc", reloadOnRevoke: true })],
+});
+```
+
+</Framework>
+
+<Callout type="warn" title="Recommended: set reloadOnRevoke: true">
+Without it, X's script keeps sending its own page-leave and dataLayer events after a withdrawal, until the next page load.
+</Callout>
+
+### Single-page apps
+
+X counts the first page by itself, but not route changes. Create a page view event in X's Events Manager and send it with `xTrack()` on every route change after the first page:
+
+<Framework when="nextjs">
+
+```tsx title="app/x-page-views.tsx"
+"use client";
+
+import { xTrack } from "@cookieyes/scripts";
+import { usePathname } from "next/navigation";
+import { useEffect, useRef } from "react";
+
+// The ID of your page view event in X's Events Manager.
+const PAGE_VIEW = "tw-o1abc-od4xm";
+
+export function XPageViews() {
+  const pathname = usePathname();
+  // Starts at the first page, which X counts by itself.
+  const last = useRef(pathname);
+  useEffect(() => {
+    if (last.current === pathname) return;
+    last.current = pathname;
+    xTrack(PAGE_VIEW);
+  }, [pathname]);
+  return null;
+}
+```
+
+Render `<XPageViews />` once in your root layout.
+
+</Framework>
+<Framework when="react">
+
+With React Router:
+
+```tsx title="src/x-page-views.tsx" check="false"
+import { xTrack } from "@cookieyes/scripts";
+import { useEffect, useRef } from "react";
+import { useLocation } from "react-router-dom";
+
+// The ID of your page view event in X's Events Manager.
+const PAGE_VIEW = "tw-o1abc-od4xm";
+
+export function XPageViews() {
+  const { pathname } = useLocation();
+  // Starts at the first page, which X counts by itself.
+  const last = useRef(pathname);
+  useEffect(() => {
+    if (last.current === pathname) return;
+    last.current = pathname;
+    xTrack(PAGE_VIEW);
+  }, [pathname]);
+  return null;
+}
+```
+
+Render `<XPageViews />` once inside your router.
+
+</Framework>
+<Framework when="vue">
+
+With Vue Router:
+
+```vue title="src/components/XPageViews.vue" check="false"
+<script setup lang="ts">
+import { xTrack } from "@cookieyes/scripts";
+import { START_LOCATION, useRouter } from "vue-router";
+
+// The ID of your page view event in X's Events Manager.
+const PAGE_VIEW = "tw-o1abc-od4xm";
+
+// Skips the first navigation: X counts the first page by itself.
+useRouter().afterEach((to, from, failure) => {
+  if (!failure && from !== START_LOCATION && to.path !== from.path) xTrack(PAGE_VIEW);
+});
+</script>
+
+<template></template>
+```
+
+Render `<XPageViews />` once in `App.vue`, next to `<RouterView />`.
+
+</Framework>
+<Framework when="nuxt">
+
+With Nuxt's router:
+
+```vue title="app/components/XPageViews.vue"
+<script setup lang="ts">
+import { xTrack } from "@cookieyes/scripts";
+
+// The ID of your page view event in X's Events Manager.
+const PAGE_VIEW = "tw-o1abc-od4xm";
+
+const route = useRoute();
+
+// A watcher does not run for the first page: X counts it by itself.
+watch(
+  () => route.path,
+  () => xTrack(PAGE_VIEW),
+);
+</script>
+
+<template></template>
+```
+
+Render `<XPageViews />` once in `app/app.vue`, next to `<NuxtPage />`.
+
+</Framework>
+<Framework when="astro">
+
+Without `<ClientRouter />` every navigation loads a full page, and X counts each one. With it, pages change without a load, so count each route change:
+
+```astro title="src/components/XPageViews.astro"
+<script>
+  import { xTrack } from "@cookieyes/scripts";
+
+  // The ID of your page view event in X's Events Manager.
+  const PAGE_VIEW = "tw-o1abc-od4xm";
+
+  let first = true;
+  document.addEventListener("astro:page-load", () => {
+    // X counts the first page by itself.
+    if (first) {
+      first = false;
+      return;
+    }
+    xTrack(PAGE_VIEW);
+  });
+</script>
+```
+
+Render `<XPageViews />` once in the layout that holds `<ClientRouter />`. Astro runs this script once, so the listener is added once.
+
+</Framework>
+<Framework when="svelte">
+
+Svelte has no router of its own. Call `xTrack()` with your page view event ID from your router's navigation callback, after each client-side route change. Skip the first page: X counts it by itself.
+
+</Framework>
+<Framework when="sveltekit">
+
+With SvelteKit's router:
+
+```svelte title="src/lib/XPageViews.svelte"
+<script lang="ts">
+  import { afterNavigate } from "$app/navigation";
+  import { xTrack } from "@cookieyes/scripts";
+
+  // The ID of your page view event in X's Events Manager.
+  const PAGE_VIEW = "tw-o1abc-od4xm";
+
+  afterNavigate(({ type }) => {
+    // "enter" is the first page, which X counts by itself.
+    if (type !== "enter") xTrack(PAGE_VIEW);
+  });
+</script>
+```
+
+Render `<XPageViews />` once in `src/routes/+layout.svelte`, inside `<CookieYesRoot>`.
+
+</Framework>
+<Framework when="tanstackstart">
+
+With TanStack Router:
+
+```tsx title="src/x-page-views.tsx"
+import { xTrack } from "@cookieyes/scripts";
+import { useLocation } from "@tanstack/react-router";
+import { useEffect, useRef } from "react";
+
+// The ID of your page view event in X's Events Manager.
+const PAGE_VIEW = "tw-o1abc-od4xm";
+
+export function XPageViews() {
+  const pathname = useLocation({ select: (location) => location.pathname });
+  // Starts at the first page, which X counts by itself.
+  const last = useRef(pathname);
+  useEffect(() => {
+    if (last.current === pathname) return;
+    last.current = pathname;
+    xTrack(PAGE_VIEW);
+  }, [pathname]);
+  return null;
+}
+```
+
+Render `<XPageViews />` once in the root route's component, next to `<Outlet />`.
+
+</Framework>
+<Framework when="core">
+
+```ts
+import { xTrack } from "@cookieyes/scripts";
+
+// The ID of your page view event in X's Events Manager.
+xTrack("tw-o1abc-od4xm");
+```
+
+Call it after each client-side route change, not on the first page.
+
+</Framework>
+
+### Events
+
+```ts
+import { xTrack } from "@cookieyes/scripts";
+
+xTrack("tw-o1abc-od4xm", { value: 49.99, currency: "USD", conversion_id: "order-1001" });
+```
+
+The first argument is the event ID from X's Events Manager. The data uses X's own names: `value`, `currency`, `conversion_id`, `search_string`, `description`, `status` and `contents`. Without consent, the call is dropped, not sent later.
+
+### Matching a customer
+
+```ts
+import { xTrack } from "@cookieyes/scripts";
+
+xTrack("tw-o1abc-od4xm", { email_address: "jane@example.com", phone_number: "+15551234567" });
+```
+
+These are personal data. Pass them only for a customer who gave them on this page, for example at checkout. X's script hashes them in the browser and sends only the hash. The integration lowercases the email first, so the same address always gives the same hash. Phone numbers need the country code.
+
+## Options
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `pixelId` | required | The value in `twq("config", "…")` from Events Manager. An array sends to several pixels |
+| `limitedDataUse` | on for CCPA visitors | X's Restricted Data Use: `true` for every visitor, `false` for none |
+| `hidePageLocation` | `false` | Send no page address to X |
+| `reloadOnRevoke` | `false` | Reload the page when consent is withdrawn |
+| `scriptUrl` | X's `uwt.js` | Load the pixel from another address |
+| `category` | `"advertisement"` | The category the visitor must grant |
+
+## Good to know
+
+- **Cookies.** `_twpid`, `_twsid` and, after an ad click, `_twclid`, on your domain for 390 days. All are deleted on withdrawal. X's own cookies on its domains are out of your site's reach.
+- **After a withdrawal.** X's script cannot be unloaded. Your calls no longer reach X, but until the next page load the script can still send its own page-leave events. Unless Restricted Data Use is on, these carry hashes of contact details typed into forms. The script also still turns `dataLayer.push` calls into X events. The cookies it writes again are deleted when the page is hidden or left. `reloadOnRevoke: true` stops the script at once.
+- **What the pixel collects.** The page address, time zone, languages, screen size and, with X's automatic matching, hashes of the email, phone number and first name typed into forms. Restricted Data Use, on for CCPA visitors, stops the form reading; X says it can lower campaign performance. `hidePageLocation: true` sends no page address.
+- **Ad clicks.** X's click ID is not stored before consent, so a visitor who accepts on a later page may not be matched to the ad.
+- **Content Security Policy.** Allow `static.ads-twitter.com` in `script-src`, and `ads-twitter.com`, `ads-api.twitter.com`, `analytics.twitter.com` and `t.co` in `img-src` and `connect-src`.
+- **Conversion API.** Send the same `conversion_id` from your server, or X counts the conversion twice. A visitor who refused advertising must be skipped on your server too. See [Read a returning visitor's consent on the server](/docs/hooks/low-level-hooks#read-a-returning-visitors-consent-on-the-server).
+
+## Check it works
+
+Open your site in a private window, filter the Network tab to `twitter`, and watch the cookies.
+
+1. Before a decision: no request, and no cookie starting with `_tw`.
+2. Accept: `uwt.js` loads, a request to `analytics.twitter.com` carries your pixel ID as `txn_id`, and `_twpid` appears.
+3. Withdraw consent in the preferences dialog: the `_tw` cookies are gone, and `xTrack()` sends nothing.
+4. Accept again: events are sent again, with no second `uwt.js`.
+
+<Framework when="nextjs react tanstackstart">
+
+The [devtools panel](/docs/devtools) shows the integration as `active`, or `silenced` while consent is withdrawn.
+
+</Framework>
+
+## Common mistakes
+
+**The pixel tracks before the visitor accepts, or every visit arrives twice.**
+X's base code, an older Twitter tag (`oct.js`) or an X tag in a tag manager is still on the page. Remove it. In development, the integration warns once when it finds X's code on the page.
+
+**`twq is not defined` in the console.**
+A direct `twq()` call ran before consent. Use `xTrack()` instead.
+
+## Next steps
+
+- [Overview](/docs/integrations): the other integrations
+- [Reddit Pixel](/docs/integrations/reddit-pixel): the same pattern for Reddit

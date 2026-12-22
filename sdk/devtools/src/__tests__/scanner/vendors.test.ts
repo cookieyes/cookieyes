@@ -76,6 +76,8 @@ describe("VENDORS", () => {
     "mixpanel",
     "redditPixel",
     "plausibleAnalytics",
+    "xPixel",
+    "crisp",
   ];
 
   it("has unique ids and a built-in category for every vendor", () => {

@@ -553,3 +553,141 @@ headers or breadcrumbs, with `infer_ip: "never"`, in `"minimal"` mode; no `sentr
 the fetch. Accept: a session, the error, spans or a transaction, and replay uploads. Withdraw, then
 change the route, change the user with `setUser`, click, throw and hide the tab: no ingest request
 (`"stop"`) and `sentryReplaySession` gone. Accept again: everything resumes with a new replay id.
+
+## X (Twitter) Pixel (`sdk/scripts/src/x-pixel.ts`)
+
+`twq` accepts five commands, `init`, `track`, `config`, `event` and `set`: the script has no consent
+or stop command. The behaviour below comes from `uwt.js` and a closed browser lab.
+
+**What we rely on.** `uwt.js` adds `exe` to whatever `window.twq` is, then sends the calls in
+`window.twq.queue`; with no queue it throws there and starts nothing. Every call the site or our
+helper makes goes through `window.twq`, so swapping it for an empty function stops them: after the
+swap, direct calls, helper calls and route changes sent nothing. Removing the script tag changes
+nothing. But the script keeps its own listeners: on tab hide and page hide it sends an
+`auto_page_leave` event, every `dataLayer.push({ event })` becomes a `gtm_<event>` event, and both
+carry the SHA-256 of any email, phone number or first name typed into form fields, even after the
+swap. Each send also writes its cookies again, including during the unload of a reload, so a reload
+alone leaves them behind. After a `?twclid=` landing the script also rewrites `_twclid` once after 5
+seconds and every 10 seconds for 2 minutes whenever it is missing. The integration therefore deletes
+the cookies again on `visibilitychange` and `pagehide` while consent is withdrawn; its listeners are
+on `window`, so they run after the script's. The script has undocumented `twq("set", "<feature>",
+"false", id)` switches and a `twq.dontSetCookie` flag that stop most of this; the integration does
+not use them. The cookies `_twpid`, `_twsid` and `_twclid` (after a `?twclid=` landing) are written
+for 390 days on the widest parent domain, Secure and SameSite=Strict; nothing goes to local or
+session storage. Every event goes twice, as an image request to `t.co/1/i/adsct` and to
+`analytics.twitter.com/1/i/adsct`; page-leave events go by `sendBeacon` to
+`analytics.twitter.com/i/adsctp`. Email and phone passed to `event` leave the browser only as SHA-256
+hashes of the value as given, so the helper lowercases an email first. `restricted_data_use:
+"restrict_optimization"` in `config` is sent with every event and stops the form reading;
+`hide_page_location` set before `config` empties the page address. The script reads no Global
+Privacy Control signal and only copies Do Not Track into its device string. It does not count
+route changes by itself; `twq("event", id)` sends one with the new address.
+
+**Last checked:** December 2026, in `uwt.js` version 2.4.14 (last modified 8 December 2026) in a
+closed browser lab in headless Chrome with made-up pixel ids, every request answered locally and
+every host name blocked from resolving, so nothing reached X. Not checked against X's servers: what
+they do with Restricted Data Use and the hashed values.
+
+**How to re-check.** On a page with a placeholder pixel id and X's requests answered locally, block
+host resolution as well: Playwright does not intercept requests sent while a page unloads. Give
+consent, type an email into a form field, run the integration's withdrawal, then call
+`window.twq("event", "tw-x-y")`, change the route, push to `dataLayer`, hide the tab and reload. No
+request may follow except `auto_page_leave` and `gtm_` events, and no `_tw` cookie may be left after
+the reload. A request on a direct call, or a cookie after the reload, means the script changed and
+the withdrawal needs a new look; the page-leave and dataLayer events stopping would mean the
+integration can say so.
+
+## Crisp (`sdk/scripts/src/crisp.ts`)
+
+`$crisp` takes `set`, `get`, `is`, `do`, `on`, `off`, `config` and `safe` commands, and none of them
+unloads the widget. The behaviour below comes from the loader and live runs against a test
+workspace.
+
+**What we rely on.** The loader `l.js` reads `CRISP_WEBSITE_ID`, `CRISP_TOKEN_ID`,
+`CRISP_RUNTIME_CONFIG`, `CRISP_COOKIE_DOMAIN`, `CRISP_COOKIE_EXPIRE` and `CRISP_READY_TRIGGER` when it
+runs, then adds the client module, which fetches the website's settings from `client.crisp.chat`
+and opens a socket.io WebSocket to `client.relay.crisp.chat`. The loader skips browsers whose user
+agent says `HeadlessChrome`. The loader's own load event comes about two seconds before Crisp writes
+its session cookie, and the documented ready callback about one second after that; when the client
+starts it replaces `window.$crisp` with its own object, so swapping `$crisp` before then changes
+nothing. That is why the integration applies a withdrawal again from `CRISP_READY_TRIGGER`. After
+Crisp is ready, `do chat:close` and `do chat:hide` hide it, an empty queue in place of `$crisp`
+stops every call, and the cookie and storage keys stay deleted (route change, tab hide, 25 seconds).
+A withdrawal while the chat window is still opening is different: Crisp writes
+`crisp-client/socket/<website id>` after the clean-up (seen in a test app in December 2026), so the
+integration deletes Crisp's cookies and storage again when the page is hidden or left.
+Removing the widget's root or the script changes nothing: Crisp puts back an empty hidden root. The
+WebSocket stays open until the page unloads, and every route change still sends `session:device`
+with the page address and title. `do session:reset` closes the socket and starts a new session with
+a new cookie, so it is not a stop. Loading `l.js` again on the same page does nothing; putting the
+real `$crisp` back and calling `do chat:show` brings the same chat back. Right after load Crisp
+writes `crisp-client/session/<website id>` (URL-encoded) on the widest parent domain for 182 days,
+Secure and SameSite=Lax, and `crisp-client/session/<website id>` and `...:e` in localStorage; once
+the chat is opened, `crisp-client/socket/<website id>` for 2 days. With Total Privacy Mode on, the
+script and both settings requests still load, but no session, cookie, storage or WebSocket starts
+until the chat is opened. The widget reads no Global Privacy Control or Do Not Track signal for the
+session.
+
+**The visitor's details.** The client sends whatever is queued in `$crisp` when it starts, so
+details queued before a withdrawal would still reach Crisp. The integration therefore passes
+`crispIdentify()` details and `crispEvent()` events only from the ready callback, and only with
+consent. Checked against the test workspace with the built integration: withdrawing 50 ms or 300 ms
+after accepting sent no email, phone or event, while without a withdrawal all of them arrived right
+after the ready callback. `CRISP_TOKEN_ID` is read by the loader as soon as it runs, tens of
+milliseconds after the grant, so a withdrawal in the first seconds cannot stop the token; the
+integration still deletes it at once.
+
+**Last checked:** December 2026, crisp-client v4.20.3 (client revision `a988d20`) in headless
+Chrome against a free test workspace, with every host except `*.crisp.chat` blocked from resolving,
+with Total Privacy Mode off and on. Not checked: Firefox and Safari, and what Crisp's servers keep.
+
+**How to re-check.** On a page with a test workspace's website id and only `*.crisp.chat` allowed,
+load Crisp, wait for it to be ready, run the integration's withdrawal, change the route and hide
+the tab. No `crisp-client` cookie or storage key may come back, and the chat must stay hidden; only
+`session:device` frames may still go over the open WebSocket. Then withdraw 50 ms after granting,
+before Crisp is ready: once it is ready, nothing may be left. If Crisp gains a documented way to
+close its connection, the withdrawal can use it and stop recommending `reloadOnRevoke`.
+
+## Cloudflare Zaraz (`sdk/scripts/src/cloudflare-zaraz.ts`)
+
+The bridge adds no script unless `loadMode: "after-consent"` is set, and calls only Zaraz's
+documented consent API. Unlike the other
+sections, the behaviour below comes from Cloudflare's developer docs, not from a live run: it has
+not been checked on a site with Zaraz.
+
+**What we rely on.** `zaraz.consent.APIReady` and the `zarazConsentAPIReady` event say when the API
+can be used; `zaraz.consent.purposes` lists the purposes with their ID and name;
+`zaraz.consent.set({ id: boolean })` sets them and `getAll()` reads them back. A tool with a purpose
+runs only while that purpose is granted, and a tool without one runs for every visitor. With
+"Automatic Pageview Tracking" off, Zaraz sends no page view on load until `zaraz.track("Pageview")`
+is called, which Cloudflare suggests for custom consent tools; `sendPageview` relies on this to
+send no page view before the bridge has set the purposes. `zaraz.consent.sendQueuedEvents()` sends
+page views held back for lack of consent. `zarazConsentChoicesUpdated` fires when the visitor
+changes their choice in Zaraz's own modal. `zaraz.set("google_consent_update", { ... })` passes
+Google's signals to the GA4 and Google Ads tools. With "Auto-inject script" off, Zaraz loads from
+`/cdn-cgi/zaraz/i.js` with `referrerpolicy="origin"`. Zaraz keeps consent in a first-party cookie
+(`cf_consent` unless renamed) that maps purpose IDs to `true`, `false` or nothing.
+
+**Not documented, so the bridge does not rely on it.** How the purpose list is keyed and whether a
+name is plain or per language (one public example reads `name.en`): the bridge takes the ID from
+each purpose when it has one and shows either name form. Whether `set()` writes the cookie at once,
+the cookie's domain and lifetime, and when Zaraz reads it on load: there is no cookie-fixing snippet
+before Zaraz, so on the first page load after the CookieYes choice changes, Zaraz may start from the
+older choice until the bridge runs. Whether the change event also fires for `set()` calls: the
+put-back compares Zaraz with the last update on a microtask, so its own writes are never counted,
+and it stops after three put-backs a page. Whether held page views include earlier pages:
+`replayQueuedEvents` is off by default. Whether route-change page views of a single-page app still
+fire with "Automatic Pageview Tracking" off, and what Zaraz itself sends or stores before any
+purpose is granted.
+
+**Last checked:** December 2026, against Cloudflare's Zaraz developer docs (Consent management,
+Consent API, Settings, Google Consent Mode, Load Zaraz manually). Not checked on a live site.
+
+**How to re-check.** On a test site with Zaraz, Consent Management on and one test tool per purpose
+that sends to an address you control, run the bridge and check: what Zaraz sends on load when its
+cookie still grants a purpose that CookieYes does not; whether `set()` updates the cookie at once;
+the cookie's name, domain and lifetime; whether held page views survive a page change and whether
+`sendQueuedEvents()` sends them once; whether `zarazConsentChoicesUpdated` fires for `set()`;
+whether route changes still send page views with "Automatic Pageview Tracking" off; which cookies
+the tools set and whether page code can delete them; and what Zaraz sends before any purpose is
+granted. If held page views turn out to be per page, `replayQueuedEvents` can default to on.

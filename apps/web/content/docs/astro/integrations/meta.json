@@ -7,6 +7,8 @@
     "--- Ready-made integrations ---",
     "ahrefs-analytics",
     "amplitude",
+    "cloudflare-zaraz",
+    "crisp",
     "ga4",
     "google-tag-manager",
     "google-ads",
@@ -24,6 +26,7 @@
     "tiktok-pixel",
     "vercel-analytics",
     "vercel-speed-insights",
+    "x-pixel",
     "--- Build your own ---",
     "custom-integration"
   ]

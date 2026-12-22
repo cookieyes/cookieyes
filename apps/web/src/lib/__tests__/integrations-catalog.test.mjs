@@ -161,7 +161,10 @@ describe("integrations catalog", () => {
   it("gives every script integration the default category its scripts module applies", () => {
     const modules = scriptsModules();
     for (const entry of list) {
-      if (entry.kind === "embed" || entry.slug === "google-consent-mode") {
+      if (
+        entry.kind === "embed" ||
+        ["google-consent-mode", "cloudflare-zaraz"].includes(entry.slug)
+      ) {
         assert.equal(entry.category, null, `${entry.slug} should have no category`);
         continue;
       }
