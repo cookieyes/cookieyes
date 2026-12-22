@@ -299,7 +299,7 @@ The preferences dialog allows the whole functional category, not only Crisp. `cr
 
 ### Load Crisp only when the chat is opened
 
-With `loadMode: "on-open"`, Crisp waits, even after consent, until the first `crispOpen()` call, so a visitor who never opens the chat sends nothing to Crisp. A returning visitor with a Crisp session gets the chat straight away, so no reply is missed. Crisp's own Total Privacy Mode is weaker: Crisp still loads on every page.
+With `loadMode: "on-open"`, Crisp waits, even after consent, until the first `crispOpen()` call, so a visitor who never opens the chat sends nothing to Crisp. A returning visitor with a Crisp session gets the chat straight away, so no reply is missed.
 
 ```ts
 import { crisp } from "@cookieyes/scripts";

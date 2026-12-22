@@ -233,7 +233,7 @@ A purpose that is not listed is always off. A category can list several purposes
 
 ### Load Zaraz only after consent
 
-By default Cloudflare adds Zaraz to every page, so Zaraz itself loads for every visitor. Whether Zaraz itself needs consent is your legal decision. With `loadMode: "after-consent"`, the bridge adds Zaraz's script once a listed category is granted, and a visitor who allows nothing never loads Zaraz. Turn off **Auto-inject script** on Zaraz's **Settings** page first. The site then gives up everything Zaraz does before a choice, including its tools without a purpose.
+By default Cloudflare adds Zaraz to every page, so it loads for every visitor. Whether Zaraz needs consent is your legal decision. With `loadMode: "after-consent"`, the bridge adds Zaraz's script once a listed category is granted. Turn off **Auto-inject script** on Zaraz's **Settings** page first. Until the visitor grants a listed category, Zaraz does nothing on the page, not even tools without a purpose.
 
 ```ts
 import { cloudflareZaraz } from "@cookieyes/scripts";
@@ -269,7 +269,7 @@ Zaraz holds back the page views of a tool whose purpose is off. With `replayQueu
 
 ## Good to know
 
-- **Zaraz keeps its own consent cookie** (`cf_consent` by default). When the CookieYes choice changes between visits, for example when it expires, Zaraz may hold the older choice until the bridge runs. `sendPageview` holds the page view until then; a click, form or timer trigger, or your own `zaraz.track()` call, in that first moment can still use the older choice, so send your page-load events from `onReady`.
+- **Zaraz keeps its own consent cookie** (`cf_consent` by default). If the visitor's choice changed since their last visit, Zaraz may use the old choice for a moment, until the bridge runs. `sendPageview` holds the page view until then. Send your own page-load events from `onReady`.
 - **Withdrawal stops new sending.** It does not delete what tools already received. Custom HTML tools run in the page and keep running until the next page load; `reloadOnRevoke: true` stops them at once.
 - **Cookies from tools.** List them in `cookies` to delete them on withdrawal. A cookie marked HttpOnly cannot be deleted from the page.
 - **Changes outside CookieYes are put back.** If Zaraz's own modal or another script changes a purpose, the bridge restores the CookieYes choice, up to three times a page, then reports it through `onError`.
